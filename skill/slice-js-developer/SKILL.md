@@ -15,8 +15,8 @@ Read this SKILL.md fully — it carries the **complete mental model** and decisi
 - **`slicejs-mcp` — the live, authoritative docs.** It exposes both the Slice.js framework catalog and the Slice.js Components catalog when configured. **Your primary tool for depth** when it's configured — especially anything version-specific (full prop lists, every CLI flag, config fields, complete guides, and component examples). Don't reproduce it here; query it.
 - **`references/documentation.md` — how to document the project itself.** Read it before finishing any task: AGENTS.md, category guides, component READMEs, changelog, event docs and `slice docs generate/check`.
 - **`references/architecture-modularization.md` — app-scale architecture, 4-layer modularization & componentization standard.** Read it when designing folder structure, splitting large pages (`*Page` → `*Panel`/`*Modal`), choosing between `AppServices/`, pure `src/lib/`, and role-named sibling files (`*.store.js`, `*.mapper.js`, `*.exporter.js`), applying the 4-state view contract, or enforcing `textContent` vs `HtmlService`.
-- **`scripts/` — runnable zero-dependency audits & dry-run-first codemods.** Detect native HTML elements & raw browser APIs that should use Slice registry components (`scripts/audit-native-elements.mjs`), enforce modularization/lifecycle/XSS guardrails (`scripts/audit-architecture.mjs`), and run safe idempotent codemods (`scripts/codemod.mjs`).
-- **`references/contributing.md` — how to turn generic work into a contribution.** Read it only after the user accepts a contribution suggestion: repo routing, repo-first file reading, component PR, framework bug/feature, security.
+- **`scripts/` — runnable zero-dependency audits, codemods & contribution tools.** Detect native HTML elements & raw browser APIs that should use Slice registry components (`scripts/audit-native-elements.mjs`), enforce modularization/lifecycle/XSS guardrails (`scripts/audit-architecture.mjs`), run safe idempotent codemods (`scripts/codemod.mjs`), and audit local `Visual/`/`Service/` overrides or generate upstream Issue/PR/handoff drafts (`scripts/contribute.mjs`).
+- **`references/contributing.md` — owning `Visual/`/`Service/` components & contributing back.** Read when hitting a bug or generic gap in an installed registry component, framework runtime, or CLI, or when turning local fixes/components into upstream contributions (`slicejs-components`, `slice.js`, `slicejs-cli`, `slice.js_docs`).
 
 Rule of thumb: reach for a **reference** at the *decision / trap* level; query the **MCP** at the *exhaustive / authoritative* level. Never answer a version-specific detail from memory — confirm it via the MCP (or the offline fallbacks). Use the framework catalog for framework behavior and the Components catalog for Visual/Service APIs and examples. See "Developing with the MCP" below.
 
@@ -84,6 +84,7 @@ Lifecycle at a glance: constructor (sync) → `await init()` (once) → live (se
 - **How to refresh after data changes (in place):** assign a prop — the setter mutates the DOM (the default, no rebuild) → for several props at once, `slice.setComponentProps(comp, props)` (auto-detects refresh: no defaults re-applied, omitted props kept, diff-guards honored) → `update()` only when the refresh needs async/custom logic. For **lists**, reuse by stable `sliceId` (build new / update existing / `destroyComponent` the gone) — never destroy+rebuild survivors. **Total replacement** (no shared ids) → **build-then-swap** (build off-DOM → `replaceChildren` → `destroyComponent` old). Never invent a `render()` method — setters/`update()` are the Slice standard.
 - **Where singletons + bootstrap live:** keep `App/index.js` (almost) empty — only router **guards** go there. Put services + state setup in a **composition-root** initializer Service (e.g. `Providers`) built once from `AppShell.init()`; it creates contexts and builds the singletons in order. App-domain services go in their own data-driven category (`AppServices`), recovered via `slice.getComponent(sliceId)`. (Details in `core-model.md` → "App-scale composition".)
 - **Reuse before building:** check `references/visual-catalog.md` / `slice browse` — Button, Card, Grid, Navbar, Modal, Select, etc. likely already exist. **Before choosing between them, read `references/component-selection.md`**: it maps the user's job to a group, gives the "when this vs that" tables (Alert vs Callout vs Toast, Table vs DataList, Modal vs Lightbox, Select vs RadioGroup…), and lists the composition recipes for jobs that still have no component. The guide is selection; the component docs/MCP are props and examples.
+- **Copy-and-own for `Visual/` & `Service/` (no silent workarounds):** `slice get` copies registry components into `src/Components/Visual/` and `src/Components/Service/` **so the developer owns their source** (unlike `node_modules/slicejs-web-framework` and `node_modules/slicejs-cli`, which stay read-only). When you hit a bug, CSS issue, or missing generic prop in an installed `Visual/` or `Service/` component, **do not silently invent an app-side workaround** — flag it to the user and offer: **(1) patch/extend `src/Components/Visual/<Name>/` (or `Service/<Name>/`) directly** and mark the change with `// slice-local: <reason>` (noting that `slice sync -f` overwrites `Visual/`), **(2) wrap/work around it in `AppComponents/`** if they want `Visual/` kept pristine for syncs, and **(3) optionally draft an upstream PR/handoff** via `scripts/contribute.mjs draft` so the improvement benefits all Slice apps. See `references/contributing.md`.
 - **Translated app:** text in a template is *marked* (`data-t`), never written from JS; text passed as a prop is `slice.t.ref('key')`; text read at the moment of use is `slice.t()`. A dictionary list is `t.list(key)` (or `t.ref.list(key)` for a prop). Content records (experience, courses, projects) use a `copy: { en, es }` document read with `await t.content(name)`; `t.localized(value)` is the primitive. Do not add a `localeChanged()` hook — the framework refreshes marks, marker props and route metadata itself; content sections re-render from `watch()`/their own setter. Locale in the URL is opt-in (`translator.localePrefix`); read `slice.path` and build anchors with `slice.href()` (the router shortcuts), never `window.location.pathname`. `slice translator check` is the key gate (it also validates `t.list` keys and `content` copies); native SEO prerenders per locale when routing is on.
 - **Documentation is part of done:** read the root and nearest category `AGENTS.md` before coding; after changing behavior, update the component `README.md`, the category guide, the event docs and the changelog if the project uses one. Run `slice docs generate` / `slice docs check`. There is no line limit; the requirement is that docs are read and stay current. Full rulebook: `references/documentation.md`.
 
@@ -150,9 +151,9 @@ Tailor advice to what you found: don't suggest `slice.context.watch` if `context
 | Which official Visual/Service components exist | `references/visual-catalog.md` | `slice_components_search_docs` / `slice_components_get_doc` |
 | Which component fits a job; when one vs another; what to compose for a gap | `references/component-selection.md` | `slice_components_search_docs` / `slice_components_get_doc` |
 | App-scale architecture, 4-layer modularization, splitting monolithic pages, 4-state views, `swapChildren`, `UiFeedbackService` | `references/architecture-modularization.md` | `project-architecture/*` |
-| Automated audits (native HTML → registry, architecture/leaks/XSS) & safe codemods | `scripts/audit-native-elements.mjs`, `scripts/audit-architecture.mjs`, `scripts/codemod.mjs` | — (run locally with `node`) |
+| Automated audits (native HTML → registry, architecture/leaks/XSS, registry overrides) & safe codemods | `scripts/audit-native-elements.mjs`, `scripts/audit-architecture.mjs`, `scripts/codemod.mjs`, `scripts/contribute.mjs` | — (run locally with `node`) |
 | Project documentation, AGENTS.md, category guides, component READMEs, event docs, changelog | `references/documentation.md` | `slice docs generate/check` |
-| Contributing a generic component, framework bug or feature request | `references/contributing.md` | — (repo-first: read the repo's CONTRIBUTING.md and issue/PR templates) |
+| Owning/modifying `Visual/`/`Service/` components & contributing fixes/features (`slicejs-components`, `slice.js`, `slicejs-cli`, `slice.js_docs`) | `references/contributing.md`, `scripts/contribute.mjs` | — (repo-first: read the repo's CONTRIBUTING.md and issue/PR templates) |
 | Server entrypoint, middleware order, SPA fallback, 404s | — | `project-architecture/server-entrypoint` |
 | SEO manifest, per-route head, sitemap, client titles | — | `project-architecture/seo`, `slice-config` (`router.updateTitles`) |
 | The MCP itself (tools, usage) | — | `slicejs-mcp` |
@@ -259,38 +260,37 @@ Rules that follow from it:
 
 **Project setup:** `slice init` scaffolds an **App Shell + MultiRoute** starter (an `AppShell` with a persistent navbar + a `MultiRoute` content area, plus `HomeSection`/`AboutSection`), installing only a lean set of Visual components — add more with `slice get <Name>`. Read `references/config-theming-cli.md` (CLI, config) and the architecture section of `references/state-and-routing.md`; the docs `getting-started/project-anatomy`, `getting-started/first-page`, and `getting-started/development-workflow` walk the post-init path file by file. Use `assets/sliceConfig.json` and `assets/routes.js` as starting templates. For a new large project you may WebFetch `.../master/llm.txt` (or `get_llm_full_context`) once for broad context.
 
-**Debugging:** start with the checklist in `references/gotchas-and-diagnostics.md` (most bugs are there — query before `attachTemplate`, missing `await`, `innerHTML=''` without `destroyByContainer`, missing `update()`); enable the debug panels (`alt+shift+e` events, `alt+shift+c` context); for rendering issues focus on `core-model.md`.
+**Debugging:** start with the checklist in `references/gotchas-and-diagnostics.md` (most bugs are there — query before `attachTemplate`, missing `await`, `innerHTML=''` without `destroyByContainer`, missing `update()`); enable the debug panels (`alt+shift+e` events, `alt+shift+c` context); for rendering issues focus on `core-model.md`. If the root cause is inside `src/Components/Visual/` or `Service/`, tell the user clearly — they own those files and can fix the component directly (marking `// slice-local:`) instead of adding an app-side hack, and optionally upstream the fix. If the root cause is in `slicejs-web-framework` or `slicejs-cli`, offer to prepare a minimal repro/issue draft via `scripts/contribute.mjs draft`.
 
 **Testing:** Slice ships **no official test harness** (the `test` script is a stub; no framework test utilities). See `references/gotchas-and-diagnostics.md` → "Testing" for the pragmatic approach — keep logic in Services so it unit-tests as plain JS, and drive `slice dev` with a browser/E2E tool for Visual components (which need a live DOM + the `slice` global).
 
 ---
 
-## Contributing back (optional, user-initiated)
+## Owning registry components & contributing back
 
-Finish the user's task first. Then, **once**, if the work is generic and reusable, offer the matching contribution path. Never fork, open an issue, open a PR, push or post anything without an explicit “yes”. If the user declines, drop it for the rest of the session.
+Slice registry components (`src/Components/Visual/` and `src/Components/Service/`) are **copy-and-own** source files in the user's repo — **not** untouchable dependencies. Surface the option proactively at two natural moments (always respecting user consent — never fork, open an issue/PR, or push without an explicit "yes"):
 
-Only two targets are in scope:
+1. **When you hit a bug or missing generic capability in `Visual/` or `Service/`:** stop before writing an app-side workaround. Tell the user what is wrong in the component and offer:
+   - **Edit the component locally** (`src/Components/Visual/<Name>/` or `Service/<Name>/`), tag the change with `// slice-local: <reason>`, and note it in `src/Components/Visual/AGENTS.md` (because `slice sync -f` overwrites `Visual/`).
+   - **Wrap/work around it in `AppComponents/`** if they prefer keeping `Visual/` synced verbatim.
+2. **After finishing a generic fix, reusable component, or confirmed framework/CLI bug:** offer **once**, in one concrete sentence, to generate a ready-to-paste upstream draft (`node <skill-dir>/scripts/contribute.mjs draft ...`) or prepare the PR/issue. If the user declines, drop it for the rest of the session.
 
 | Signal | Repository | Smallest useful next step |
 | --- | --- | --- |
-| A generic Visual/Service component, or a backward-compatible improvement to one | `slicejs-components` | Check `WANTED_COMPONENTS.md`, then a PR with its `.spec.js` and docs page |
-| A framework runtime/router/lifecycle/server/SEO bug or feature | `slice.js` | A reduced repro plus the issue template |
+| Bug fix, backward-compatible prop, or new generic Visual/Service component | `slicejs-components` | Check `WANTED_COMPONENTS.md`, run `contribute.mjs draft --target components --component <Name>`, then PR with `.spec.js` and `src/markdown/` page |
+| Framework runtime, router, lifecycle, server, or SEO bug/feature | `slice.js` | Minimal repro + `contribute.mjs draft --target framework` |
+| CLI command, bundler, `doctor`, `types generate`, or registry bug/feature | `slicejs-cli` | Exact command + `--json` output + `contribute.mjs draft --target cli` |
+| Missing/outdated guide or skill improvement | `slice.js_docs` | Affected `markdown/` or `skill/` path + `contribute.mjs draft --target docs` |
 
-`slicejs-cli` is intentionally out of scope here. Framework guides live in `slice.js_docs`; use it only when the contribution is documentation.
+**Repo-first rule:** before opening a PR or issue, read the target repository's own `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` and `AGENTS.md`. Those files are authoritative; this skill only routes. Security reports never go through a public issue — follow `SECURITY.md` or use a private channel. Full workflow & copy examples: `references/contributing.md`.
 
-**Repo-first rule:** before drafting anything, read the target repository's own `CONTRIBUTING.md`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` and `AGENTS.md`. Those files are authoritative; this skill only routes. If a repository has no `CONTRIBUTING.md`, say so and follow its issue/PR templates. If the repo files and this skill disagree, the repo wins.
+Examples (use the user's language):
 
-- Generic means no app-specific imports, copy, routes, services or data.
-- Reuse first: check the registry (`slice browse` / Components MCP) before proposing a component.
-- One sentence, at the end, with a concrete next step — not “would you like to contribute?”.
-- Read `references/contributing.md` only after the user accepts.
-- Security reports never go through a public issue. Follow the repo's `SECURITY.md`; if it is missing, ask for a private channel.
+> `Visual/DropDown` está en tu propio proyecto y ese comportamiento viene de ahí. ¿Prefieres que lo corrijamos directamente en `src/Components/Visual/DropDown/` (marcado con `// slice-local:`) o prefieres un wrapper en `AppComponents/` para mantener `Visual/` intacto con `slice sync`?
 
-Example (use the user's language):
+> Este fix en `Visual/Button` es genérico y retrocompatible. Si quieres, genero el borrador de PR/handoff para `slicejs-components` con `scripts/contribute.mjs draft`. ¿Lo preparo?
 
-> Esto es genérico y podría vivir en el registry. Si quieres, preparo el PR a `slicejs-components` con su spec y docs. ¿Lo hago?
-
-> This looks like a framework bug rather than an app bug. I can reduce it to a minimal repro and draft the `slice.js` issue with the repo template. Want me to?
+> This looks like a `slice.js` runtime bug rather than an app bug. I can generate a sanitized issue draft with `scripts/contribute.mjs draft --target framework` and a minimal repro. Want me to?
 
 ---
 
@@ -314,6 +314,13 @@ node <skill-dir>/scripts/codemod.mjs --list
 node <skill-dir>/scripts/codemod.mjs --all --path .                    # dry-run preview
 node <skill-dir>/scripts/codemod.mjs --only swap-children,singleton-build,route-params,tooltip-dedupe,loading-delay,router-navigate --path . --write
 node <skill-dir>/scripts/codemod.mjs --only scaffold-swap-helper,scaffold-arch-test --path . --write
+
+# 4. Audit local Visual/ & Service/ overrides (sync overwrite risks + upstream PR readiness)
+#    and generate sanitized Issue/PR/handoff drafts for slicejs-components, slice.js, slicejs-cli, or slice.js_docs:
+node <skill-dir>/scripts/contribute.mjs audit --path .                 # offline (slice-local markers + git history)
+node <skill-dir>/scripts/contribute.mjs audit --path . --remote        # also diffs against upstream slicejs-components
+node <skill-dir>/scripts/contribute.mjs draft --target components --component Button --path .
+node <skill-dir>/scripts/contribute.mjs draft --target framework --title "Router edge case" --out handoff.md
 ```
 
 Escape hatches for intentional exceptions (such as dense editable cells inside gradebooks or rubric matrices): add `<!-- slice-audit:ignore -->` (or `<!-- slice-audit:ignore native-table -->`) in HTML, or `// slice-audit:ignore [rule]` / `/* slice-audit:ignore-file */` in JS/CSS. All audit scripts support `--format text|json|markdown` and `--fail-on` for CI gates.

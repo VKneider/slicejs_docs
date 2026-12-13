@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { auditNativeElements } from '../slice-js-developer/scripts/audit-native-elements.mjs';
 import { auditArchitecture } from '../slice-js-developer/scripts/audit-architecture.mjs';
 import { runCodemods } from '../slice-js-developer/scripts/codemod.mjs';
+import { auditRegistryOverrides, buildContributionDraft } from '../slice-js-developer/scripts/contribute.mjs';
 
 const SKILL_ROOT = path.resolve(import.meta.dirname, '..');
 const MANIFEST_PATH = path.join(SKILL_ROOT, 'manifest.json');
@@ -292,6 +293,126 @@ describe('codemod.mjs', () => {
       execFileSync(process.execPath, ['--test', path.join(project, 'tests/slice-architecture.test.js')], {
         stdio: 'pipe',
       });
+    } finally {
+      fs.rmSync(project, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('contribute.mjs', () => {
+  it('audits Visual/Service overrides, portability, sync risk, remote diffs, and generates sanitized drafts', async () => {
+    const project = makeTempProject({
+      'package.json': JSON.stringify({
+        name: 'demo-app',
+        dependencies: { 'slicejs-web-framework': '^4.3.0' },
+        devDependencies: { 'slicejs-cli': '^4.6.2' },
+      }),
+      'node_modules/slicejs-web-framework/package.json': JSON.stringify({ version: '4.3.0' }),
+      'node_modules/slicejs-cli/package.json': JSON.stringify({ version: '4.6.2' }),
+      'pnpm-lock.yaml': 'lockfileVersion: 9.0\n',
+      'src/sliceConfig.json': JSON.stringify({
+        events: { enabled: true },
+        apiToken: 'super-secret-value',
+      }),
+      'src/Components/components.js': `const components = {
+        "Button": "Visual",
+        "Card": "Visual",
+        "CustomBadge": "Visual",
+        "DomService": "Service",
+        "OrdersPage": "AppComponents"
+      }; export default components;`,
+      'src/Components/Visual/Button/Button.js': `export default class Button extends HTMLElement {
+        static props = {
+          value: { type: 'string', default: '' },
+          loading: { type: 'boolean', default: false }
+        };
+        // slice-local: added aria-busy fallback while loading
+      }\n`,
+      'src/Components/Visual/Button/Button.html': '<button class="slice-btn"></button>\n',
+      'src/Components/Visual/Card/Card.js': `import api from '../../AppServices/ApiClient/ApiClient.js';
+      export default class Card extends HTMLElement {
+        // slice-local: embeds domain panel
+        async init() { await slice.build('OrdersPage', {}); return api; }
+      }\n`,
+      'src/Components/Visual/CustomBadge/CustomBadge.js': `export default class CustomBadge extends HTMLElement {
+        static props = { label: { type: 'string', default: '' } };
+      }\n`,
+      'src/Components/Service/DomService/DomService.js': `export default class DomService {
+        reconcile() {}
+      }\n`,
+    });
+
+    try {
+      // 1. Offline audit
+      const offline = await auditRegistryOverrides(project, { remote: false });
+      assert.equal(offline.summary.totalInstalled, 4);
+      assert.equal(offline.summary.modifiedCount, 2);
+      assert.equal(offline.summary.syncRiskVisualCount, 2);
+      assert.equal(offline.summary.upstreamReadyCount, 1);
+
+      const btn = offline.components.find((c) => c.name === 'Button');
+      assert.equal(btn.modified, true);
+      assert.equal(btn.upstreamReady, true);
+      assert.equal(btn.markers.length, 1);
+      assert.match(btn.syncRisk, /high/);
+
+      const card = offline.components.find((c) => c.name === 'Card');
+      assert.equal(card.modified, true);
+      assert.equal(card.upstreamReady, false);
+      assert.equal(card.couplingIssues.length, 2);
+
+      const domSvc = offline.components.find((c) => c.name === 'DomService');
+      assert.equal(domSvc.modified, false);
+
+      // 2. Remote audit (mocked fetchImpl)
+      const remoteFiles = {
+        'Visual/Button/Button.js': 'export default class Button extends HTMLElement {}\n',
+        'Visual/Button/Button.html': '<button class="slice-btn"></button>\n',
+        'Visual/Card/Card.js': 'export default class Card extends HTMLElement {}\n',
+        'Service/DomService/DomService.js': 'export default class DomService {\n        reconcile() {}\n      }\n',
+      };
+      const fakeFetch = async (url) => {
+        const key = url.split('/src/Components/')[1];
+        if (key in remoteFiles) {
+          return { ok: true, status: 200, text: async () => remoteFiles[key] };
+        }
+        return { ok: false, status: 404, text: async () => 'Not Found' };
+      };
+      const remote = await auditRegistryOverrides(project, { remote: true, fetchImpl: fakeFetch });
+      assert.equal(remote.summary.localOnlyCount, 1);
+      const badge = remote.components.find((c) => c.name === 'CustomBadge');
+      assert.equal(badge.localOnly, true);
+      assert.equal(badge.upstreamReady, true);
+      assert.equal(remote.components.find((c) => c.name === 'DomService').remote.status, 'identical');
+
+      // 3. Draft generation (components + secret redaction + other 3 repos)
+      const compDraft = buildContributionDraft(project, {
+        target: 'components',
+        component: 'Button',
+        title: 'Button: keep aria-busy while loading',
+      });
+      assert.equal(compDraft.repo, 'VKneider/slicejs-components');
+      assert.match(compDraft.markdown, /VKneider\/slicejs-components/);
+      assert.match(compDraft.markdown, /4\.3\.0/);
+      assert.match(compDraft.markdown, /`value`, `loading`/);
+      assert.match(compDraft.markdown, /added aria-busy fallback while loading/);
+      assert.match(compDraft.markdown, /CLEAN/);
+      assert.match(compDraft.markdown, /<redacted>/);
+      assert.ok(!compDraft.markdown.includes('super-secret-value'), 'secrets must be redacted');
+
+      assert.equal(buildContributionDraft(project, { target: 'framework' }).repo, 'VKneider/slice.js');
+      assert.equal(buildContributionDraft(project, { target: 'cli' }).repo, 'VKneider/slicejs-cli');
+      assert.equal(buildContributionDraft(project, { target: 'docs' }).repo, 'VKneider/slice.js_docs');
+      assert.throws(() => buildContributionDraft(project, { target: 'invalid' }));
+
+      // 4. CLI invocation returns valid JSON
+      const cliOut = execFileSync(
+        process.execPath,
+        [path.join(SKILL_DIR, 'scripts', 'contribute.mjs'), 'audit', '--path', project, '--format', 'json'],
+        { encoding: 'utf8' },
+      );
+      const parsed = JSON.parse(cliOut);
+      assert.equal(parsed.summary.modifiedCount, 2);
     } finally {
       fs.rmSync(project, { recursive: true, force: true });
     }

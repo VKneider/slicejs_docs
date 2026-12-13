@@ -141,6 +141,7 @@ These bite once and are non-obvious — verified building real apps.
 - [ ] `title="..."` alongside `data-tooltip="..."` → remove `title`, keep `data-tooltip` + `aria-label`
 - [ ] `DragDropService` nodes not detached in `beforeDestroy()` or synchronous destructive rebuild inside `onDrop` → call `dnd.detach(node)` and defer rebuilds with `queueMicrotask`
 - [ ] All app surfaces (public, auth, workspace, admin) stuffed into one giant `AppShell` → split into per-surface shells in `routes.js` sharing a `Providers` singleton Service
+- [ ] Silent app-side hack working around a bug or missing generic prop in `Visual/` or `Service/` → tell the user they own those files, offer a direct local fix (tagged `// slice-local:`) vs wrapper, and optionally draft an upstream PR via `scripts/contribute.mjs draft`
 
 ### Documentation drift
 

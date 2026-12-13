@@ -25,8 +25,8 @@ src/
   App/
     index.js                  # Router guards and minimal boot only
   Components/
-    Visual/                   # Official registry (`slice get`) — NEVER hand-edit
-    Service/                  # Official registry (`slice get`) — NEVER hand-edit
+    Visual/                   # Official registry (`slice get`) — copy-and-own; mark local fixes with `// slice-local:` (watch `slice sync -f`)
+    Service/                  # Official registry (`slice get`) — copy-and-own; mark local fixes with `// slice-local:`
     AppServices/              # Singleton domain & imperative UI services (no DOM)
       AGENTS.md
       Providers/              # Composition root built once from AppShell.init()

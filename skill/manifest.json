@@ -1,6 +1,6 @@
 {
   "name": "slice-js-developer",
-  "version": "1.42.0",
+  "version": "1.43.0",
   "targets": "slicejs-web-framework ^4.2.x",
   "installPath": ".claude/skills/slice-js-developer",
   "files": [
@@ -25,6 +25,7 @@
     "scripts/_lib.mjs",
     "scripts/audit-architecture.mjs",
     "scripts/audit-native-elements.mjs",
-    "scripts/codemod.mjs"
+    "scripts/codemod.mjs",
+    "scripts/contribute.mjs"
   ]
 }

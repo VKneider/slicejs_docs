@@ -1,26 +1,90 @@
-# Contributing back
+# Owning Registry Components & Contributing Back
 
-A user who builds something generic, or finds a real framework bug, is a potential contributor. The
-agent's job is to make the next step obvious **after** the user's task is done — never to interrupt,
-never to create an issue or PR on its own, and never to pressure.
+Slice.js follows a **copy-and-own** model for UI and Service components: `slice get <Name>` copies
+the source files directly into your app (`src/Components/Visual/<Name>/` and
+`src/Components/Service/<Name>/`). Developers are free to inspect, fix, customize, and extend those
+files — and when a fix or component is generic, contribute it upstream to the Slice.js ecosystem.
 
-Scope: **`slicejs-components` and `slice.js` only.** The CLI (`slicejs-cli`) is intentionally out of
-scope for this reference. Framework guides live in `slice.js_docs`; treat them as a secondary path
-when the contribution is documentation, not code.
+Scope: all four ecosystem repositories — **`slicejs-components`**, **`slice.js`**,
+**`slicejs-cli`**, and **`slice.js_docs`**.
 
-## 1. Consent and timing
+---
 
-- Finish the user's task first. A contribution pitch in the middle of debugging is noise.
-- Offer **once per session**, at the end, with one concrete next step.
-- Never fork, open an issue, open a PR, push, or post anything without an explicit “yes”.
-- If the user declines, drop it for the rest of the session. Do not ask again from another angle.
-- Do not suggest contributing when the user is in an incident, a hurry, or asking only for a fix.
+## 0. Copy-and-Own: `Visual/` & `Service/` vs `node_modules/`
 
-## 2. Repo-first protocol
+Understand the boundary clearly before choosing between editing locally and reporting upstream:
 
-Before drafting anything, read the target repository's own files. They are authoritative; this
-reference only routes and frames the conversation. If the repo and this reference disagree, the
-repo wins.
+| Location | Ownership | What to do when you hit a bug or limitation |
+| --- | --- | --- |
+| `src/Components/Visual/<Name>/` | **Owned by your app** (copied by `slice get`) | **You can edit it directly.** Tag local edits with `// slice-local: <reason>` and note them in `src/Components/Visual/AGENTS.md` because `slice sync -f` overwrites `Visual/`. |
+| `src/Components/Service/<Name>/` | **Owned by your app** (copied by `slice get`) | **You can edit it directly.** Tag local edits with `// slice-local: <reason>`. `slice sync` does not overwrite Services (only `slice get <Name> --service --force` does). |
+| `node_modules/slicejs-web-framework` | **Read-only package** | Never edit in `node_modules/`. Work around cleanly in app code if urgent, and prepare a minimal repro + issue/PR draft for `slice.js`. |
+| `node_modules/slicejs-cli` | **Read-only package** | Never edit in `node_modules/`. Capture the command + `--json` output and prepare an issue/PR draft for `slicejs-cli`. |
+
+### Never do silent workarounds on `Visual/` or `Service/`
+When you hit a bug, CSS quirk, accessibility gap, or missing generic prop in an installed `Visual/`
+or `Service/` component, **do not silently bury a hack or wrapper in app code**. Pause and give the
+developer the real choice:
+
+1. **Fix or extend the component directly** in `src/Components/Visual/<Name>/` (or `Service/<Name>/`):
+   - Keep public `static props` backward-compatible so callers do not break and upstreaming stays easy.
+   - Keep app-specific imports, copy, routes, and domain services **out** of `Visual/`/`Service/` (inject via props/slots).
+   - Add a `// slice-local: <short reason>` comment (or `/* slice-local: ... */` in CSS, `<!-- slice-local: ... -->` in HTML) and list the override in `src/Components/Visual/AGENTS.md`.
+2. **Keep `Visual/` untouched and wrap/work around it in `AppComponents/`** if the developer prefers
+   running `slice sync -f` without merging local edits.
+3. **Optionally upstream the fix/improvement** to `slicejs-components` once it works so future
+   `slice sync` runs include it natively.
+
+---
+
+## 1. Two proactive moments (and strict consent)
+
+- **Moment A — Mid-task (when hitting a `Visual/` or `Service/` bug or gap):** surface the choice
+  above *before* writing a workaround. That is not a contribution pitch — it is giving the developer
+  control over code they already own.
+- **Moment B — End-of-task (after the fix or reusable component is done):** offer **once per
+  session**, in one concrete sentence, to generate a ready-to-paste upstream draft using
+  `scripts/contribute.mjs draft` (or prepare the PR/issue if they want).
+- **Strict consent:** never fork, open an issue, open a PR, push, or post anything without an
+  explicit "yes". If the user declines contributing upstream, drop it for the rest of the session.
+
+---
+
+## 2. Helper script: `scripts/contribute.mjs`
+
+The skill ships a zero-dependency Node ESM script (`scripts/contribute.mjs`) that works in any
+Slice.js project:
+
+```bash
+# 1. Audit local Visual/ and Service/ overrides (offline: slice-local markers + git history)
+node <skill-dir>/scripts/contribute.mjs audit --path .
+
+# 2. Also diff installed Visual/ & Service/ files against the official upstream registry
+node <skill-dir>/scripts/contribute.mjs audit --path . --remote
+
+# 3. Generate a sanitized Markdown PR / Issue / handoff draft
+node <skill-dir>/scripts/contribute.mjs draft --target components --component Button --path .
+node <skill-dir>/scripts/contribute.mjs draft --target framework --title "Router param edge case" --path .
+node <skill-dir>/scripts/contribute.mjs draft --target cli --title "slice doctor false positive" --path .
+node <skill-dir>/scripts/contribute.mjs draft --target docs --title "Clarify MultiRoute lifecycle" --out draft.md
+```
+
+What it gives you automatically:
+- **`audit`**: flags every modified or local-only component in `Visual/` and `Service/`, highlights
+  `slice sync -f` overwrite risk, and runs an **upstream portability check** (catches accidental
+  imports from `AppComponents`/`AppServices`/`src/lib/` or `slice.build` calls to app components).
+- **`draft`**: collects declared + installed `slicejs-web-framework` and `slicejs-cli` versions,
+  Node/OS/package-manager info, a secret-redacted `sliceConfig.json`, the component's `static props`,
+  `slice-local:` notes, portability issues, and its unified `git diff` — producing a self-contained
+  Markdown file you can paste into GitHub or hand off to a Slice workspace session.
+
+---
+
+## 3. Repo-first protocol
+
+Before opening any issue or PR, read the target repository's own files. They are authoritative; this
+reference only routes and frames the conversation. If the repo and this reference disagree, the repo
+wins.
 
 Read in this order:
 
@@ -28,127 +92,127 @@ Read in this order:
 2. `<repo>/.github/ISSUE_TEMPLATE/bug_report.md` or `feature_request.md`.
 3. `<repo>/.github/PULL_REQUEST_TEMPLATE.md`.
 4. `<repo>/AGENTS.md` and the relevant local guide (component standards, architecture, etc.).
-5. Only then use this reference for the routing and the agent copy.
+5. Only then use this reference for routing and agent copy.
 
 If a repository has no `CONTRIBUTING.md`, say so and use its issue/PR templates plus `AGENTS.md`.
 Do not paste a frozen copy of a template into the conversation: open the file and follow it.
 
-### Current repository facts
+### Repository routing table
 
-| Repository | What lives there | Contribution files |
+| Repository | What lives there | Key repo files |
 | --- | --- | --- |
-| `slicejs-components` | Visual/Service components, the live registry, component docs and parser | `CONTRIBUTING.md`, `COMPONENT_API_STANDARDS.md`, `WANTED_COMPONENTS.md`, PR template |
-| `slice.js` | Framework runtime, router, lifecycle, server, SEO | `AGENTS.md`, issue templates, PR template (no `CONTRIBUTING.md` yet) |
-| `slice.js_docs` | Framework guides and the docs site | `AGENTS.md`, issue templates (secondary) |
+| `VKneider/slicejs-components` | Visual/Service components, live registry, component docs & parser | `CONTRIBUTING.md`, `COMPONENT_API_STANDARDS.md`, `WANTED_COMPONENTS.md`, `AGENTS.md`, PR template |
+| `VKneider/slice.js` | Framework runtime, router, lifecycle, server, SEO, structural DevTools | `AGENTS.md`, issue templates, PR template |
+| `VKneider/slicejs-cli` | CLI commands, dev server, bundler, `doctor`, `types generate`, `docs`, `registry` | `AGENTS.md`, `CHANGELOG.md`, `tests/` |
+| `VKneider/slice.js_docs` | Framework guides, docs site, `llm.txt`, `slice-js-developer` skill | `AGENTS.md`, `markdown/`, `skill/slice-js-developer/` |
 
-Re-check those files before using the links below; they can change.
+---
 
-## 3. Is it actually a contribution?
+## 4. Is it actually upstream-worthy?
 
-A component is **generic** only when it has:
+A component or local `Visual/`/`Service/` fix is **generic** when it has:
 
-- no imports from the app's `AppComponents`, domain services, routes or config;
-- no app-specific copy, data, storage keys or business rules;
-- a public, documented prop API that makes sense outside this product;
+- no imports from `AppComponents`, `AppServices`, domain categories, routes, or `src/lib/`;
+- no app-specific copy, data, storage keys, or business rules;
+- a public, documented, backward-compatible `static props` API;
 - a real use case another Slice app could adopt without editing it.
 
-A framework bug/feature is contribution-worthy when:
+A framework or CLI bug/feature is contribution-worthy when:
 
-- it reproduces outside the user's app (or the user can provide a minimal slice app);
-- it is in framework code, not in an app component or a third-party library;
-- it affects behavior other Slice users would hit, not just this project's configuration.
+- it reproduces outside the user's app (or in a minimal `slice init` fixture);
+- the root cause is in `slicejs-web-framework` or `slicejs-cli`, not app code;
+- it affects behavior other Slice users would hit, not only one custom setup.
 
-Not contribution-worthy: `AppComponents`, private business logic, one-off scripts, local config,
-secrets, or a component that only exists to serve this product's data model.
+Not contribution-worthy: `AppComponents` tied to one product's data model, private business logic,
+one-off scripts, local config, or secrets.
 
-## 4. Component path — `slicejs-components`
+---
 
-This repository **is the live registry**: every merged change ships to `slice get` consumers. Read
-its `CONTRIBUTING.md` end to end before proposing a PR. The short version:
+## 5. Per-repository submission guides
+
+### Component path — `slicejs-components`
+
+This repository **is the live registry**: every merged change ships to `slice get` consumers.
 
 1. Check `WANTED_COMPONENTS.md` first; if the component is already wanted, link that entry.
-2. Scaffold it with the CLI, then follow `COMPONENT_API_STANDARDS.md`.
-3. Add `<ComponentName>.spec.js` next to the component (Playwright, real Slice runtime).
-4. Add the Markdown page under `src/markdown/` and run the docs lint/generate commands the repo
-   documents.
-5. Run the repo's test and docs gates exactly as written in `CONTRIBUTING.md`.
-6. Open a PR with its template. Public prop renames/removals need a backward-compatible deprecated
-   alias — the registry has no versioned breaking-release window.
+2. Follow `COMPONENT_API_STANDARDS.md` (CSS variables only, accessibility/keyboard, clean teardown).
+3. Add or update `<ComponentName>.spec.js` next to the component (Playwright, real Slice runtime).
+4. Add or update the Markdown page under `src/markdown/` and run the repo's docs lint/generate commands.
+5. Run the test, lint, Playwright E2E, and build gates documented in `CONTRIBUTING.md`.
+6. Keep public prop renames/removals backward-compatible via deprecated aliases — the registry has no
+   versioned breaking-release window.
 
-Do not copy an app component into the registry unchanged. Strip app imports, app copy and app data
-first; if that removes the point of the component, it was an `AppComponent`, not a contribution.
+### Framework path — `slice.js`
 
-## 5. Framework path — `slice.js`
+- **Bug report:** search existing issues, run `scripts/contribute.mjs draft --target framework`,
+  include minimal repro (clean `slice init` app), expected vs actual, console/stack output, and
+  sanitized `sliceConfig.json`.
+- **Feature request:** lead with the problem (who hits it, when, what they do today), then proposed
+  API/behavior, alternatives considered, and out-of-scope boundaries.
+- **PR:** add a regression test under `Slice/tests/` (real runtime, no mocking the logic under test)
+  and record the matching docs update in `slice.js_docs`.
 
-There is no `CONTRIBUTING.md` today. Read `AGENTS.md`, the issue template and the PR template, then
-choose the smallest useful artifact:
+### CLI path — `slicejs-cli`
 
-### Bug report
+- **Bug report / enhancement:** run `scripts/contribute.mjs draft --target cli`, include the exact
+  command, exit code, `--json` output (if supported), and expected vs actual behavior.
+- **PR:** follow `slicejs-cli/AGENTS.md` (PathHelper, temp dirs, ESM only, no `eval`), add a
+  `node:test` case under `tests/`, and update `markdown/cli-commands.md` in `slice.js_docs`.
 
-- Search existing issues first.
-- Use the repository's `bug_report.md` template.
-- Include: affected version (`slicejs-web-framework` from `package.json`), Node and pnpm versions,
-  OS/browser, a minimal reproduction, expected vs actual behavior, stack/console output, and the
-  relevant `sliceConfig.json` snippet with secrets removed.
-- Reduce before reporting: a clean `slice init` app is the best repro. A screenshot alone is not a
-  reproduction.
-- `slice doctor` and `slice build` output is useful evidence; neither replaces the repro.
+### Documentation & skill path — `slice.js_docs`
 
-### Feature request
+- Framework guide or missing example → edit `markdown/**/*.md` and run the parser/LLM generator
+  (never hand-edit generated pages).
+- Skill improvement → edit `skill/slice-js-developer/`, bump `VERSION` + `skill/manifest.json`, and
+  run `node --test`.
 
-- Use `feature_request.md`.
-- Lead with the problem: who hits it, when, and what they do today.
-- Then the proposed API/behavior, alternatives considered, and scope (what you are not asking for).
-- Do not promise implementation or a timeline.
+---
 
-## 6. Documentation path (secondary)
-
-- Framework guide or missing example → `slice.js_docs` (read its `AGENTS.md`; its issue templates
-  are the entry point).
-- Component page → `slicejs-components/src/markdown/`; it ships with the component PR.
-- Never edit generated pages by hand. Run the repo's docs commands and commit the generated output.
-
-## 7. Security
+## 6. Security
 
 Security reports never go through a public issue.
 
 - Follow the target repository's `SECURITY.md` when it exists.
-- Current channels: GitHub private vulnerability reporting on `slice.js` and
-  `slicejs-components`; fallback `security@vkneider.dev`.
-- If a repo has no `SECURITY.md`, do not open a public issue with exploit details. Ask the
-  maintainer for a private channel and share the minimum needed to reproduce.
-- Do not include secrets, tokens or real user data in a report.
+- Current channels: GitHub private vulnerability reporting on `slice.js` and `slicejs-components`;
+  fallback `security@vkneider.dev`.
+- Never include secrets, tokens, or real user data in a draft or report.
 
-## 8. Agent copy
+---
 
-Use the user's language. One sentence, specific, with a concrete next step.
+## 7. Agent copy examples
 
-Spanish:
+Use the user's language. Keep it direct, helpful, and zero-pressure.
 
-> Esto que armaste es genérico y podría vivir en el registry. Si quieres, preparo el PR a
-> `slicejs-components` con su spec y su página de docs. ¿Lo hago?
+**Spanish — Moment A (al encontrar un bug o límite en `Visual/` o `Service/`):**
 
-> Esto parece un bug del framework, no de tu app. Si quieres, te ayudo a reducirlo a un repro
-> mínimo y a abrir el issue en `slice.js` con la plantilla del repo. ¿Lo hago?
+> Este comportamiento viene de `src/Components/Visual/DropDown/DropDown.js`, que es código de tu propio proyecto (`slice get` lo copia para que puedas editarlo). ¿Prefieres que lo corrijamos directamente ahí (dejando una marca `// slice-local:` porque `slice sync -f` sobrescribe `Visual/`), o prefieres un wrapper en `AppComponents/` para mantener `Visual/` intacto?
 
-English:
+**Spanish — Moment B (al cerrar un fix genérico o componente reutilizable):**
 
-> This is generic enough for the registry. I can prepare the `slicejs-components` PR with its spec
-> and docs page. Want me to?
+> Este fix en `Visual/Button` es genérico y retrocompatible. Si quieres, genero el borrador de PR/handoff para `slicejs-components` con `scripts/contribute.mjs draft`. ¿Lo preparo?
 
-> This looks like a framework bug rather than an app bug. I can reduce it to a minimal repro and
-> draft the `slice.js` issue using the repo template. Want me to?
+> Esto parece un bug de `slice.js` (no de tu app). Si quieres, genero un borrador saneado con `scripts/contribute.mjs draft --target framework` y el repro mínimo para abrir el issue. ¿Lo hago?
 
-Do not say “you should contribute”, “the project needs you”, or anything that implies an obligation.
-Do not mention contribution at all when the answer is likely “I just need this fixed”.
+**English — Moment A (when hitting a bug or gap in `Visual/` or `Service/`):**
 
-## 9. Before suggesting — checklist
+> This comes from `src/Components/Visual/DropDown/DropDown.js`, which lives in your repo (`slice get` is copy-and-own). Would you rather patch `Visual/DropDown` directly (tagged with `// slice-local:` since `slice sync -f` overwrites `Visual/`), or keep `Visual/` untouched and wrap it in `AppComponents/`?
 
-- [ ] Is the artifact generic and reusable, or the bug reproducible outside this app?
-- [ ] Did I check the registry/`WANTED_COMPONENTS.md` for an existing component?
-- [ ] Do I know which repository owns it?
-- [ ] Did I read that repository's `CONTRIBUTING.md` / issue template / PR template / `AGENTS.md`?
-- [ ] Is the next step concrete and small (issue vs PR, one command, one file)?
-- [ ] Do I have explicit consent before opening anything?
-- [ ] Does the proposal include tests and docs where the repo requires them?
-- [ ] Am I excluding app-specific code, secrets and private data?
+**English — Moment B (after finishing a generic fix or reusable component):**
+
+> This fix in `Visual/Button` is generic and backward-compatible. I can generate a ready-to-paste PR/handoff draft for `slicejs-components` with `scripts/contribute.mjs draft`. Want me to?
+
+> This looks like a `slicejs-cli` bug rather than an app issue. I can generate a sanitized issue draft with `scripts/contribute.mjs draft --target cli`. Want me to?
+
+Do not say "you should contribute", "the project needs you", or imply obligation.
+
+---
+
+## 8. Pre-suggestion checklist
+
+- [ ] Did I let the user know they own `src/Components/Visual/` & `Service/` instead of silently hacking around a bug?
+- [ ] For an upstream suggestion, is the fix/component generic and free of app-specific imports/copy?
+- [ ] Did I check `scripts/contribute.mjs audit` (and `WANTED_COMPONENTS.md` for new components)?
+- [ ] Do I know which of the 4 repositories owns it?
+- [ ] Did I read that repository's `CONTRIBUTING.md` / templates / `AGENTS.md` before drafting a PR?
+- [ ] Do I have explicit consent before opening any issue/PR or pushing anything?
+- [ ] Are secrets, tokens, and private user data excluded?

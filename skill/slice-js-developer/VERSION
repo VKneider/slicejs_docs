@@ -1,9 +1,26 @@
 slice-js-developer
-version: 1.42.0
+version: 1.43.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.43.0
+  Adopt copy-and-own guidance for Visual/ & Service/ components and ship `scripts/contribute.mjs`.
+  - SKILL.md, references/architecture-modularization.md, references/documentation.md,
+    references/gotchas-and-diagnostics.md: replaced "NEVER hand-edit Visual/Service" with the
+    copy-and-own model — agents must surface bugs/gaps in installed Visual/Service components
+    and offer direct local edits (tagged `// slice-local:`) vs app wrappers vs upstream PRs
+    instead of writing silent app-side workarounds.
+  - references/contributing.md: expanded to all 4 ecosystem repos (`slicejs-components`,
+    `slice.js`, `slicejs-cli`, `slice.js_docs`), added copy-and-own workflow, `slice sync -f`
+    safety guidance, two proactive moments (mid-task choice + end-of-task draft), and updated copy.
+  - scripts/contribute.mjs: new zero-dependency script with `audit` (offline `slice-local:` +
+    git history + optional `--remote` diff against upstream registry, sync-risk + upstream
+    portability checks) and `draft` (sanitized Markdown Issue/PR/handoff generator).
+  Files touched: VERSION, SKILL.md, references/contributing.md,
+    references/architecture-modularization.md, references/documentation.md,
+    references/gotchas-and-diagnostics.md, scripts/contribute.mjs, ../manifest.json.
 
 1.42.0
   Update CLI `static props` type-generation & validation guidance to match static constant resolution.

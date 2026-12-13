@@ -98,8 +98,10 @@ Write freely around them; `slice docs generate agents` only rewrites the marked 
 
 Every category in `sliceConfig.paths.components` has an `AGENTS.md`:
 
-- `Visual` and `Service` are registry categories. `slice get` installs there. Their guide explains
-  that registry components are not edited by hand and their docs are remote (`slice docs` / MCP).
+- `Visual` and `Service` are registry categories installed via `slice get` (copy-and-own source).
+  Their base docs live remotely (`slice docs` / MCP), and their `AGENTS.md` records any intentional
+  local overrides or bug fixes (marked with `// slice-local:`) so `slice sync -f` never silently
+  wipes them.
 - Custom categories (`Domain`, `Core`, `Providers`, `AppComponents`, …) are app-owned. Their guide
   explains what belongs there, what does not, local rules, component inventory and gotchas.
 
