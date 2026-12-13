@@ -144,11 +144,17 @@ Absolute imports are kept only when the file exists under `src/public/`; otherwi
 - **Warns only:** `type: "any"`, a `required` prop without a default, a `slice.build('X')` of an
   unregistered name, a component folder without `<Name>.js`, a route whose `component` is not
   registered (it throws only when that route is visited), a route written `:id` instead of `${id}`
-  (never matches), a declared framework range that rejects the installed version, prop metadata
-  written as an expression (`type: TYPE`, `allowedValues: SIZES`, `schema: SHARED`): the type
-  generator reads the AST, so the prop degrades to `any`; an `async beforeDestroy` (the framework
-  does not await it), a `destroy()`/`dispose()`/`teardown()` the controller never calls, and a
-  `window`/`document` listener with no `removeEventListener` in the same file.
+  (never matches), an app-owned dynamic leaf route view missing `update()` (`route.missing-update`),
+  clearing a container with `.innerHTML = ""` inside a component that builds Slice children without
+  `destroyByContainer()` (`component.unsafe-innerhtml-clear`), a declared framework range that rejects
+  the installed version, prop metadata written as an expression (`type: TYPE`, `allowedValues: SIZES`,
+  `schema: SHARED`): the type generator reads the AST, so the prop degrades to `any`; an
+  `async beforeDestroy` (the framework does not await it), a `destroy()`/`dispose()`/`teardown()` the
+  controller never calls, and a `window`/`document` listener with no `removeEventListener` in the same
+  file.
+- **Agentic diagnostics by default:** `slice doctor`, `slice build`, and `slice docs check` emit
+  actionable findings with `[rule.code]`, exact `file:line` locations, concrete `→ Fix:` hints, and a
+  numbered `How to proceed` section (`slice doctor --json` outputs machine-readable JSON).
 - **Doctor only:** component CSS selectors not scoped under the component tag. The CSS is global, so
   a bare selector leaks; `:host` and tag-scoped selectors pass, and `/* slice:unscoped */` opts a
   portaled widget out. Kept out of the build because it never blocks and can be dozens of files.

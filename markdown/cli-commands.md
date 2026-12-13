@@ -130,7 +130,7 @@ Before bundling, `slice build` runs one validation pass over the project and **b
 - `src/routes.js` with a syntax error or an unresolved relative import. That file is served as-is and loaded by the browser (it is not bundled), so a broken import stops the router from loading even though the bundle builds.
 - Static props with an unknown `type`, a `schema` on a non-`object` prop, an `items` on a non-`array` prop, or `allowedValues` that don't match the declared `type`.
 
-Advisories are printed but do not block: a `type: "any"`, a `required` prop without a default, a `slice.build()` of a name that is not registered, a component folder without its `<Name>.js`, a route whose `component` is not in `components.js` (it throws only when that route is visited), or a route written as `:id` instead of `${id}` (Slice only compiles `${…}` patterns, so a `:param` route is treated as a literal and never matches).
+Advisories are printed but do not block: a `type: "any"`, a `required` prop without a default, a `slice.build()` of a name that is not registered, a component folder without its `<Name>.js`, a route whose `component` is not in `components.js` (it throws only when that route is visited), a route written as `:id` instead of `${id}` (Slice only compiles `${…}` patterns, so a `:param` route is treated as a literal and never matches), an app-owned dynamic leaf route view missing `update()` (`route.missing-update`), or clearing a container with `.innerHTML = ""` inside a component that builds Slice children without calling `destroyByContainer()` (`component.unsafe-innerhtml-clear`).
 
 `slice doctor` reports the exact same classification in its **Configuration** and **Components & Routes** rows, because both commands run the same pass and the same helper decides what is blocking. Skip the component checks with `--no-validate` (not recommended); the `sliceConfig` and `routes.js` rules always run. See [Static Props](/Documentation/Static-Props) for the prop schema.
 
@@ -570,8 +570,14 @@ Three rows cover what only a static check can see before a deploy:
 The **Configuration** and **Components & Routes** rows use the same rules as `slice build`: if the
 build would be blocked, doctor fails too, with the same message.
 
+Below the summary table, `slice doctor` (and `slice build` / `slice docs check`) prints **agentic
+actionable findings by default**: every blocking error and advisory warning includes its stable
+`[rule.code]`, exact `file:line` location, a concrete `→ Fix:` instruction, and a numbered **How to
+proceed** plan. Pass `--json` to emit machine-readable `{ ok, summary, checks, findings, nextSteps }`.
+
 ```bash title="Run diagnostics"
 npm run slice:doctor
+slice doctor --json
 ```
 
 ## lint

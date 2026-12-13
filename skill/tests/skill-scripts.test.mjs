@@ -203,22 +203,15 @@ describe('audit-architecture.mjs', () => {
       assert.ok(rules.has('impure-lib'));
       assert.ok(rules.has('no-view-js'));
       assert.ok(rules.has('pure-sibling-file'));
-      assert.ok(rules.has('unsafe-innerhtml-clear'));
       assert.ok(rules.has('unsafe-innerhtml-xss'));
       assert.ok(rules.has('detached-update-isconnected'));
       assert.ok(rules.has('redundant-singleton-check'));
       assert.ok(rules.has('duplicate-tooltip-title'));
-      assert.ok(rules.has('route-missing-update'));
 
-      // Non-false-positive guarantees
-      assert.ok(
-        !result.findings.some((f) => f.file.includes('AppShell.js') && f.rule === 'route-missing-update'),
-        'AppShell hosting MultiRoute must not be flagged for missing update()',
-      );
-      assert.ok(
-        !result.findings.some((f) => f.file.includes('ReportsPage.js') && f.rule === 'unsafe-innerhtml-clear'),
-        'destroyByContainer(this.$root) in _rebuild() satisfies clear safety',
-      );
+      // Checks moved to `slice doctor` must NOT be duplicated by audit-architecture.mjs
+      assert.ok(!rules.has('unsafe-innerhtml-clear'), 'unsafe-innerhtml-clear now lives in slice doctor');
+      assert.ok(!rules.has('route-missing-update'), 'route-missing-update now lives in slice doctor');
+
       assert.ok(
         !result.findings.some((f) => f.file.includes('ReportsPage.js') && f.rule === 'unsafe-innerhtml-xss'),
         'all-escaped esc()/ic() template must not trigger XSS warning',

@@ -225,7 +225,8 @@ build compiles, bundles and emits `dist/`.
 | Route `component` not in `components.js` | warns | warns |
 | Route written `:id` instead of `${id}` (never matches) | warns | warns |
 | Component CSS selectors not scoped under the component tag (CSS is global; `/* slice:unscoped */` opts out) | warns | — |
-| `destroy()`/`dispose()`/`teardown()` never called, global listener without `removeEventListener`, `async beforeDestroy` | warns | warns |
+| `destroy()`/`dispose()`/`teardown()` never called, global listener without `removeEventListener`, `async beforeDestroy`, unsafe `innerHTML = ''` clear without `destroyByContainer` (`component.unsafe-innerhtml-clear`), dynamic leaf route view missing `update()` (`route.missing-update`) | warns | warns |
+| Agentic actionable findings (`[code]`, `file:line`, `→ Fix:`, `How to proceed`) + `slice doctor --json` | default + `--json` | default |
 | `type: "any"`, `required` without default, `slice.build()` of an unregistered name, folder without `<Name>.js` | warns | warns |
 | Prop metadata written as an expression (`type: TYPE_STRING`, `allowedValues: SIZES`, `static props = SHARED`): `types generate` falls back to `any` | warns | warns |
 | Installed npm packages, structure, port, lockfiles, SEO, package manager | reports | — |
@@ -304,8 +305,8 @@ Zero-dependency Node ESM tools shipped alongside this skill (works in any Slice.
 node <skill-dir>/scripts/audit-native-elements.mjs --path . --format text
 
 # 2. Audit app-level modularization (*.view.js, impure sibling files, impure src/lib/, monolithic >450L/>800L),
-#    lifecycle/XSS boundaries (unsafe innerHTML='', unescaped innerHTML templates, detached MultiRoute .isConnected,
-#    leaf routes missing update(), duplicate title+data-tooltip, loading.delayMs) — strictly complementary to `slice doctor`:
+#    XSS boundaries (unescaped innerHTML templates), detached MultiRoute .isConnected, duplicate title+data-tooltip,
+#    and loading.delayMs — strictly complementary to `slice doctor` (which owns unsafe innerHTML='' clears and missing route update()):
 node <skill-dir>/scripts/audit-architecture.mjs --path . --format text
 
 # 3. Preview and apply safe, idempotent codemods (dry-run by default; add --write to apply):

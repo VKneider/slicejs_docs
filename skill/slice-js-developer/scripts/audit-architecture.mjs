@@ -25,9 +25,10 @@ import {
 
 const HELP = `Usage: node audit-architecture.mjs [options]
 
-Audit Slice.js modularization, leak/XSS boundaries, and MultiRoute traps in
-app-owned code. Complementary to \`slice doctor\` (does not duplicate CLI checks
-for config rules, prop types, CSS scope, routes syntax, or beforeDestroy).
+Audit Slice.js modularization, XSS boundaries, and MultiRoute traps in
+app-owned code. Strictly complementary to \`slice doctor\` (does not duplicate
+CLI checks for config rules, prop types, CSS scope, routes syntax,
+route.missing-update, component.unsafe-innerhtml-clear, or beforeDestroy).
 
 Options:
   --path <dir>            Project root (auto-detects src/sliceConfig.json)
@@ -71,23 +72,6 @@ function extractMethodBlock(cleaned, methodName) {
   return null;
 }
 
-function extractRouteComponents(srcDir) {
-  const routesPath = path.join(srcDir, 'routes.js');
-  if (!fs.existsSync(routesPath)) return new Set();
-  const cleaned = stripJsCommentsPreserveLines(fs.readFileSync(routesPath, 'utf8'));
-  const names = new Set();
-  const re = /\bcomponent\s*:\s*['"`]([A-Za-z0-9_]+)['"`]/g;
-  let m;
-  while ((m = re.exec(cleaned)) !== null) {
-    names.add(m[1]);
-  }
-  return names;
-}
-
-/**
- * Returns true if every `${...}` interpolation in a template literal is wrapped
- * in a recognized sanitizer / escaper / trusted SVG icon helper.
- */
 function allInterpolationsEscaped(templateLiteral) {
   const inner = templateLiteral.slice(1, -1);
   const exprs = [];
@@ -115,10 +99,6 @@ function allInterpolationsEscaped(templateLiteral) {
   if (exprs.length === 0) return true;
   const safeCallRe = /^(?:(?:this\.)?(?:_?html\.)?(?:esc|escapeHtml|sanitize|sanitizeRichText)|(?:this\.)?(?:_?icons\.)?svg|ic)\s*\(/i;
   return exprs.every((expr) => safeCallRe.test(expr));
-}
-
-function escapeRegExp(s) {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 function checkConfig(projectRoot, configPath, findings) {
@@ -197,7 +177,7 @@ function checkComponentFolders(projectRoot, componentsDir, findings) {
   scanDirs(componentsDir);
 }
 
-function checkJsFile(projectRoot, file, routeComponents, findings) {
+function checkJsFile(projectRoot, file, findings) {
   const raw = fs.readFileSync(file, 'utf8');
   const rel = relPath(projectRoot, file);
   const cleaned = stripJsCommentsPreserveLines(raw);
@@ -239,9 +219,6 @@ function checkJsFile(projectRoot, file, routeComponents, findings) {
     return;
   }
 
-  const isVisualClass = /\bextends\s+HTMLElement\b/.test(cleaned);
-  const buildsChildren = /\bslice\.build\s*\(/.test(cleaned);
-
   // 3. Component size thresholds (>800 error, >450 warn)
   if (lineCount > 800 && !isIgnored(raw, 1, 'monolithic-component')) {
     findings.push({
@@ -261,33 +238,7 @@ function checkJsFile(projectRoot, file, routeComponents, findings) {
     });
   }
 
-  // 4. innerHTML = '' without destroyByContainer / swapChildren for that target
-  // Only flag in components that actually build Slice children AND do not already
-  // destroy that container in the same class (e.g. a caller like _rebuild()).
-  if (buildsChildren) {
-    const clearRe = /([a-zA-Z_$][\w$.?]*)\.innerHTML\s*=\s*(?:''|""|``)/g;
-    let cm;
-    while ((cm = clearRe.exec(cleaned)) !== null) {
-      const targetExpr = cm[1];
-      const line = lineOfIndex(cleaned, cm.index);
-      if (isIgnored(raw, line, 'unsafe-innerhtml-clear')) continue;
-      const destroySameTargetRe = new RegExp(
-        `\\b(?:destroyByContainer|swapChildren)\\s*\\(\\s*${escapeRegExp(targetExpr)}\\b`,
-      );
-      if (destroySameTargetRe.test(cleaned)) continue;
-      const windowBefore = cleaned.slice(Math.max(0, cm.index - 260), cm.index);
-      if (/\b(destroyByContainer|destroyComponent|swapChildren)\b/.test(windowBefore)) continue;
-      findings.push({
-        file: rel,
-        line,
-        severity: 'error',
-        rule: 'unsafe-innerhtml-clear',
-        message: `Clearing "${targetExpr}" with \`.innerHTML = ""\` without calling \`destroyByContainer(${targetExpr})\` or \`swapChildren\` leaks child Slice components.`,
-      });
-    }
-  }
-
-  // 5. Interpolated innerHTML without esc / HtmlService.sanitize (potential XSS)
+  // 4. Interpolated innerHTML without esc / HtmlService.sanitize (potential XSS)
   const xssRe = /\.innerHTML\s*[+]?=\s*(`(?:\\[\s\S]|[^`\\])*`)/g;
   let xm;
   while ((xm = xssRe.exec(cleaned)) !== null) {
@@ -305,7 +256,7 @@ function checkJsFile(projectRoot, file, routeComponents, findings) {
     });
   }
 
-  // 6. Detached MultiRoute/Router update() trap: .isConnected checked inside update()
+  // 5. Detached MultiRoute/Router update() trap: .isConnected checked inside update()
   const updateBlock = extractMethodBlock(cleaned, 'update');
   if (updateBlock && /\.isConnected\b/.test(updateBlock.body)) {
     const localIdx = updateBlock.body.search(/\.isConnected\b/);
@@ -321,21 +272,7 @@ function checkJsFile(projectRoot, file, routeComponents, findings) {
     }
   }
 
-  // 7. Route leaf component missing update() (skip persistent Shell components that host MultiRoute)
-  const isShell = /\bMultiRoute\b|slice-multi-route/i.test(cleaned);
-  if (isVisualClass && !isShell && routeComponents.has(base) && !/\b(?:async\s+)?update\s*\(/.test(cleaned)) {
-    if (/\b(?:fetch|api|slice\.build|load)\b/i.test(cleaned) && !isIgnored(raw, 1, 'route-missing-update')) {
-      findings.push({
-        file: rel,
-        line: 1,
-        severity: 'warn',
-        rule: 'route-missing-update',
-        message: `Routed component "${base}" is referenced in routes.js but has no \`update()\` method (cached MultiRoute views will show stale data on revisit).`,
-      });
-    }
-  }
-
-  // 8. Redundant singleton ternary: slice.getComponent(...) ?? await slice.build(..., { singleton: true ... })
+  // 6. Redundant singleton ternary: slice.getComponent(...) ?? await slice.build(..., { singleton: true ... })
   const singletonRe = /\bslice\.(?:controller\.)?getComponent\s*\([^)]+\)\s*(?:\?\?|\|\|)\s*\(?\s*await\s+slice\.build\s*\(/g;
   let sm;
   while ((sm = singletonRe.exec(cleaned)) !== null) {
@@ -350,7 +287,7 @@ function checkJsFile(projectRoot, file, routeComponents, findings) {
     });
   }
 
-  // 9. Duplicate title + data-tooltip in JS strings/attributes
+  // 7. Duplicate title + data-tooltip in JS strings/attributes
   const dupTipRe = /title\s*=\s*["'][^"']+["'][^>]*data-tooltip\s*=|data-tooltip\s*=\s*["'][^"']+["'][^>]*title\s*=/gi;
   let dt;
   while ((dt = dupTipRe.exec(cleaned)) !== null) {
@@ -392,7 +329,6 @@ function checkHtmlFile(projectRoot, file, findings) {
 export function auditArchitecture(targetDir = process.cwd(), options = {}) {
   const { projectRoot, srcDir, configPath } = resolveSliceProject(targetDir);
   const componentsDir = path.join(srcDir, 'Components');
-  const routeComponents = extractRouteComponents(srcDir);
 
   const findings = [];
   checkConfig(projectRoot, configPath, findings);
@@ -407,7 +343,7 @@ export function auditArchitecture(targetDir = process.cwd(), options = {}) {
 
   for (const file of files) {
     if (file.endsWith('.js') || file.endsWith('.mjs')) {
-      checkJsFile(projectRoot, file, routeComponents, findings);
+      checkJsFile(projectRoot, file, findings);
     } else if (file.endsWith('.html')) {
       checkHtmlFile(projectRoot, file, findings);
     }
