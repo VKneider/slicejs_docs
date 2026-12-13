@@ -26,7 +26,7 @@ or tears the DOM. You write a plain `update()`; no manual tokens, queues, or gua
 ## API
 | Method | Signature | Returns | Notes |
 | --- | --- | --- | --- |
-| `update` | `async update(props?)` | `Promise<void>` | Wrapped by the framework (serialized + coalesced). The router calls it with no args — read `this.props` (route params); a parent passes props as the argument. |
+| `update` | `async update(props?)` | `Promise<void>` | Wrapped by the framework (serialized + coalesced). On cached route revisits, the router / `MultiRoute` keeps the current view visible during `await update()`, swaps atomically with `replaceChildren()`, and refreshes `params` (and `metadata` in `MultiRoute`) on `this.props` plus via `slice.setComponentProps()` when declared in `static props`. |
 
 ## Refresh in place — reuse, don't rebuild
 When the data changed but the entities persist, **reuse instances by a stable `sliceId`** and let

@@ -177,7 +177,11 @@ Full guide: [Translating an app](/Documentation/Translator).
 ## loading
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | `true` | Builds `Loading` component on init. |
+| `enabled` | `boolean` | `true` | Builds `Loading` component on init (`slice.loading`). |
+| `delayMs` | `number` | `150` | Starter config and app-level `slice.loading` delay before showing the overlay, preventing flashes on fast local route changes. Set `0` to show immediately. |
+| `minVisibleMs` | `number` | `300` | Once shown, minimum duration the overlay stays visible so it does not blink on and off. |
+| `variant` | `string` | `'slice'` | Indicator style: `'slice'`, `'spinner'`, `'dots'`, or `'bar'`. |
+| `welcome` | `boolean \| object` | `false` | Optional first-load splash configuration (`title`, `kicker`, `subtitle`, `logo`, `minVisibleMs`, `component`, `props`). |
 
 ## events
 | Field | Type | Default | Notes |

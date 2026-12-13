@@ -207,7 +207,7 @@ slice.router.afterEach((to) => { document.title = to.metadata?.title ?? 'My App'
 await slice.router.start();
 ```
 
-`next()` control: `next()` proceed · `next(false)` cancel · `next({path})` / `next('/x')` redirect · `next({path, replace:true})` redirect+replace. `afterEach` is side-effects only (analytics, title, scroll). The router emits `router:change` (`{ to, from }`) on every navigation.
+`next()` control: `next()` proceed · `next(false)` cancel · `next({path})` / `next('/x')` redirect · `next({path, replace:true})` redirect+replace. `afterEach` is side-effects only (analytics, title, scroll). The router emits **`router:beforeChange`** right before rendering (so an App Shell can sync layout classes without a 1-frame jump) and **`router:change`** after rendering (`{ to, from }`); both are auto-declared in `EventManager`.
 
 ### `Route` vs `MultiRoute` containers (Visual components)
 
@@ -225,7 +225,7 @@ const content = await slice.build('MultiRoute', {
 this.querySelector('.shell-content').appendChild(content);
 ```
 
-**Caching:** `MultiRoute` caches each section instance. On navigate-back it calls the section's `update()` instead of rebuilding — so **implement `update()`** in any section with dynamic data; component-local state (drafts, scroll) survives. For always-fresh views, don't cache / destroy in the parent.
+**Caching & atomic revisit:** `MultiRoute` (and `Router.handleRoute()`) caches each section instance. On revisit, it delivers fresh `params` (and `metadata` in `MultiRoute`) both on `this.props` and via `slice.setComponentProps()` for Pattern A components declaring them in `static props`, keeps the previous view on screen while awaiting `update()`, and swaps atomically via `replaceChildren()` (no-op if the same component stays active) — so **implement `update()`** in any section with dynamic data; component-local state (drafts, scroll) survives. For always-fresh views, don't cache / destroy in the parent.
 
 **Single source of truth:** `routes.js` is what the Router resolves on first load / refresh / deep-link. `Route`/`MultiRoute` containers do **not** register routes with the Router — they only pick which component to show for the current URL. So every path a container can show **must also be declared in `routes.js`** (in the App Shell pattern it maps to the shell), or a direct load of that URL resolves before the container mounts and falls through to `/404`.
 

@@ -179,12 +179,12 @@ Every route view, embedded `*Panel`, and data-fetching `*Modal` should handle al
 ### 7.6 App-wide tooltips with `ToolTipProvider`
 Mount `Service/ToolTipProvider` once in `AppServices/Providers` scoped to `document.body`:
 - Mark icon buttons declaratively with `data-tooltip="Action + object"` + `aria-label="..."` (and optional `data-tooltip-shortcut`).
-- **Never** combine `title="..."` with `data-tooltip="..."` (causes a native tooltip on top of the styled bubble).
+- Avoid combining `title="..."` with `data-tooltip="..."` (current `ToolTipProvider` strips native `title` and migrates icon-only triggers to `aria-label` with a warning; keeping templates clean prevents double tooltips on any version).
 - Avoid instantiating one `Visual/ToolTip` per button; reserve `Visual/ToolTip` for rich DOM content or `mode: 'toggletip'`.
 - For disabled controls that must explain *why* they are blocked on hover/focus, use `aria-disabled="true"` (blocking clicks in JS) or wrap the button in a tooltipped container — native `<button disabled>` suppresses pointer and focus events.
 
-### 7.7 Detached `MultiRoute.update()` rule
-`MultiRoute` awaits `cachedComponent.update()` **before** re-attaching the cached page to the DOM (`this.isConnected === false` during `update()`). Never branch on `el.isConnected` inside `update()`; check `child.parentElement === container` instead, destroy previous sub-trees via `destroyByContainer` / `swapChildren`, and use monotonic `sliceId`s.
+### 7.7 Cached `MultiRoute.update()` rule
+Current `MultiRoute` keeps the previous view mounted during `await update()`, swaps atomically via `replaceChildren()`, and refreshes `params`/`metadata` on Pattern A `static props` via `slice.setComponentProps()`. Same-component param changes stay connected; however, when switching between *different* cached views (or on older versions), `update()` still runs while the incoming view is detached (`this.isConnected === false`). Never branch on `el.isConnected` inside `update()` — check `child.parentElement === container` instead, destroy previous sub-trees via `destroyByContainer` / `swapChildren`, and use monotonic `sliceId`s.
 
 ---
 

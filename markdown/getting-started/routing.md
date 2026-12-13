@@ -125,6 +125,8 @@ Slice provides two route container components:
 
 They cache components and call `update()` when a cached component is reused.
 
+On cached revisit, both `Router.handleRoute()` and `MultiRoute` keep the current view on screen while `await update()` runs, swap atomically with `replaceChildren()` (avoiding blank frames and redundant mutations when the same view stays active), and deliver fresh route `params` consistently via `props.params` as well as `slice.setComponentProps()` for Pattern A components declaring `params` in `static props`.
+
 :::warning
 `routes.js` is the **single source of truth** for the Router. Containers do **not** register their
 paths with the Router — they only choose which component to show for the current URL. So every path
@@ -170,16 +172,24 @@ await slice.router.start();
 ```
 
 ## Route Change Events
-The router emits `router:change` **once per navigation**, after the new route has been rendered.
+The router emits two lifecycle events per navigation:
+
+- **`router:beforeChange`** — emitted right before the new route renders, so an App Shell can sync layout classes or widths before the view swaps without a 1-frame jump.
+- **`router:change`** — emitted once per navigation **after** the new route has been rendered and `afterEach` guards have run.
+
 How you listen depends on whether EventManager is enabled — it's one or the other, **never both**:
 
-- **`events.enabled: true`** → it goes through EventManager (`slice.events`).
-- **`events.enabled: false`** → it dispatches a `CustomEvent` of the same name on `window` instead.
+- **`events.enabled: true`** → they go through EventManager (`slice.events`).
+- **`events.enabled: false`** → they dispatch a `CustomEvent` of the same name on `window` instead.
 
 Either way the payload is `{ to, from }`, where each is a route object shaped
 `{ path, component, params, query, metadata }`:
 
 ```javascript title="Events enabled — EventManager"
+slice.events.subscribe('router:beforeChange', ({ to }) => {
+  shell.classList.toggle('is-wide', Boolean(to.metadata?.wide));
+});
+
 slice.events.subscribe('router:change', ({ to, from }) => {
   console.log('Route changed:', from?.path, '->', to.path);
 });
@@ -192,9 +202,9 @@ window.addEventListener('router:change', (e) => {
 });
 ```
 
-When events are enabled, `router:change` is **auto-declared** in the
+When events are enabled, both `router:beforeChange` and `router:change` are **auto-declared** in the
 [Event Registry](/Documentation/Structural/EventRegistry), so you can subscribe without
-`register()`-ing it first.
+`register()`-ing them first.
 
 Prefer the event's `to` payload over reading `slice.router.activeRoute` inside the handler.
 `activeRoute` does reflect the new route by the time `router:change` fires, but the payload is the

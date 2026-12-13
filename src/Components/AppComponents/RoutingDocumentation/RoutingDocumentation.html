@@ -2,7 +2,7 @@
 
 <div class="doc-page-meta">
   <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
-  <span class="doc-reading-time">4 min read</span>
+  <span class="doc-reading-time">5 min read</span>
 </div>
 
 <div class="doc-title-bar">
@@ -42,18 +42,21 @@
 <p>Slice provides two route container components:</p>
 <ul><li><code>slice-route</code> for a single path</li><li><code>slice-multi-route</code> for a list of routes</li></ul>
 <p>They cache components and call <code>update()</code> when a cached component is reused.</p>
+<p>On cached revisit, both <code>Router.handleRoute()</code> and <code>MultiRoute</code> keep the current view on screen while <code>await update()</code> runs, swap atomically with <code>replaceChildren()</code> (avoiding blank frames and redundant mutations when the same view stays active), and deliver fresh route <code>params</code> consistently via <code>props.params</code> as well as <code>slice.setComponentProps()</code> for Pattern A components declaring <code>params</code> in <code>static props</code>.</p>
 <div class="callout-block" data-block-id="doc-block-9"></div>
 <div class="code-block" data-block-id="doc-block-10"></div>
 <div class="code-block" data-block-id="doc-block-11"></div>
 <h2 id="guards">Guards</h2>
 <div class="code-block" data-block-id="doc-block-12"></div>
 <h2 id="route-change-events">Route Change Events</h2>
-<p>The router emits <code>router:change</code> <strong>once per navigation</strong>, after the new route has been rendered. How you listen depends on whether EventManager is enabled — it's one or the other, <strong>never both</strong>:</p>
-<ul><li><strong><code>events.enabled: true</code></strong> → it goes through EventManager (<code>slice.events</code>).</li><li><strong><code>events.enabled: false</code></strong> → it dispatches a <code>CustomEvent</code> of the same name on <code>window</code> instead.</li></ul>
+<p>The router emits two lifecycle events per navigation:</p>
+<ul><li><strong><code>router:beforeChange</code></strong> — emitted right before the new route renders, so an App Shell can sync layout classes or widths before the view swaps without a 1-frame jump.</li><li><strong><code>router:change</code></strong> — emitted once per navigation <strong>after</strong> the new route has been rendered and <code>afterEach</code> guards have run.</li></ul>
+<p>How you listen depends on whether EventManager is enabled — it's one or the other, <strong>never both</strong>:</p>
+<ul><li><strong><code>events.enabled: true</code></strong> → they go through EventManager (<code>slice.events</code>).</li><li><strong><code>events.enabled: false</code></strong> → they dispatch a <code>CustomEvent</code> of the same name on <code>window</code> instead.</li></ul>
 <p>Either way the payload is <code>{ to, from }</code>, where each is a route object shaped <code>{ path, component, params, query, metadata }</code>:</p>
 <div class="code-block" data-block-id="doc-block-13"></div>
 <div class="code-block" data-block-id="doc-block-14"></div>
-<p>When events are enabled, <code>router:change</code> is <strong>auto-declared</strong> in the <a href="/Documentation/Structural/EventRegistry" data-route>Event Registry</a>, so you can subscribe without <code>register()</code>-ing it first.</p>
+<p>When events are enabled, both <code>router:beforeChange</code> and <code>router:change</code> are <strong>auto-declared</strong> in the <a href="/Documentation/Structural/EventRegistry" data-route>Event Registry</a>, so you can subscribe without <code>register()</code>-ing them first.</p>
 <p>Prefer the event's <code>to</code> payload over reading <code>slice.router.activeRoute</code> inside the handler. <code>activeRoute</code> does reflect the new route by the time <code>router:change</code> fires, but the payload is the guaranteed source and keeps your listener decoupled from router internals. If you only need the current URL, <code>window.location.pathname</code> is always trustworthy the instant the event fires.</p>
 <h2 id="best-practices">Best Practices</h2>
 <p>Call <code>start()</code> after registering guards to avoid missing the first navigation.</p>

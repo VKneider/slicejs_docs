@@ -1,9 +1,25 @@
 slice-js-developer
-version: 1.37.0
+version: 1.38.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.38.0
+  Align skill guidance with framework/component fixes (Router, MultiRoute, ToolTipProvider, Loading).
+  - Updated SKILL.md, references/state-and-routing.md, references/gotchas-and-diagnostics.md,
+    and references/architecture-modularization.md for:
+    - Atomic `replaceChildren()` swaps and consistent `params` (+ Pattern A `setComponentProps`
+      refresh) on cached `Router` / `MultiRoute` revisits.
+    - New pre-declared `router:beforeChange` event emitted before route rendering so App Shells
+      can sync layout classes without a 1-frame jump.
+    - `ToolTipProvider` automatic native `title` suppression (preserving `aria-label` on
+      icon-only buttons and restoring on `detach()`).
+    - Non-flashing app-route `Loading` defaults (`delayMs: 150`, `minVisibleMs: 300`) in starter
+      `sliceConfig.json` and `slice.loading`, while imperative instances keep `0`/`0`.
+  Files touched: SKILL.md, VERSION, references/state-and-routing.md,
+    references/gotchas-and-diagnostics.md, references/architecture-modularization.md,
+    ../manifest.json.
 
 1.37.0
   Align skill with agentic `slice doctor` / `slice build` diagnostics.
