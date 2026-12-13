@@ -228,7 +228,7 @@ build compiles, bundles and emits `dist/`.
 | `destroy()`/`dispose()`/`teardown()` never called, global listener without `removeEventListener`, `async beforeDestroy`, unsafe `innerHTML = ''` clear without `destroyByContainer` (`component.unsafe-innerhtml-clear`), dynamic leaf route view missing `update()` (`route.missing-update`) | warns | warns |
 | Agentic actionable findings (`[code]`, `file:line`, `→ Fix:`, `How to proceed`) + `slice doctor --json` | default + `--json` | default |
 | `type: "any"`, `required` without default, `slice.build()` of an unregistered name, folder without `<Name>.js` | warns | warns |
-| Prop metadata written as an expression (`type: TYPE_STRING`, `allowedValues: SIZES`, `static props = SHARED`): `types generate` falls back to `any` | warns | warns |
+| Prop metadata written as a genuinely dynamic expression or mutable `let`/`var` (`type: getType()`, `allowedValues: getSizes()`, `static props = getProps()`): `types generate` falls back to `any` (`prop.computed-metadata`). Top-level `const`, `Object.freeze`, spreads, `Object.keys`/`Object.values`, pure array transforms, union `type` arrays (`['string', 'object']`), and relative `export const`/`export default` imports ARE resolved statically. | warns | warns |
 | Installed npm packages, structure, port, lockfiles, SEO, package manager | reports | — |
 | **esbuild resolves the whole graph; bundles are valid; `dist/` is complete** | — | **only build** |
 | **`api/index.js` runs correctly** | — | — (neither; see below) |

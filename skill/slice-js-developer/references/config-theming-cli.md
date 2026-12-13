@@ -147,8 +147,12 @@ Absolute imports are kept only when the file exists under `src/public/`; otherwi
   (never matches), an app-owned dynamic leaf route view missing `update()` (`route.missing-update`),
   clearing a container with `.innerHTML = ""` inside a component that builds Slice children without
   `destroyByContainer()` (`component.unsafe-innerhtml-clear`), a declared framework range that rejects
-  the installed version, prop metadata written as an expression (`type: TYPE`, `allowedValues: SIZES`,
-  `schema: SHARED`): the type generator reads the AST, so the prop degrades to `any`; an
+  the installed version, prop metadata written as a genuinely dynamic expression or mutable `let`/`var`
+  (`type: getType()`, `allowedValues: getSizes()`, `static props = getProps()`): `types generate`
+  degrades to `any` and warns with `[prop.computed-metadata]` (whereas top-level `const` bindings,
+  `Object.freeze`, spreads, `Object.keys`/`Object.values`, pure array transforms `concat`/`map`/`flatMap`,
+  union `type` arrays like `['string', 'object']`, and relative `export const`/`export default` imports
+  are resolved statically); an
   `async beforeDestroy` (the framework does not await it), a `destroy()`/`dispose()`/`teardown()` the
   controller never calls, and a `window`/`document` listener with no `removeEventListener` in the same
   file.

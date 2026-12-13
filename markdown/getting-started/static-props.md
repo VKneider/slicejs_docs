@@ -20,12 +20,12 @@ props are available and used.
 ## Static Props Schema
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `type` | `string` | no | Informational only (debugger). |
+| `type` | `string \| string[]` | no | Single type (`'string'`, `'object'`, …) or union array (`['string', 'object']`). |
 | `default` | `any` | no | Applied when prop is not provided. |
 | `required` | `boolean` | no | Logs error when missing in development. |
 | `allowedValues` | `array` | no | Strict dev-time whitelist for accepted values. |
-| `schema` | `object` | no | Nested object contract when `type: 'object'`. |
-| `items` | `object` | no | Nested item contract when `type: 'array'`. |
+| `schema` | `object` | no | Nested object contract when `type` includes `'object'`. |
+| `items` | `object` | no | Nested item contract when `type` includes `'array'`. |
 
 ## How Props Are Applied
 When a component is built:
@@ -125,11 +125,12 @@ npm exec slice typecheck
 
 The generated types include:
 
-- union types from homogeneous `allowedValues` (for example `'a'` or `'b'`, or `1` or `2`) — **but only when the array is written literally in the prop definition.** The generator reads the AST of your component and does not resolve variables, so `allowedValues: SIZE_VALUES` is not seen at all and the prop silently degrades to plain `string`. Write the list inline, and read it back from `this.constructor.props.<prop>` in the setter rather than keeping a second copy of it.
-- nested object/array types from `schema/items`
+- union types from homogeneous `allowedValues` (for example `'sm' | 'md' | 'lg'`, or `1 | 2`)
+- union prop types when `type` is an array of valid types (for example `type: ['string', 'object']` → `string | Record<string, unknown>`)
+- nested object/array types from `schema` / `items`
 - component prop map support for `slice.build(...)`
 
-The same literal rule applies to the whole metadata: `type`, `allowedValues`, `schema`, `items` are read from the AST, so a constant (`type: TYPE_STRING`, `schema: SHARED_SCHEMA`, or `static props = SHARED`) is invisible and the prop falls back to `any`. `slice types generate` now warns when it finds one, and `slice build` / `slice doctor` report it as an advisory naming the property.
+`slice types generate`, `slice doctor`, and `slice build` resolve `static props` metadata statically across inline literals, top-level `const` bindings, `Object.freeze(...)`, spreads (`...BASE`, `...SIZE_VALUES`), computed keys, shorthands, member access, `Object.keys`/`Object.values`, pure array transforms (`concat`/`map`/`flatMap` with template literals), and relative `export const` / `export default` / `export *` imports. Only genuinely dynamic expressions (e.g. `getSizes()`, runtime calls, or mutable `let`/`var` bindings) fall back to `any` and emit a `[prop.computed-metadata]` advisory naming the property.
 
 ## Usage Patterns
 ```javascript title="Building with props"
