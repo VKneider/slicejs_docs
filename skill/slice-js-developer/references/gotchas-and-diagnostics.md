@@ -103,6 +103,8 @@ These bite once and are non-obvious — verified building real apps.
 - **`Loading` overlay flash on fast routes.** Current starter `sliceConfig.json` and app-level `slice.loading` default to `delayMs: 150, minVisibleMs: 300` (while imperative `slice.build('Loading')` keeps `0`/`0`). On older versions, configure `"loading": { "enabled": true, "delayMs": 150, "minVisibleMs": 300 }` explicitly in `sliceConfig.json` so fast local routes never flash.
 - **Double tooltips & disabled buttons with `ToolTipProvider`.** Avoid combining native `title="..."` and `data-tooltip="..."` on the same element (current `ToolTipProvider` strips native `title` at runtime, preserving `aria-label` on icon-only controls and warning once; older versions show both tooltips). Also, native `<button disabled>` suppresses pointer/focus events so tooltips never open — use `aria-disabled="true"` (blocking clicks in JS) or attach `data-tooltip` to a wrapper element when disabled controls must explain why.
 - **Redundant singleton wrapper.** In `async` callers, call `await slice.build('MyService', { singleton: true, sliceId })` directly — `slice.build` already returns the existing singleton. Avoid `slice.getComponent(id) ?? await slice.build(...)`.
+- **`DragDropService` singleton cleanup & `onDrop` teardown.** Call `dnd.detach(node)` for every registered node in `beforeDestroy()` (and before rebuilding boards/lists). Inside `onDrop`, schedule destructive DOM rebuilds via `queueMicrotask(...)` so `DragDropService._endDrag()` finishes clearing `this._activeDrag` before tearing down the board.
+- **Static event graph scanner skips aliased `events.bind(this)`.** `slice docs generate events` and `slice types generate` scan direct `slice.events.emit(...)` / `slice.events.subscribe(...)` / `subscribeOnce(...)` call sites. Subscriptions made via `const ev = slice.events.bind(this); ev.subscribe(...)` still work and auto-clean at runtime, but won't appear in `docs/events/` — use `slice.events.subscribe(name, cb, { component: this })` (which also auto-cleans on destroy) when static graph documentation is required.
 
 ---
 
@@ -137,6 +139,8 @@ These bite once and are non-obvious — verified building real apps.
 - [ ] `.isConnected` check inside `MultiRoute` `update()` → use `child.parentElement === container`
 - [ ] Raw `<dialog>`, `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, or `window.confirm/prompt` in app views → run `scripts/audit-native-elements.mjs` and prefer official registry components
 - [ ] `title="..."` alongside `data-tooltip="..."` → remove `title`, keep `data-tooltip` + `aria-label`
+- [ ] `DragDropService` nodes not detached in `beforeDestroy()` or synchronous destructive rebuild inside `onDrop` → call `dnd.detach(node)` and defer rebuilds with `queueMicrotask`
+- [ ] All app surfaces (public, auth, workspace, admin) stuffed into one giant `AppShell` → split into per-surface shells in `routes.js` sharing a `Providers` singleton Service
 
 ### Documentation drift
 

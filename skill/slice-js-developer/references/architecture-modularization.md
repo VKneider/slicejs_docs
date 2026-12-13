@@ -184,7 +184,20 @@ Mount `Service/ToolTipProvider` once in `AppServices/Providers` scoped to `docum
 - For disabled controls that must explain *why* they are blocked on hover/focus, use `aria-disabled="true"` (blocking clicks in JS) or wrap the button in a tooltipped container — native `<button disabled>` suppresses pointer and focus events.
 
 ### 7.7 Cached `MultiRoute.update()` rule
-Current `MultiRoute` keeps the previous view mounted during `await update()`, swaps atomically via `replaceChildren()`, and refreshes `params`/`metadata` on Pattern A `static props` via `slice.setComponentProps()`. Same-component param changes stay connected; however, when switching between *different* cached views (or on older versions), `update()` still runs while the incoming view is detached (`this.isConnected === false`). Never branch on `el.isConnected` inside `update()` — check `child.parentElement === container` instead, destroy previous sub-trees via `destroyByContainer` / `swapChildren`, and use monotonic `sliceId`s.
+Current `MultiRoute` keeps the previous view mounted during `await update()`, swaps atomically via `replaceChildren()`, and refreshes `params`/`metadata` on Pattern A `static props` via `slice.setComponentProps()`. Same-component param changes stay connected; however, when switching between *different* cached views (or on older versions), `update()` still runs while the incoming view is detached (`this.isConnected === false`). Never branch on `el.isConnected` inside `update()` — when reusing persistent child containers (toolbars, pagination, grids, modal hosts), check `child.parentElement === container` instead, destroy previous sub-trees via `destroyByContainer` / `swapChildren`, and use monotonic `sliceId`s so re-entry never collides or returns `null`.
+
+### 7.8 Multi-shell + `MultiRoute` route-level bundling isolation
+In multi-surface apps (public landing, auth, main workspace, admin, kiosk/projector, portals), do **not** route the entire application through a single giant `AppShell`. Declare distinct top-level shells/entrypoints by surface in `src/routes.js` (`LandingPage`, `LoginPage`, `AppShell`, `AdminShell`, `PortalShell`, etc.), each mounting only its own `MultiRoute` sub-routes. Because `slice build` bundles per top-level route graph, isolating shells prevents public/auth/lightweight routes from pulling heavy workspace dependencies into their bundles.
+
+### 7.9 `Providers` composition-root Service (`AppServices/Providers`)
+Build shared singletons once through a single composition-root Service (`await slice.build('Providers', { singleton: true, sliceId: 'app-providers' })`) invoked by every top-level shell's `init()`:
+- Boots `ApiClient`, `UiFeedbackService`, `ConfirmActionModal` (attached to `document.body`), `ToolTipProvider` (scoped to `document.body`), and `slice.events.register(appEvents)` once in deterministic order without duplicate registrations across shell transitions.
+- Keeps `src/App/index.js` minimal: router guards, global event registration, and `slice.router.start()`.
+
+### 7.10 `DragDropService` singleton cleanup & `onDrop` teardown timing
+Because `Service/DragDropService` is a long-lived singleton holding maps of DOM nodes and `_activeDrag` state:
+- Always call `dnd.detach(node)` for every registered draggable/droppable/sortable/resizable node inside `beforeDestroy()` (and before rebuilding lists/boards).
+- When `onDrop` triggers a destructive board or list rebuild, defer the rebuild with `queueMicrotask(() => rebuild())` so `DragDropService._endDrag()` finishes clearing `this._activeDrag` before the DOM is torn down.
 
 ---
 

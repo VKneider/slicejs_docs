@@ -88,6 +88,13 @@ slice.events.register('cart', {
   namespace, `diagram.mmd` and a self-contained `diagram.html`. Event names must be
   `namespace:action`; the generated index lists events without a namespace, declared-but-unused
   events and dynamic sites. Regenerate after changing `register()` or an emit/subscribe call site.
+- **Static scanner coverage (`bind(this)` vs `{ component: this }`):** the CLI's static AST scanner
+  matches direct `slice.events.emit(...)`, `slice.events.subscribe(...)`, and
+  `slice.events.subscribeOnce(...)` call sites; calls through an aliased binding
+  (`const ev = slice.events.bind(this); ev.subscribe(...)`) are tracked at runtime in the Events
+  panel, but are not yet picked up by the static graph generator. When you want a component's
+  subscription to appear in `docs/events/` and `slice-events.generated.js` while keeping automatic
+  cleanup on destroy, write `slice.events.subscribe('domain:action', cb, { component: this })`.
 
 Subscribe **only in `init()`** — never in setters or the constructor.
 
@@ -283,6 +290,8 @@ async init() {
 ```
 
 Data flow: global state (auth, theme) → `slice.context`; cross-section signals → `slice.events`; section-local state → component state; deep-linkable state (filters, current tab) → URL. **Don't** duplicate the navbar in each section or store nav-active-state in a section.
+
+**Multi-surface apps (multi-shell isolation):** once an app has distinct surfaces (public landing, login/auth, main workspace, admin, standalone kiosk/projector), declare separate top-level shells in `routes.js` (`LandingPage`, `LoginPage`, `AppShell`, `AdminShell`) — each mounting only its own `MultiRoute` sub-routes and calling `await slice.build('Providers', { singleton: true, sliceId: 'app-providers' })`. That keeps `slice build` route bundles isolated so lightweight routes never download workspace code. (See `references/architecture-modularization.md` §7.8–7.9.)
 
 ### Pattern B: Single-View SPA
 

@@ -1,9 +1,23 @@
 slice-js-developer
-version: 1.39.0
+version: 1.40.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.40.0
+  Promote production architecture patterns and verified runtime/scanner gotchas from real-app audits.
+  - references/architecture-modularization.md: added multi-shell + MultiRoute route-level bundling
+    isolation (§7.8), `Providers` composition-root singleton Service pattern (§7.9),
+    `DragDropService` singleton `detach()` + `queueMicrotask` `onDrop` teardown guidance (§7.10),
+    and reinforced monotonic `sliceId`s on cached `MultiRoute.update()` (§7.7).
+  - references/state-and-routing.md: documented static event graph scanner coverage
+    (`slice.events.subscribe(..., { component: this })` vs aliased `events.bind(this)`) and
+    multi-shell route isolation for multi-surface apps.
+  - references/gotchas-and-diagnostics.md: added `DragDropService` teardown/cleanup trap,
+    static event graph `events.bind(this)` coverage note, and matching review checklist items.
+  Files touched: VERSION, references/architecture-modularization.md,
+    references/state-and-routing.md, references/gotchas-and-diagnostics.md, ../manifest.json.
 
 1.39.0
   Document agentic-first CLI (--json, non-TTY fail-fast, --offline) and hardened runtime DevTools / Logger.
