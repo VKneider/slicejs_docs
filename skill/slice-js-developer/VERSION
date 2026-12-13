@@ -1,9 +1,41 @@
 slice-js-developer
-version: 1.35.0
+version: 1.36.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.36.0
+  App-scale architecture guide, registry sync, audit scripts & codemods.
+  - New references/architecture-modularization.md: 4-layer modularization and
+    componentization standard (AppServices/, AppComponents/, <Domain>Components/,
+    pure src/lib/, role-named sibling files), size thresholds (>450L/>800L),
+    4-state view contract, atomic swapChildren, UiFeedbackService facade,
+    slice.context-backed store services, ToolTipProvider rules, and detached
+    MultiRoute.update() safety.
+  - New runnable zero-dependency scripts/ layer distributed via manifest.json:
+    - scripts/audit-native-elements.mjs: detects native HTML controls and raw
+      browser APIs that should use official Slice registry components/services,
+      checking components.js to report [installed] vs [run: slice get <Name>].
+    - scripts/audit-architecture.mjs: audits modularization, lifecycle leaks,
+      XSS boundaries, detached MultiRoute traps, and CSS theme hygiene.
+    - scripts/codemod.mjs: dry-run-first idempotent codemods (swap-children,
+      singleton-build, route-params, tooltip-dedupe, static-props, loading-delay,
+      router-navigate) plus scaffolds (scaffold-swap-helper, scaffold-arch-test).
+  - Updated references/component-selection.md and references/visual-catalog.md:
+    corrected QueryService (SWR/React Query cache) and DomService (keyed list
+    reconciler) descriptions; added shipped registry components (ProgressBar,
+    Stepper, SplitPane, DockLayout, MiniInspector, OverflowList, TransferList,
+    Marquee, ScrollStory, TourService/TourOverlay, ThemeSelector/ThemeSwitcher).
+  - Updated references/core-model.md and references/gotchas-and-diagnostics.md:
+    added DomService.reconcile, swapChildren helper, detached MultiRoute.update()
+    trap, destroy-before-build flicker, router bypasses, Loading delayMs,
+    duplicate title+data-tooltip, and direct singleton slice.build guidance.
+  Files touched: SKILL.md, VERSION, references/architecture-modularization.md,
+    references/component-selection.md, references/visual-catalog.md,
+    references/core-model.md, references/gotchas-and-diagnostics.md,
+    scripts/_lib.mjs, scripts/audit-native-elements.mjs,
+    scripts/audit-architecture.mjs, scripts/codemod.mjs, ../manifest.json.
 
 1.35.0
   Contributing back, repo-first.

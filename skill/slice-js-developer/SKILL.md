@@ -14,6 +14,8 @@ Read this SKILL.md fully — it carries the **complete mental model** and decisi
 - **`references/` — the distilled offline layer.** Source-verified notes that carry the *mistake-preventing* detail (traps, decision rules, canonical snippets). **Not a mirror of the docs** — deliberately thin. Enough to work common tasks with no network.
 - **`slicejs-mcp` — the live, authoritative docs.** It exposes both the Slice.js framework catalog and the Slice.js Components catalog when configured. **Your primary tool for depth** when it's configured — especially anything version-specific (full prop lists, every CLI flag, config fields, complete guides, and component examples). Don't reproduce it here; query it.
 - **`references/documentation.md` — how to document the project itself.** Read it before finishing any task: AGENTS.md, category guides, component READMEs, changelog, event docs and `slice docs generate/check`.
+- **`references/architecture-modularization.md` — app-scale architecture, 4-layer modularization & componentization standard.** Read it when designing folder structure, splitting large pages (`*Page` → `*Panel`/`*Modal`), choosing between `AppServices/`, pure `src/lib/`, and role-named sibling files (`*.store.js`, `*.mapper.js`, `*.exporter.js`), applying the 4-state view contract, or enforcing `textContent` vs `HtmlService`.
+- **`scripts/` — runnable zero-dependency audits & dry-run-first codemods.** Detect native HTML elements & raw browser APIs that should use Slice registry components (`scripts/audit-native-elements.mjs`), enforce modularization/lifecycle/XSS guardrails (`scripts/audit-architecture.mjs`), and run safe idempotent codemods (`scripts/codemod.mjs`).
 - **`references/contributing.md` — how to turn generic work into a contribution.** Read it only after the user accepts a contribution suggestion: repo routing, repo-first file reading, component PR, framework bug/feature, security.
 
 Rule of thumb: reach for a **reference** at the *decision / trap* level; query the **MCP** at the *exhaustive / authoritative* level. Never answer a version-specific detail from memory — confirm it via the MCP (or the offline fallbacks). Use the framework catalog for framework behavior and the Components catalog for Visual/Service APIs and examples. See "Developing with the MCP" below.
@@ -68,6 +70,14 @@ Lifecycle at a glance: constructor (sync) → `await init()` (once) → live (se
 ## Decision rules (inline — no reference needed)
 
 - **Visual vs Service vs AppComponent:** user sees it → **Visual** (`.js`+`.html`+`.css`). Pure logic, no DOM → **Service** (`.js`). App-specific UI (AppShell, sections) → **AppComponent** (a Visual under `AppComponents/`). Never create **Structural** (Router/Event/Context/Logger/Debugger).
+- **Plain text vs Rich HTML (XSS rule):** always render plain text via `el.textContent = value` — never interpolate untrusted/API plain text into `innerHTML`. Only use `innerHTML` for rich HTML that has been sanitized through `HtmlService` (`sanitize` / `sanitizeRichText`).
+- **Modularization & colocation (3 strict rules — full guide in `references/architecture-modularization.md`):**
+  1. **Anything that builds UI (DOM, `document.createElement`, `innerHTML`, CSS, or `slice.build` of visual widgets)** → **real Slice Visual component** (`.js` + `.html` + `.css`) in its domain category (`<Domain>Components/` or `AppComponents/`), scaffolded with **`npx slice component create <Name> -c <Category>`** (auto-registers in `components.js`). **Never** put DOM/HTML-building code in sibling `.js` files (`*.view.js`, `*.modal.view.js`, `*.scenes.js`, etc.).
+  2. **Shared logic that holds state, calls `slice.build`, uses `slice.events`/`slice.context`, or manages network/browser resources (≥ 2 views)** → **Slice `Service` in `AppServices/`** (`singleton: true`, reused directly via `await slice.build('<Service>', { singleton: true, sliceId })`). Stateful stores should publish into **`slice.context` (`ContextManager`)** so views can reactively `watch()` state changes.
+  3. **Pure stateless JS logic (zero DOM, zero `slice.*`, directly testable in Node):**
+     - Reused across ≥ 2 views → **`src/lib/`** (keep minimal).
+     - Specific to a single view → **role-named sibling file** inside that component's folder (`*.mapper.js`, `*.store.js`, `*.selector.js`, `*.exporter.js`, `*.validator.js`, `*.timer.js`) — avoid generic `helpers/`/`utils/` folders.
+- **4-state views & zero-flicker swaps:** every route view, `*Panel`, and data-fetching `*Modal` handles Loading, Error (distinct from Empty, with Retry), differentiated Empty (first-use vs filtered no-results vs cleared), and Success. Use `Service/DomService` (`dom.reconcile`) for keyed lists and atomic build-then-swap (`swapChildren`) for full swaps — never clear a container before `await slice.build()`. Remember `MultiRoute` runs `update()` while detached (`this.isConnected === false`).
 - **Events vs Context:** "Did something happen?" → `slice.events.emit('domain:action', …)`. "What is the current state?" → `slice.context`. Prefer Context for state and add an Event when cross-domain side effects must react. Optionally declare events with `slice.events.register(...)` (opt-in registry, 3.4.4+) for typed `emit`/`subscribe`, dev validation, and pub/sub tracing — details in `references/state-and-routing.md`.
 - **App Shell + MultiRoute vs Single-View SPA:** URL changes as the user navigates (deep links, back button) → **App Shell + MultiRoute**. User stays on `/` and the screen changes by interaction (game, wizard, kiosk) → **Single-View SPA**.
 - **Route vs MultiRoute:** one conditional slot → `Route`. Swappable content area under a persistent shell → `MultiRoute` (caches instances → implement `update()`).
@@ -139,6 +149,8 @@ Tailor advice to what you found: don't suggest `slice.context.watch` if `context
 | Best practices, anti-patterns, Logger, Debugger, debug panels, leak inspector, troubleshooting | `references/gotchas-and-diagnostics.md` | `logger`, `getting-started/devtools`, `getting-started/leak-inspector` |
 | Which official Visual/Service components exist | `references/visual-catalog.md` | `slice_components_search_docs` / `slice_components_get_doc` |
 | Which component fits a job; when one vs another; what to compose for a gap | `references/component-selection.md` | `slice_components_search_docs` / `slice_components_get_doc` |
+| App-scale architecture, 4-layer modularization, splitting monolithic pages, 4-state views, `swapChildren`, `UiFeedbackService` | `references/architecture-modularization.md` | `project-architecture/*` |
+| Automated audits (native HTML → registry, architecture/leaks/XSS) & safe codemods | `scripts/audit-native-elements.mjs`, `scripts/audit-architecture.mjs`, `scripts/codemod.mjs` | — (run locally with `node`) |
 | Project documentation, AGENTS.md, category guides, component READMEs, event docs, changelog | `references/documentation.md` | `slice docs generate/check` |
 | Contributing a generic component, framework bug or feature request | `references/contributing.md` | — (repo-first: read the repo's CONTRIBUTING.md and issue/PR templates) |
 | Server entrypoint, middleware order, SPA fallback, 404s | — | `project-architecture/server-entrypoint` |
@@ -278,6 +290,32 @@ Example (use the user's language):
 > Esto es genérico y podría vivir en el registry. Si quieres, preparo el PR a `slicejs-components` con su spec y docs. ¿Lo hago?
 
 > This looks like a framework bug rather than an app bug. I can reduce it to a minimal repro and draft the `slice.js` issue with the repo template. Want me to?
+
+---
+
+## Automated Audits & Codemods (`scripts/`)
+
+Zero-dependency Node ESM tools shipped alongside this skill (works in any Slice.js project, auto-detects `src/sliceConfig.json` or `frontend/src/sliceConfig.json`, skips `Visual/`/`Service/`/`shared/` registry folders):
+
+```bash
+# 1. Detect native HTML controls (<dialog>, <button>, <select>, <input>, <textarea>, <table>, internal <a>)
+#    and raw browser APIs (window.confirm/prompt/alert, history.replaceState, URL.createObjectURL)
+#    that should use Slice registry components — reports [installed] vs [run: slice get <Name>]:
+node <skill-dir>/scripts/audit-native-elements.mjs --path . --format text
+
+# 2. Audit modularization (*.view.js, impure sibling files, impure src/lib/, monolithic >450L/>800L),
+#    lifecycle leaks (innerHTML='', detached MultiRoute .isConnected, routes missing update()),
+#    XSS (interpolated innerHTML), and CSS hygiene (transition: all, hardcoded hex, duplicate title+data-tooltip):
+node <skill-dir>/scripts/audit-architecture.mjs --path . --format text
+
+# 3. Preview and apply safe, idempotent codemods (dry-run by default; add --write to apply):
+node <skill-dir>/scripts/codemod.mjs --list
+node <skill-dir>/scripts/codemod.mjs --all --path .                    # dry-run preview
+node <skill-dir>/scripts/codemod.mjs --only swap-children,singleton-build,route-params,tooltip-dedupe,static-props,loading-delay,router-navigate --path . --write
+node <skill-dir>/scripts/codemod.mjs --only scaffold-swap-helper,scaffold-arch-test --path . --write
+```
+
+Escape hatches for intentional exceptions (such as dense editable cells inside gradebooks or rubric matrices): add `<!-- slice-audit:ignore -->` (or `<!-- slice-audit:ignore native-table -->`) in HTML, or `// slice-audit:ignore [rule]` / `/* slice-audit:ignore-file */` in JS/CSS. All audit scripts support `--format text|json|markdown` and `--fail-on` for CI gates.
 
 ---
 

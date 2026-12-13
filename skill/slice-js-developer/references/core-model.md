@@ -272,7 +272,7 @@ Two semantics, same method:
 - **Route view (Router):** called with no args → read params from `this.props` and fetch your own data.
 - **Child (parent):** the parent passes the data as the argument.
 
-**Refresh a list in place** — reuse by stable `sliceId`, never recreate survivors (no flicker; scroll/focus preserved):
+**Refresh a list in place** — reuse by stable `sliceId`, never recreate survivors (no flicker; scroll/focus preserved). For production lists, prefer the official **`Service/DomService`** (`dom.reconcile(container, items, { keyOf, component, props, equals })`), which handles in-place refresh, pruning, LIS minimal moves, and per-container coalescing automatically. Manual equivalent:
 
 ```javascript
 async update(state = {}) {
@@ -291,19 +291,23 @@ async update(state = {}) {
 }
 ```
 
-**Total replacement** (new data shares no ids) → **build-then-swap** (no empty frame, no leak):
+**Total replacement** (new data shares no ids) → **build-then-swap** (no empty frame, no leak). Extract a tiny pure `src/lib/swapChildren.js` helper so every view swaps atomically:
 
 ```javascript
-async update(state = {}) {
-  const old = [...this.$slot.children].map((el) => el.getAttribute('slice-id')).filter(Boolean);
-  const frag = document.createDocumentFragment();
-  for (const it of state.items) frag.appendChild(await slice.build('Card', { sliceId: `card-${it.id}`, ...it }));
-  this.$slot.replaceChildren(frag);                       // atomic swap
-  if (old.length) slice.controller.destroyComponent(old); // clean up old instances
+// src/lib/swapChildren.js
+export function swapChildren(container, nodes = []) {
+  if (!container) return;
+  const oldWrap = document.createElement('div');
+  while (container.firstChild) oldWrap.appendChild(container.firstChild);
+  const next = Array.isArray(nodes) ? nodes.filter(Boolean) : [nodes].filter(Boolean);
+  container.replaceChildren(...next);
+  slice.controller.destroyByContainer(oldWrap);
 }
 ```
 
-The older destroy-everything-then-rebuild (`destroyByContainer` + `innerHTML=''` + rebuild) still works and is fine for a wholesale refresh, but reuse-by-`sliceId` is preferred when entities persist.
+Build the new nodes off-DOM (with non-colliding `sliceId`s, in parallel via `Promise.all`) **before** calling `swapChildren(this.$slot, nextNodes)`.
+
+**Detached `MultiRoute.update()` warning:** `MultiRoute` runs `await cachedComponent.update()` *before* re-attaching the cached component (`this.isConnected === false`). Never branch on `child.isConnected` inside `update()` — check `child.parentElement === container` instead.
 
 ### `beforeDestroy()` — synchronous cleanup
 

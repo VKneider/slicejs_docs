@@ -97,6 +97,12 @@ These bite once and are non-obvious — verified building real apps.
 - **Don't wrap an interactive component in `<label>`.** A `<label>` forwards clicks to the control inside it, so a custom component (e.g. a `Select`) gets the click **twice** — it opens then instantly closes. Use a `<div>`/`<span>` for the caption container.
 - **`navigator.clipboard` needs a secure context** (https or localhost). Over plain http (e.g. a dev server reached by IP) it's `undefined` and `writeText` throws synchronously. Fall back to a hidden `<textarea>` + `document.execCommand('copy')`.
 - **Per-theme CSS.** Recent versions set `data-slice-theme="<name>"` on `<html>` when a theme applies, so you can write `[data-slice-theme="Dark"] .logo { … }` — no JS theme detection. (Older versions exposed no marker; there, prefer `fill="currentColor"` + `color: var(--token)` or a per-theme CSS variable like `--logo-filter`.) Either way, plain colors should use `var(--token)`, which already swaps.
+- **Detached `MultiRoute.update()` (`this.isConnected === false`).** `MultiRoute` invokes `await cachedComponent.update()` *before* re-attaching the cached view to the document. Any check like `if (this.$toolbar.isConnected)` silently evaluates to `false` on every revisit! Check `child.parentElement === container` instead.
+- **Destroy-before-build flickering.** Calling `destroyByContainer` + `replaceChildren()` *before* `await slice.build(...)` paints a blank frame and causes layout/footer jumps while async builds resolve. Always build off-DOM first (in parallel with `Promise.all`), then swap atomically with `swapChildren(container, nodes)` or reconcile keyed lists via `Service/DomService`.
+- **Router bypasses.** Raw `<a href="/orders">` triggers a full browser reload (wiping in-memory state); `window.history.replaceState` leaves `slice.router.activeRoute`, document titles, and `router:change` out of sync. Use `Visual/Link` or `slice.router.navigate(path, { replace: true })`.
+- **`Loading` overlay flash on fast routes.** When `loading: { enabled: true }` omits `delayMs`, `Loading` defaults to `delayMs: 0` and flashes on fast local transitions. Configure `"loading": { "enabled": true, "delayMs": 150, "minVisibleMs": 300 }` in `sliceConfig.json`.
+- **Double tooltips & disabled buttons with `ToolTipProvider`.** Never put both `title="..."` and `data-tooltip="..."` on the same element (renders native + custom tooltip simultaneously). Also, native `<button disabled>` suppresses pointer/focus events so tooltips never open — use `aria-disabled="true"` (blocking clicks in JS) or attach `data-tooltip` to a wrapper element when disabled controls must explain why.
+- **Redundant singleton wrapper.** In `async` callers, call `await slice.build('MyService', { singleton: true, sliceId })` directly — `slice.build` already returns the existing singleton. Avoid `slice.getComponent(id) ?? await slice.build(...)`.
 
 ---
 
@@ -126,6 +132,11 @@ These bite once and are non-obvious — verified building real apps.
 - [ ] Event contract changed but `docs/events/` is stale → run `slice docs generate events`
 - [ ] `components.js` or an AGENTS inventory was hand-edited → run `slice docs generate agents`
 - [ ] Generated docs look wrong after a build → run `slice docs check`, then `slice docs generate`
+- [ ] `*.view.js` / DOM-building sibling `.js` file inside a component folder → convert to a real Slice Visual component via `slice component create`
+- [ ] `innerHTML = \`...\${userInput}\`` without `HtmlService.sanitize` → use `textContent` for plain text or `HtmlService` for rich HTML
+- [ ] `.isConnected` check inside `MultiRoute` `update()` → use `child.parentElement === container`
+- [ ] Raw `<dialog>`, `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, or `window.confirm/prompt` in app views → run `scripts/audit-native-elements.mjs` and prefer official registry components
+- [ ] `title="..."` alongside `data-tooltip="..."` → remove `title`, keep `data-tooltip` + `aria-label`
 
 ### Documentation drift
 

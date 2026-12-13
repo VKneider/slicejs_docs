@@ -73,6 +73,10 @@ These come before "which component": a polished wrong component is still the wro
 | `Card` | One object with a title, body, actions and an optional icon; a KPI; a preview. | A set of benefits with no surface, or records with search/sort/actions. | `Grid`, `Button`, `Badge` |
 | `Details` | A disclosure: FAQ, advanced options, a long note. | A task the user must complete in order (that is `Steps`/`Form`). | `Card`, `Form` |
 | `FeatureList` | Services, benefits, plan contents, a checklist in columns. | Objects that need actions or images per item (`Card`/`DataList`). | `SectionHeader`, `Grid` |
+| `DockLayout` | Multi-panel workspace with dockable/collapsible regions (IDE, studio, inspector). | A simple marketing page or a 2-column blog (`Layout`/`Grid`). | `SplitPane`, `MiniInspector`, `Tabs` |
+| `SplitPane` | Two resizable panes separated by a draggable/keyboard splitter. | Fixed columns that the user never resizes (`Grid`/CSS). | `DockLayout`, `TreeView`, `CodeVisualizer` |
+| `MiniInspector` | Compact floating/docked property inspector for a selected item or canvas node. | A full settings page (`Form`/`Tabs`). | `DockLayout`, `Input`, `ColorPicker` |
+| `OverflowList` | A horizontal strip of items/actions that collapses excess items into an overflow menu. | A vertical list or wrapping tags (`Chip`/`Grid`). | `DropDown`, `Toolbar`, `Breadcrumbs` |
 
 **Layout vs Grid vs Card.** `Layout` is the frame of the whole page. `Grid` arranges any set of
 children. `Card` is one object. If the children have their own title/actions, they are Cards inside a
@@ -94,26 +98,27 @@ description or actions. Use an `h2` for article sections and ordinary prose.
 | `Breadcrumbs` | Depth ≥2 in a hierarchy; back to a parent. | A flat app or a single-level page. | `Navbar`, `SideMenu` |
 | `Pagination` | Known pages of records; tables and lists. | A feed where "load more" or infinite scroll fits better. | `Table`, `DataList` |
 | `DropDown` | A menu of actions or links, a filter menu, an overflow menu. | Arbitrary rich content that needs a popover; or a single choice in a form (`Select`). | `Button`, `Table`, `DataList` |
-| `ToolTip` | A short explanation of an icon, a truncated label or a shortcut. | Essential instructions, long text, or content that must be interactive. | `Button`, `Icon`, any control |
-| `Steps` | A process to read in order: how it works, install, apply. | A task with a current step and navigation; that is a Stepper (not shipped yet) or a `Form` with steps. | `SectionHeader`, `Callout` |
+| `ToolTip` | A short explanation of an icon, a truncated label or a shortcut (rich DOM or `toggletip`). For many icon buttons, prefer one global `ToolTipProvider` singleton with `data-tooltip` + `aria-label` (never duplicate `title`). | Essential instructions, long text, or content that must be interactive. | `Button`, `Icon`, `ToolTipProvider` |
+| `Stepper` | A stateful multi-step wizard with current/completed/blocked steps and step navigation. | A static ordered explanation with no active step or gating (use a numbered list / `Timeline`). | `Form`, `Button`, `SectionHeader` |
 | `ElementCarrousel` | A small set of panels, quotes, cards or images to move through. | A single hero or a grid that should be visible at once. | `Quote`, `Card`, `Lightbox` |
+| `Marquee` | Continuous horizontal ticker for logos, announcements or partner strips (respects reduced motion). | Content users need to read carefully or compare (`Grid`/`FeatureList`). | `SectionHeader`, `Card` |
+| `ScrollStory` | Scroll-driven narrative sections where media/visuals sync with reading progress. | Ordinary dashboards or CRUD views (`Layout`/`Grid`). | `SectionHeader`, `Card` |
+| `ThemeSelector` / `ThemeSwitcher` | Letting users switch between configured Slice themes (`ThemeSelector` for ≥3, `ThemeSwitcher` for 2-state toggle). | Picking an arbitrary brand/accent color (`ColorPicker`). | `Navbar`, `SideMenu` |
+| `TourOverlay` | Spotlight + step popover for guided onboarding tours (driven by `TourService`). | Mandatory blocking modals (`Modal`) or inline help (`Callout`). | `TourService`, `Button` |
 
 **Navbar vs SideMenu vs BottomNav.** `Navbar` is global top navigation; `SideMenu` is a persistent
 side tree or list; `BottomNav` is the mobile primary tab bar. Do not put the same five links in all
 three; choose by viewport and hierarchy.
 
-**Tabs vs SideMenu.** `Tabs` changes the panel of one object and keeps the page. `SideMenu` changes
-the page or section. If the URL should change, it is navigation, not tabs.
+**Tabs vs SideMenu vs Select.** `Tabs` changes the panel of one object and keeps the page (≤5 fixed tabs, prefer `variant: 'underline'` + `urlParam`). `SideMenu` changes the page or section. Never use `Tabs` (including pill tabs) for dynamic or growing entity collections (subjects, projects, categories) — use `Select` (`searchable: true` beyond ~6 options).
 
 **DropDown vs Select.** `DropDown` is a menu of commands/links; `Select` is a form value with a
 selected state, validation and keyboard typeahead.
 
-**Steps vs Timeline vs Stepper.**
+**Stepper vs Timeline.**
 
-- `Steps`: a static process, no current step, no gating.
-- `Timeline`: things that happened (or will) in time.
-- **Stepper**: a stateful wizard with done/current/blocked and navigation. Not shipped yet; use
-  `Form` steps or a small state machine + `Steps` until it is.
+- `Stepper`: a stateful wizard with done/current/blocked steps and navigation.
+- `Timeline`: things that happened (or will) in time (history, audit log, milestones).
 
 ## Inputs and forms
 
@@ -158,7 +163,9 @@ chips, max and select-all. Do not build a separate TagsInput.
 | `Heatmap` | Activity over time or a value in two dimensions. | Exact comparison of a few numbers (`Table`). | `SectionHeader`, `Card` |
 | `ElementCarrousel` | A few cards, quotes or images to move through. | A gallery that should be visible at once (`Grid`). | `Lightbox`, `Quote` |
 | `Lightbox` | Full-size images, zoom/pan, captions, thumbnails, swipe. | A small inline image or a hero. | `ElementCarrousel`, `Grid` |
-| `EmptyState` | No data yet, no results, a cleared list, a first-use state. | A transient loading state (`SkeletonService`/`Loading`). | `DataList`, `Table`, `Card` |
+| `ProgressBar` | Determinate or indeterminate progress (upload, quota, completion %). | A blocking full-panel wait (`Loading`) or layout placeholder (`SkeletonService`). | `FileUpload`, `Card`, `Table` |
+| `TransferList` | Moving items between an available list and a selected list (permissions, dual-pane assignment). | Choosing 1–3 items from a dropdown (`Select multiple`). | `Form`, `Modal` |
+| `EmptyState` | No data yet, no results, a cleared list, a first-use state. | A transient loading state (`SkeletonService`/`Loading`) or a network error (`Alert`/error state). | `DataList`, `Table`, `Card` |
 | `Loading` | A short, indeterminate wait; a busy button or panel. | A structural first load where the layout is known (`SkeletonService`). | `Button`, `Table`, `Modal` |
 | `SkeletonService` | A known layout is loading and should not jump; refreshing data already on screen. | A wait under ~300ms, or an action the user started (use a busy button). | `Table`, `Card`, `DataList` |
 
@@ -219,16 +226,17 @@ surface; `ConfirmActionModal` is a constrained decision; `Lightbox` is media; `M
 | `StorageService` / `LocalStorageManager` | Persisted app state/preferences. | Large structured data (`IndexedDbManager`). |
 | `IndexedDbManager` | Large local datasets, offline queues. | A few preferences (`LocalStorageManager`). |
 | `FileDownloadService` | Export JSON/CSV, download a Blob. | A link to a static file (`Link`). |
-| `DomService` | DOM helpers that must be consistent across components. | Anything CSS can do. |
+| `DomService` | Keyed list reconciliation (`dom.reconcile(container, items, { keyOf, component, props, equals })`): reuses surviving Slice instances in place via `setComponentProps`, prunes removed ones via `destroyComponent`, and reorders with minimal DOM moves (LIS). | A static container or total non-keyed swap (use `swapChildren` / `destroyByContainer`). |
 | `DragDropService` | Reordering, sortable lists, drop zones. | A simple click-to-move UI. |
-| `QueryService` | Read/write query strings safely. | Router params already handled by `slice.path`. |
+| `QueryService` | Server-state cache (Slice's React Query / SWR): `query(key, fetcher)`, `watch(this, cb)`, `staleTime`, request deduplication, `mutate(..., { invalidates })`, focus/reconnect refetch. | Client UI state (`slice.context`), or ultra-low-latency local apps where refetching in `update()` is simpler. |
 | `ShortcutService` | Keyboard shortcuts with scope and conflicts. | A single local key listener inside a component. |
 | `RealtimeService` | WebSocket/SSE channels with reconnect. | Polling with `FetchManager` if that is enough. |
 | `InfiniteScrollService` | Sentinels, next page, retry, prefill. | Pagination where the user wants page numbers (`Pagination`). |
 | `DataGridEngine` | Headless sorting/filtering/paging for a custom grid. | `Table`/`DataList` already do it. |
 | `UnsavedChangesGuard` | Leaving a dirty form/route. | A form that autosaves. |
 | `ToastProvider` | One app-wide toast stack. | A local inline message (`Alert`). |
-| `ToolTipProvider` | One app-wide tooltip layer and delegated triggers. | One static tooltip on one element; build `ToolTip` directly. |
+| `ToolTipProvider` | One app-wide delegated tooltip layer (`scope(document.body)` + `data-tooltip` + `aria-label`; never duplicate `title`). | One static tooltip with rich DOM or `toggletip` (`ToolTip`). |
+| `TourService` | Stateful guided onboarding tours over `TourOverlay` (steps, persistence, target filtering). | Static feature highlights (`Callout`/`FeatureList`). |
 | `SkeletonService` | Shape-preserving loading. | A quick spinner (`Loading`). |
 
 ## One-vs-another quick table
@@ -246,9 +254,8 @@ surface; `ConfirmActionModal` is a constrained decision; `Lightbox` is media; `M
 | Table or Grid? | Data with columns? Table. Layout of arbitrary cells? Grid. |
 | DataList or DescriptionList? | Many records? DataList. One record's properties? DescriptionList. |
 | Tabs or SideMenu? | Same page, switch panels? Tabs. Change page/section? SideMenu. |
-| Tabs or Steps? | Parallel views? Tabs. Ordered process? Steps. |
-| Steps or Timeline? | A process to follow? Steps. Events in time? Timeline. |
-| Steps or Stepper? | Static explanation? Steps. Current/blocked/gated task? Stepper (not shipped yet). |
+| Tabs or Stepper? | Parallel views of the same object? Tabs. Ordered gated wizard? Stepper. |
+| Stepper or Timeline? | Interactive process with current/blocked steps? Stepper. Events in time? Timeline. |
 | Modal or ConfirmActionModal? | General task? Modal. Irreversible yes/no? ConfirmActionModal. |
 | Modal or Lightbox? | Content/form? Modal. Images with zoom/swipe? Lightbox. |
 | Select or RadioGroup? | Long/searchable list? Select. Few visible options? RadioGroup. |
@@ -272,10 +279,6 @@ if it repeats.
 | --- | --- | --- |
 | Image gallery | `ElementCarrousel` or `Grid` of `<figure>` + `Lightbox.attach()` | A thin `Gallery` facade over both, with `srcset`, `alt`, `caption`, `thumb`. |
 | Command palette | `Modal layout: 'top'` + `Input` + `DataList`/`TreeView` + `ShortcutService` | `CommandPalette` with async commands, keyboard model and empty states. |
-| Tour / onboarding spotlight | driver.js / Shepherd, or a custom overlay | `TourService` (see the coverage study and feature 0019). |
-| Resizable split pane | CSS grid + pointer events on a handle | `SplitPane` with keyboard resize and min/max. |
-| Progress | native `<progress>` styled with tokens, or `Loading` | `ProgressBar` (already wanted). |
-| Wizard | `Form` with steps, or a state machine + `Steps` | `Stepper` (already wanted). |
 | Persistent notifications | `ToastProvider` for transient + `DataList`/`Modal` for the inbox | Product-specific; do not add a generic inbox. |
 | Charts | external chart library inside a `Card` | Do not build a chart engine. |
 | Video/audio | native `<video>`/`<audio>` or an external player | Do not build a player. |
