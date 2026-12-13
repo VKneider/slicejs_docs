@@ -303,15 +303,15 @@ Zero-dependency Node ESM tools shipped alongside this skill (works in any Slice.
 #    that should use Slice registry components — reports [installed] vs [run: slice get <Name>]:
 node <skill-dir>/scripts/audit-native-elements.mjs --path . --format text
 
-# 2. Audit modularization (*.view.js, impure sibling files, impure src/lib/, monolithic >450L/>800L),
-#    lifecycle leaks (innerHTML='', detached MultiRoute .isConnected, routes missing update()),
-#    XSS (interpolated innerHTML), and CSS hygiene (transition: all, hardcoded hex, duplicate title+data-tooltip):
+# 2. Audit app-level modularization (*.view.js, impure sibling files, impure src/lib/, monolithic >450L/>800L),
+#    lifecycle/XSS boundaries (unsafe innerHTML='', unescaped innerHTML templates, detached MultiRoute .isConnected,
+#    leaf routes missing update(), duplicate title+data-tooltip, loading.delayMs) — strictly complementary to `slice doctor`:
 node <skill-dir>/scripts/audit-architecture.mjs --path . --format text
 
 # 3. Preview and apply safe, idempotent codemods (dry-run by default; add --write to apply):
 node <skill-dir>/scripts/codemod.mjs --list
 node <skill-dir>/scripts/codemod.mjs --all --path .                    # dry-run preview
-node <skill-dir>/scripts/codemod.mjs --only swap-children,singleton-build,route-params,tooltip-dedupe,static-props,loading-delay,router-navigate --path . --write
+node <skill-dir>/scripts/codemod.mjs --only swap-children,singleton-build,route-params,tooltip-dedupe,loading-delay,router-navigate --path . --write
 node <skill-dir>/scripts/codemod.mjs --only scaffold-swap-helper,scaffold-arch-test --path . --write
 ```
 

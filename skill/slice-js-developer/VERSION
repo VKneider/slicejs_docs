@@ -1,9 +1,23 @@
 slice-js-developer
-version: 1.36.0
+version: 1.36.1
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.36.1
+  Trim `slice doctor` overlap & eliminate real-world false positives (tested on Conclave + VK-URU).
+  - scripts/audit-architecture.mjs: removed rules already owned by `slice doctor` /
+    ESLint (`context-requires-events`, `unregistered-component`, `missing-static-props`,
+    `no-console-log`) and noisy generic CSS lint (`hardcoded-hex-color`, `no-transition-all`).
+    Added class-level `destroyByContainer` awareness, safe `esc()`/`sanitize()`/`svg()`
+    interpolation detection, and MultiRoute shell exclusion for `route-missing-update`.
+  - scripts/audit-native-elements.mjs & scripts/codemod.mjs: skip same-path hash cleanup
+    (`history.replaceState(..., location.pathname + ...)`), skip `<a href="/...">` when
+    paired `.js` intercepts clicks with `preventDefault()` + `slice.router.navigate()`,
+    and moved `static-props` codemod to opt-in (excluded from `--all`).
+  Files touched: SKILL.md, VERSION, scripts/audit-architecture.mjs,
+    scripts/audit-native-elements.mjs, scripts/codemod.mjs, ../manifest.json.
 
 1.36.0
   App-scale architecture guide, registry sync, audit scripts & codemods.

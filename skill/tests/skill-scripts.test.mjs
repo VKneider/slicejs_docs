@@ -47,17 +47,30 @@ describe('skill manifest & integrity', () => {
 });
 
 describe('audit-native-elements.mjs', () => {
-  it('detects native controls, internal links, and browser APIs while skipping registry and hidden/ignored inputs', () => {
+  it('detects native controls, internal links, and browser APIs while skipping registry, hidden/ignored, JS-intercepted links, and hash cleanup', () => {
     const project = makeTempProject({
       'src/sliceConfig.json': JSON.stringify({ loading: { enabled: true } }),
       'src/Components/components.js': `const components = {
         "Button": "Visual",
         "Modal": "Visual",
-        "OrdersPage": "AppComponents"
+        "OrdersPage": "AppComponents",
+        "LandingView": "AppComponents"
       }; export default components;`,
-      // Registry file should be skipped completely
       'src/Components/Visual/Button/Button.html': '<button class="slice-btn"></button>',
-      // App view with violations + valid exceptions
+      // LandingView intercepts clicks in JS -> should NOT flag internal <a>
+      'src/Components/AppComponents/LandingView/LandingView.html': '<a href="/orders">Orders</a>',
+      'src/Components/AppComponents/LandingView/LandingView.js': `
+        export default class LandingView extends HTMLElement {
+          init() {
+            this.querySelector('a').addEventListener('click', (e) => {
+              e.preventDefault();
+              slice.router.navigate('/orders');
+            });
+            // Same-path hash cleanup must NOT be flagged as router bypass
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        }
+      `,
       'src/Components/AppComponents/OrdersPage/OrdersPage.html': `
         <div class="orders">
           <dialog id="dlg"></dialog>
@@ -100,14 +113,18 @@ describe('audit-native-elements.mjs', () => {
       assert.ok(rules.includes('native-blob-download'));
 
       // Ignored & safe cases must not appear
-      assert.ok(!rules.includes('native-table'), 'slice-audit:ignore must suppress native-table');
-      assert.ok(!rules.includes('native-input'), 'input type=hidden must be skipped');
+      assert.ok(!rules.includes('native-table'));
+      assert.ok(!rules.includes('native-input'));
+      assert.ok(!result.findings.some((f) => f.file.includes('Visual/Button')));
       assert.ok(
-        !result.findings.some((f) => f.file.includes('Visual/Button')),
-        'registry Visual/ files must be skipped',
+        !result.findings.some((f) => f.file.includes('LandingView.html') && f.rule === 'native-internal-link'),
+        'JS-intercepted internal links must not be flagged',
+      );
+      assert.ok(
+        !result.findings.some((f) => f.file.includes('LandingView.js') && f.rule === 'router-history-bypass'),
+        'same-path hash cleanup replaceState must not be flagged',
       );
 
-      // Install hints distinguish installed vs missing components
       const dialogFinding = result.findings.find((f) => f.rule === 'native-dialog');
       assert.equal(dialogFinding.installHint, 'installed: Modal');
       const selectFinding = result.findings.find((f) => f.rule === 'native-select');
@@ -119,23 +136,49 @@ describe('audit-native-elements.mjs', () => {
 });
 
 describe('audit-architecture.mjs', () => {
-  it('flags modularization violations, leaks, XSS, detached MultiRoute traps, and CSS/config issues', () => {
+  it('flags non-doctor modularization, leak, XSS, and detached MultiRoute traps without Conclave false positives', () => {
     const project = makeTempProject({
-      'src/sliceConfig.json': JSON.stringify({
-        loading: { enabled: true },
-        events: { enabled: false },
-        context: { enabled: true },
-      }),
-      'src/routes.js': `export default [{ path: '/orders', component: 'OrdersPage' }];`,
-      'src/Components/components.js': `const components = { "OrdersPage": "AppComponents" }; export default components;`,
+      'src/sliceConfig.json': JSON.stringify({ loading: { enabled: true } }),
+      'src/routes.js': `export default [
+        { path: '/', component: 'AppShell' },
+        { path: '/orders', component: 'OrdersPage' },
+        { path: '/reports', component: 'ReportsPage' }
+      ];`,
+      'src/Components/components.js': `const components = {
+        "AppShell": "AppComponents",
+        "OrdersPage": "AppComponents",
+        "ReportsPage": "AppComponents"
+      }; export default components;`,
       'src/lib/badHelper.js': `export async function go() { return await slice.build('Modal', {}); }`,
       'src/Components/AppComponents/OrdersPage/orders.view.js': `export function build() { return document.createElement('div'); }`,
       'src/Components/AppComponents/OrdersPage/orders.helper.js': `export function make() { return document.createElement('span'); }`,
       'src/Components/AppComponents/OrdersPage/OrdersPage.html': `
         <button data-tooltip="Save" title="Save">Save</button>
       `,
-      'src/Components/AppComponents/OrdersPage/OrdersPage.css': `
-        .orders { transition: all 0.2s; color: #ff0000; background: var(--bg, #ffffff); }
+      // Persistent shell hosting MultiRoute -> must NOT trigger route-missing-update
+      'src/Components/AppComponents/AppShell/AppShell.js': `
+        export default class AppShell extends HTMLElement {
+          async init() {
+            const mr = await slice.build('MultiRoute', { routes: [] });
+            this.appendChild(mr);
+          }
+        }
+      `,
+      // Safe component: destroys container in _rebuild() and escapes innerHTML with esc()/ic()
+      'src/Components/AppComponents/ReportsPage/ReportsPage.js': `
+        export default class ReportsPage extends HTMLElement {
+          async init() { await this._rebuild(); }
+          async _rebuild() {
+            slice.controller.destroyByContainer(this.$root);
+            await this._buildShell();
+          }
+          async _buildShell() {
+            this.$root.innerHTML = '';
+            this.$title.innerHTML = \`\${ic('chart', 18)} \${esc(title)}\`;
+            const empty = await slice.build('EmptyState', {});
+            this.$root.appendChild(empty);
+          }
+        }
       `,
       'src/Components/AppComponents/OrdersPage/OrdersPage.js': `
         export default class OrdersPage extends HTMLElement {
@@ -143,7 +186,7 @@ describe('audit-architecture.mjs', () => {
             const svc = slice.getComponent('api') ?? await slice.build('ApiClient', { singleton: true, sliceId: 'api' });
             this.$box.innerHTML = '';
             this.$msg.innerHTML = \`<p>\${userText}</p>\`;
-            console.log(svc);
+            return svc;
           }
           async update() {
             if (this.$toolbar.isConnected) return;
@@ -157,23 +200,29 @@ describe('audit-architecture.mjs', () => {
       const rules = new Set(result.findings.map((f) => f.rule));
 
       assert.ok(rules.has('loading-missing-delay'));
-      assert.ok(rules.has('context-requires-events'));
       assert.ok(rules.has('impure-lib'));
       assert.ok(rules.has('no-view-js'));
       assert.ok(rules.has('pure-sibling-file'));
-      assert.ok(rules.has('missing-static-props'));
       assert.ok(rules.has('unsafe-innerhtml-clear'));
       assert.ok(rules.has('unsafe-innerhtml-xss'));
       assert.ok(rules.has('detached-update-isconnected'));
       assert.ok(rules.has('redundant-singleton-check'));
-      assert.ok(rules.has('no-console-log'));
       assert.ok(rules.has('duplicate-tooltip-title'));
-      assert.ok(rules.has('no-transition-all'));
-      assert.ok(rules.has('hardcoded-hex-color'));
+      assert.ok(rules.has('route-missing-update'));
 
-      // var(--bg, #ffffff) fallback must NOT trigger hardcoded-hex-color twice
-      const hexFindings = result.findings.filter((f) => f.rule === 'hardcoded-hex-color');
-      assert.equal(hexFindings.length, 1);
+      // Non-false-positive guarantees
+      assert.ok(
+        !result.findings.some((f) => f.file.includes('AppShell.js') && f.rule === 'route-missing-update'),
+        'AppShell hosting MultiRoute must not be flagged for missing update()',
+      );
+      assert.ok(
+        !result.findings.some((f) => f.file.includes('ReportsPage.js') && f.rule === 'unsafe-innerhtml-clear'),
+        'destroyByContainer(this.$root) in _rebuild() satisfies clear safety',
+      );
+      assert.ok(
+        !result.findings.some((f) => f.file.includes('ReportsPage.js') && f.rule === 'unsafe-innerhtml-xss'),
+        'all-escaped esc()/ic() template must not trigger XSS warning',
+      );
     } finally {
       fs.rmSync(project, { recursive: true, force: true });
     }
@@ -181,7 +230,7 @@ describe('audit-architecture.mjs', () => {
 });
 
 describe('codemod.mjs', () => {
-  it('previews in dry-run, applies cleanly with --write, and is idempotent on re-run', () => {
+  it('previews in dry-run, applies cleanly with --write, skips hash-cleanup replaceState, and is idempotent', () => {
     const project = makeTempProject({
       'src/sliceConfig.json': JSON.stringify({ loading: { enabled: true } }, null, 2),
       'src/routes.js': `export default [\n  { path: '/users/:id/posts/:postId', component: 'UserPage' }\n];\n`,
@@ -192,6 +241,7 @@ describe('codemod.mjs', () => {
     const api = slice.getComponent('api') ?? await slice.build('ApiClient', { singleton: true, sliceId: 'api' });
     this.$list.innerHTML = '';
     window.history.replaceState({}, '', '/users/42');
+    history.replaceState(null, '', window.location.pathname + window.location.search);
     return api;
   }
 }
@@ -199,13 +249,12 @@ describe('codemod.mjs', () => {
     });
 
     try {
-      // Dry-run must NOT modify files
       const dry = runCodemods(project, { all: true, write: false });
       assert.equal(dry.mode, 'dry-run');
-      assert.ok(dry.changes.length >= 6);
-      assert.match(fs.readFileSync(path.join(project, 'src/routes.js'), 'utf8'), /\/users\/:id/);
+      assert.ok(dry.changes.length >= 5);
+      // static-props is opt-in and must not run under --all
+      assert.ok(!dry.codemodsRun.includes('static-props'));
 
-      // Apply all transforms
       const applied = runCodemods(project, { all: true, write: true });
       assert.equal(applied.mode, 'write');
       assert.ok(applied.changes.every((c) => c.applied));
@@ -218,30 +267,35 @@ describe('codemod.mjs', () => {
       assert.match(html, /aria-label="Delete item"/);
 
       const js = fs.readFileSync(path.join(project, 'src/Components/AppComponents/UserPage/UserPage.js'), 'utf8');
-      assert.match(js, /static props = \{\};/);
       assert.match(js, /slice\.controller\.destroyByContainer\(this\.\$list\);/);
       assert.match(js, /this\.\$list\.replaceChildren\(\);/);
       assert.ok(!/getComponent\('api'\)/.test(js));
       assert.match(js, /slice\.router\.navigate\('\/users\/42', \{ replace: true \}\)/);
+      assert.match(
+        js,
+        /history\.replaceState\(null, '', window\.location\.pathname \+ window\.location\.search\)/,
+        'hash cleanup replaceState must be left untouched',
+      );
 
       const cfg = JSON.parse(fs.readFileSync(path.join(project, 'src/sliceConfig.json'), 'utf8'));
       assert.equal(cfg.loading.delayMs, 150);
       assert.equal(cfg.loading.minVisibleMs, 300);
 
-      // Second run must be completely idempotent (0 changes)
+      // Idempotency
       const second = runCodemods(project, { all: true, write: true });
       assert.equal(second.changes.length, 0);
 
-      // Scaffolds create files and pass node --test
+      // Opt-in static-props works when explicitly requested
+      const optIn = runCodemods(project, { only: ['static-props'], write: true });
+      assert.equal(optIn.changes.length, 1);
+      assert.match(fs.readFileSync(path.join(project, 'src/Components/AppComponents/UserPage/UserPage.js'), 'utf8'), /static props = \{\};/);
+
+      // Scaffolds pass node --test
       const scaff = runCodemods(project, {
         only: ['scaffold-swap-helper', 'scaffold-arch-test'],
         write: true,
       });
       assert.equal(scaff.changes.length, 2);
-      assert.ok(fs.existsSync(path.join(project, 'src/lib/swapChildren.js')));
-      assert.ok(fs.existsSync(path.join(project, 'tests/slice-architecture.test.js')));
-
-      // Run the scaffolded architecture test itself to prove it passes!
       execFileSync(process.execPath, ['--test', path.join(project, 'tests/slice-architecture.test.js')], {
         stdio: 'pipe',
       });

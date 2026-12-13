@@ -231,7 +231,7 @@ function classifyInputTag(attrs) {
   return INPUT_TYPE_MAP[type] || DEFAULT_INPUT_SPEC;
 }
 
-function scanHtmlTags(rawSource, cleanedSource, relFile, registryMap, findings) {
+function scanHtmlTags(rawSource, cleanedSource, relFile, registryMap, findings, { hasJsRouterIntercept = false } = {}) {
   // 1. Standard native elements
   for (const spec of NATIVE_ELEMENT_RULES) {
     const re = new RegExp(`<${spec.tag}(?=[\\s/>])([^>]*)>`, 'gi');
@@ -270,7 +270,8 @@ function scanHtmlTags(rawSource, cleanedSource, relFile, registryMap, findings) 
     });
   }
 
-  // 3. Internal SPA links <a href="/..."> without target="_blank" or download
+  // 3. Internal SPA links <a href="/..."> without target="_blank", download, or JS click interception
+  if (hasJsRouterIntercept) return;
   const anchorRe = /<a(?=[\s>])([^>]*)>/gi;
   let am;
   while ((am = anchorRe.exec(cleanedSource)) !== null) {
@@ -370,6 +371,11 @@ function scanJsFile(rawSource, relFile, registryMap, findings) {
         const afterParen = cleaned.slice(m.index + m[0].length, m.index + m[0].length + 120);
         if (/^[^)]*\)\s*\{/.test(afterParen)) continue;
       }
+      // Skip same-path hash/search cleanup like `history.replaceState(null, '', window.location.pathname + window.location.search)`
+      if (api.rule === 'router-history-bypass') {
+        const callSnippet = cleaned.slice(m.index, m.index + 160);
+        if (/replaceState\s*\([^)]*location\.pathname/.test(callSnippet)) continue;
+      }
       const line = lineOfIndex(cleaned, m.index);
       if (isIgnored(rawSource, line, api.rule)) continue;
       findings.push({
@@ -403,7 +409,13 @@ export function auditNativeElements(targetDir = process.cwd(), options = {}) {
     const rel = relPath(projectRoot, file);
     if (file.endsWith('.html')) {
       const cleaned = stripHtmlCommentsPreserveLines(raw);
-      scanHtmlTags(raw, cleaned, rel, registryMap, findings);
+      const siblingJs = file.replace(/\.html$/i, '.js');
+      let hasJsRouterIntercept = false;
+      if (fs.existsSync(siblingJs)) {
+        const jsSrc = fs.readFileSync(siblingJs, 'utf8');
+        hasJsRouterIntercept = /\bpreventDefault\s*\(\)/.test(jsSrc) && /\bslice\.router\.navigate\s*\(/.test(jsSrc);
+      }
+      scanHtmlTags(raw, cleaned, rel, registryMap, findings, { hasJsRouterIntercept });
     } else {
       scanJsFile(raw, rel, registryMap, findings);
     }

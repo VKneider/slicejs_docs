@@ -156,6 +156,7 @@ function transformSwapChildren(ctx) {
 
   for (const file of files) {
     const raw = fs.readFileSync(file, 'utf8');
+    if (!/\bslice\.build\s*\(/.test(raw)) continue;
     const eol = detectEol(raw);
     const lines = raw.split(/\r?\n/);
     const out = [];
@@ -165,9 +166,11 @@ function transformSwapChildren(ctx) {
       const line = lines[i];
       const m = line.match(lineRe);
       if (m && !isIgnored(raw, i + 1, 'unsafe-innerhtml-clear')) {
+        const [, indent, expr] = m;
+        const escapedExpr = expr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const alreadyDestroyedInClass = new RegExp(`\\b(?:destroyByContainer|swapChildren)\\s*\\(\\s*${escapedExpr}\\b`).test(raw);
         const prevWindow = lines.slice(Math.max(0, i - 4), i).join('\n');
-        if (!/\b(destroyByContainer|destroyComponent|swapChildren)\b/.test(prevWindow)) {
-          const [, indent, expr] = m;
+        if (!alreadyDestroyedInClass && !/\b(destroyByContainer|destroyComponent|swapChildren)\b/.test(prevWindow)) {
           out.push(`${indent}slice.controller.destroyByContainer(${expr});`);
           out.push(`${indent}${expr}.replaceChildren();`);
           count += 1;
@@ -369,8 +372,10 @@ function transformRouterNavigate(ctx) {
     const next = raw.replace(re, (full, method, urlExpr, offset) => {
       const line = lineOfIndex(raw, offset);
       if (isIgnored(raw, line, 'router-history-bypass')) return full;
-      count += 1;
       const trimmed = urlExpr.trim();
+      // Skip same-path hash/search cleanup (`window.location.pathname + window.location.search`)
+      if (method === 'replaceState' && /\blocation\.pathname\b/.test(trimmed)) return full;
+      count += 1;
       return method === 'replaceState'
         ? `slice.router.navigate(${trimmed}, { replace: true })`
         : `slice.router.navigate(${trimmed})`;
@@ -440,8 +445,8 @@ export const CODEMODS = [
   },
   {
     name: 'static-props',
-    kind: 'transform',
-    description: 'Add `static props = {};` to Slice component classes missing it',
+    kind: 'opt-in',
+    description: 'Add `static props = {};` to Slice component classes missing it (opt-in; `slice types generate` does not require it)',
     run: transformStaticProps,
   },
   {

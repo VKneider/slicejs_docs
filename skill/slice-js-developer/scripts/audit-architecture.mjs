@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// Audit Slice.js app architecture, modularization, lifecycle leaks, XSS safety,
-// detached MultiRoute traps, and CSS theme hygiene.
-//
-// Generalized from production Slice.js v4.x guardrails.
+// Audit Slice.js app-level architecture, modularization, lifecycle leaks, XSS
+// boundaries, and detached MultiRoute traps — strictly complementary to
+// `slice doctor` / `slice build` / `slice lint` (no duplicated CLI checks).
 //
 // Usage:
 //   node scripts/audit-architecture.mjs [--path <dir>] [--format text|json|markdown]
@@ -16,11 +15,9 @@ import {
   isIgnored,
   lineOfIndex,
   parseArgs,
-  readComponentsRegistry,
   readJsonSafe,
   relPath,
   resolveSliceProject,
-  stripCssCommentsPreserveLines,
   stripHtmlCommentsPreserveLines,
   stripJsCommentsPreserveLines,
   walkFiles,
@@ -28,8 +25,9 @@ import {
 
 const HELP = `Usage: node audit-architecture.mjs [options]
 
-Audit Slice.js modularization, lifecycle/leaks, XSS boundaries, MultiRoute traps,
-and CSS theme hygiene in app-owned code.
+Audit Slice.js modularization, leak/XSS boundaries, and MultiRoute traps in
+app-owned code. Complementary to \`slice doctor\` (does not duplicate CLI checks
+for config rules, prop types, CSS scope, routes syntax, or beforeDestroy).
 
 Options:
   --path <dir>            Project root (auto-detects src/sliceConfig.json)
@@ -86,6 +84,43 @@ function extractRouteComponents(srcDir) {
   return names;
 }
 
+/**
+ * Returns true if every `${...}` interpolation in a template literal is wrapped
+ * in a recognized sanitizer / escaper / trusted SVG icon helper.
+ */
+function allInterpolationsEscaped(templateLiteral) {
+  const inner = templateLiteral.slice(1, -1);
+  const exprs = [];
+  let i = 0;
+  while (i < inner.length) {
+    if (inner[i] === '\\') {
+      i += 2;
+      continue;
+    }
+    if (inner[i] === '$' && inner[i + 1] === '{') {
+      let depth = 1;
+      const start = i + 2;
+      let j = start;
+      while (j < inner.length && depth > 0) {
+        if (inner[j] === '{') depth += 1;
+        else if (inner[j] === '}') depth -= 1;
+        j += 1;
+      }
+      exprs.push(inner.slice(start, j - 1).trim());
+      i = j;
+      continue;
+    }
+    i += 1;
+  }
+  if (exprs.length === 0) return true;
+  const safeCallRe = /^(?:(?:this\.)?(?:_?html\.)?(?:esc|escapeHtml|sanitize|sanitizeRichText)|(?:this\.)?(?:_?icons\.)?svg|ic)\s*\(/i;
+  return exprs.every((expr) => safeCallRe.test(expr));
+}
+
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function checkConfig(projectRoot, configPath, findings) {
   if (!configPath) return;
   const cfg = readJsonSafe(configPath);
@@ -98,17 +133,7 @@ function checkConfig(projectRoot, configPath, findings) {
       line: 1,
       severity: 'warn',
       rule: 'loading-missing-delay',
-      message: 'loading.enabled is true without delayMs (defaults to 0ms and flashes on fast routes). Set "delayMs": 150, "minVisibleMs": 300.',
-    });
-  }
-
-  if (cfg.context?.enabled === true && cfg.events?.enabled === false) {
-    findings.push({
-      file: rel,
-      line: 1,
-      severity: 'error',
-      rule: 'context-requires-events',
-      message: 'context.enabled is true while events.enabled is false; ContextManager reactivity requires EventManager.',
+      message: 'loading.enabled is true without delayMs (Visual/Loading defaults to 0ms and flashes on fast routes). Set "delayMs": 150, "minVisibleMs": 300.',
     });
   }
 }
@@ -172,7 +197,7 @@ function checkComponentFolders(projectRoot, componentsDir, findings) {
   scanDirs(componentsDir);
 }
 
-function checkJsFile(projectRoot, componentsDir, file, routeComponents, registryMap, findings) {
+function checkJsFile(projectRoot, file, routeComponents, findings) {
   const raw = fs.readFileSync(file, 'utf8');
   const rel = relPath(projectRoot, file);
   const cleaned = stripJsCommentsPreserveLines(raw);
@@ -214,11 +239,10 @@ function checkJsFile(projectRoot, componentsDir, file, routeComponents, registry
     return;
   }
 
-  // Main component class checks
-  const isClass = /\bexport\s+default\s+class\b/.test(cleaned);
   const isVisualClass = /\bextends\s+HTMLElement\b/.test(cleaned);
+  const buildsChildren = /\bslice\.build\s*\(/.test(cleaned);
 
-  // 3. Component size thresholds (>800 error/high, >450 warn)
+  // 3. Component size thresholds (>800 error, >450 warn)
   if (lineCount > 800 && !isIgnored(raw, 1, 'monolithic-component')) {
     findings.push({
       file: rel,
@@ -237,51 +261,51 @@ function checkJsFile(projectRoot, componentsDir, file, routeComponents, registry
     });
   }
 
-  // 4. Missing static props on component class
-  if (isClass && !/\bstatic\s+props\s*=/.test(cleaned) && !isIgnored(raw, 1, 'missing-static-props')) {
-    findings.push({
-      file: rel,
-      line: 1,
-      severity: 'warn',
-      rule: 'missing-static-props',
-      message: 'Component class does not declare `static props` (declare `static props = {}` if it accepts no props so `slice types generate` stays accurate).',
-    });
+  // 4. innerHTML = '' without destroyByContainer / swapChildren for that target
+  // Only flag in components that actually build Slice children AND do not already
+  // destroy that container in the same class (e.g. a caller like _rebuild()).
+  if (buildsChildren) {
+    const clearRe = /([a-zA-Z_$][\w$.?]*)\.innerHTML\s*=\s*(?:''|""|``)/g;
+    let cm;
+    while ((cm = clearRe.exec(cleaned)) !== null) {
+      const targetExpr = cm[1];
+      const line = lineOfIndex(cleaned, cm.index);
+      if (isIgnored(raw, line, 'unsafe-innerhtml-clear')) continue;
+      const destroySameTargetRe = new RegExp(
+        `\\b(?:destroyByContainer|swapChildren)\\s*\\(\\s*${escapeRegExp(targetExpr)}\\b`,
+      );
+      if (destroySameTargetRe.test(cleaned)) continue;
+      const windowBefore = cleaned.slice(Math.max(0, cm.index - 260), cm.index);
+      if (/\b(destroyByContainer|destroyComponent|swapChildren)\b/.test(windowBefore)) continue;
+      findings.push({
+        file: rel,
+        line,
+        severity: 'error',
+        rule: 'unsafe-innerhtml-clear',
+        message: `Clearing "${targetExpr}" with \`.innerHTML = ""\` without calling \`destroyByContainer(${targetExpr})\` or \`swapChildren\` leaks child Slice components.`,
+      });
+    }
   }
 
-  // 5. innerHTML = '' without destroyByContainer / swapChildren nearby
-  const clearRe = /\.innerHTML\s*=\s*(?:''|""|``)/g;
-  let cm;
-  while ((cm = clearRe.exec(cleaned)) !== null) {
-    const line = lineOfIndex(cleaned, cm.index);
-    if (isIgnored(raw, line, 'unsafe-innerhtml-clear')) continue;
-    const windowBefore = cleaned.slice(Math.max(0, cm.index - 260), cm.index);
-    if (/\b(destroyByContainer|destroyComponent|swapChildren)\b/.test(windowBefore)) continue;
-    findings.push({
-      file: rel,
-      line,
-      severity: 'error',
-      rule: 'unsafe-innerhtml-clear',
-      message: 'Clearing container with `.innerHTML = ""` without `destroyByContainer` / `swapChildren` leaks child Slice components.',
-    });
-  }
-
-  // 6. Interpolated innerHTML without HtmlService / sanitize (potential XSS)
-  const xssRe = /\.innerHTML\s*[+]?=\s*`[^`]*\$\{[^}]+\}[^`]*`/g;
+  // 5. Interpolated innerHTML without esc / HtmlService.sanitize (potential XSS)
+  const xssRe = /\.innerHTML\s*[+]?=\s*(`(?:\\[\s\S]|[^`\\])*`)/g;
   let xm;
   while ((xm = xssRe.exec(cleaned)) !== null) {
+    const tpl = xm[1];
+    if (!tpl.includes('${')) continue;
     const line = lineOfIndex(cleaned, xm.index);
     if (isIgnored(raw, line, 'unsafe-innerhtml-xss')) continue;
-    if (/\bsanitize(?:RichText)?\s*\(/i.test(xm[0])) continue;
+    if (allInterpolationsEscaped(tpl)) continue;
     findings.push({
       file: rel,
       line,
       severity: 'error',
       rule: 'unsafe-innerhtml-xss',
-      message: 'Interpolated template assigned to `.innerHTML` without `HtmlService.sanitize(...)`. Use `textContent` for plain text or sanitize rich HTML.',
+      message: 'Interpolated template assigned to `.innerHTML` without `HtmlService.sanitize(...)` or `esc(...)`. Use `textContent` for plain text or sanitize rich HTML.',
     });
   }
 
-  // 7. Detached MultiRoute.update() trap: .isConnected checked inside update()
+  // 6. Detached MultiRoute/Router update() trap: .isConnected checked inside update()
   const updateBlock = extractMethodBlock(cleaned, 'update');
   if (updateBlock && /\.isConnected\b/.test(updateBlock.body)) {
     const localIdx = updateBlock.body.search(/\.isConnected\b/);
@@ -292,14 +316,14 @@ function checkJsFile(projectRoot, componentsDir, file, routeComponents, registry
         line,
         severity: 'error',
         rule: 'detached-update-isconnected',
-        message: 'Checking `.isConnected` inside `update()` fails under MultiRoute (cached views run `update()` while detached). Check `child.parentElement === container` instead.',
+        message: 'Checking `.isConnected` inside `update()` fails under MultiRoute/Router (cached views run `update()` while detached). Check `child.parentElement === container` instead.',
       });
     }
   }
 
-  // 8. Route component missing update()
-  if (isVisualClass && routeComponents.has(base) && !/\b(?:async\s+)?update\s*\(/.test(cleaned)) {
-    // Only warn for non-trivial views (pages that fetch or build children)
+  // 7. Route leaf component missing update() (skip persistent Shell components that host MultiRoute)
+  const isShell = /\bMultiRoute\b|slice-multi-route/i.test(cleaned);
+  if (isVisualClass && !isShell && routeComponents.has(base) && !/\b(?:async\s+)?update\s*\(/.test(cleaned)) {
     if (/\b(?:fetch|api|slice\.build|load)\b/i.test(cleaned) && !isIgnored(raw, 1, 'route-missing-update')) {
       findings.push({
         file: rel,
@@ -311,7 +335,7 @@ function checkJsFile(projectRoot, componentsDir, file, routeComponents, registry
     }
   }
 
-  // 9. Redundant singleton ternary: slice.getComponent(...) ?? await slice.build(..., { singleton: true ... })
+  // 8. Redundant singleton ternary: slice.getComponent(...) ?? await slice.build(..., { singleton: true ... })
   const singletonRe = /\bslice\.(?:controller\.)?getComponent\s*\([^)]+\)\s*(?:\?\?|\|\|)\s*\(?\s*await\s+slice\.build\s*\(/g;
   let sm;
   while ((sm = singletonRe.exec(cleaned)) !== null) {
@@ -326,22 +350,7 @@ function checkJsFile(projectRoot, componentsDir, file, routeComponents, registry
     });
   }
 
-  // 10. console.log in components
-  const consoleRe = /\bconsole\.log\s*\(/g;
-  let logM;
-  while ((logM = consoleRe.exec(cleaned)) !== null) {
-    const line = lineOfIndex(cleaned, logM.index);
-    if (isIgnored(raw, line, 'no-console-log')) continue;
-    findings.push({
-      file: rel,
-      line,
-      severity: 'warn',
-      rule: 'no-console-log',
-      message: 'Prefer `slice.logger.logInfo(...)` over `console.log(...)` so production log filtering works.',
-    });
-  }
-
-  // 11. Duplicate title + data-tooltip in JS string/attributes
+  // 9. Duplicate title + data-tooltip in JS strings/attributes
   const dupTipRe = /title\s*=\s*["'][^"']+["'][^>]*data-tooltip\s*=|data-tooltip\s*=\s*["'][^"']+["'][^>]*title\s*=/gi;
   let dt;
   while ((dt = dupTipRe.exec(cleaned)) !== null) {
@@ -355,17 +364,6 @@ function checkJsFile(projectRoot, componentsDir, file, routeComponents, registry
       message: 'Element has both `title` and `data-tooltip` (renders a native tooltip over ToolTipProvider). Remove `title` and keep `data-tooltip` + `aria-label`.',
     });
   }
-
-  // 12. Undeclared/unregistered component warning if class exists in app category
-  if (isClass && registryMap.size > 0 && !registryMap.has(base) && !isIgnored(raw, 1, 'unregistered-component')) {
-    findings.push({
-      file: rel,
-      line: 1,
-      severity: 'error',
-      rule: 'unregistered-component',
-      message: `Component "${base}" is not registered in src/Components/components.js. Run \`slice component list\` or \`slice docs generate\`.`,
-    });
-  }
 }
 
 function checkHtmlFile(projectRoot, file, findings) {
@@ -373,7 +371,6 @@ function checkHtmlFile(projectRoot, file, findings) {
   const rel = relPath(projectRoot, file);
   const cleaned = stripHtmlCommentsPreserveLines(raw);
 
-  // Duplicate title + data-tooltip
   const tagRe = /<[a-z0-9-]+(?=[\s>])([^>]*)>/gi;
   let m;
   while ((m = tagRe.exec(cleaned)) !== null) {
@@ -392,51 +389,9 @@ function checkHtmlFile(projectRoot, file, findings) {
   }
 }
 
-function checkCssFile(projectRoot, file, findings) {
-  const raw = fs.readFileSync(file, 'utf8');
-  const rel = relPath(projectRoot, file);
-  const cleaned = stripCssCommentsPreserveLines(raw);
-
-  // 1. transition: all
-  const transRe = /\btransition\s*:\s*all\b/gi;
-  let tm;
-  while ((tm = transRe.exec(cleaned)) !== null) {
-    const line = lineOfIndex(cleaned, tm.index);
-    if (isIgnored(raw, line, 'no-transition-all')) continue;
-    findings.push({
-      file: rel,
-      line,
-      severity: 'warn',
-      rule: 'no-transition-all',
-      message: 'Avoid `transition: all`; transition explicit properties (e.g. `opacity, transform, border-color`).',
-    });
-  }
-
-  // 2. Hardcoded hex colors outside var(--token, #fallback)
-  const lines = cleaned.split(/\r?\n/);
-  for (let i = 0; i < lines.length; i += 1) {
-    const lineText = lines[i];
-    if (!/#[0-9a-fA-F]{3,8}\b/.test(lineText)) continue;
-    // Ignore CSS custom property declarations (--foo: #...) and fallbacks inside var(--x, #...)
-    if (/^\s*--[a-zA-Z0-9_-]+\s*:/.test(lineText)) continue;
-    const withoutVarFallbacks = lineText.replace(/var\s*\([^)]*\)/g, '');
-    if (!/#[0-9a-fA-F]{3,8}\b/.test(withoutVarFallbacks)) continue;
-    const lineNum = i + 1;
-    if (isIgnored(raw, lineNum, 'hardcoded-hex-color')) continue;
-    findings.push({
-      file: rel,
-      line: lineNum,
-      severity: 'warn',
-      rule: 'hardcoded-hex-color',
-      message: 'Hardcoded hex color in component CSS breaks theme switching; use `var(--token)` instead.',
-    });
-  }
-}
-
 export function auditArchitecture(targetDir = process.cwd(), options = {}) {
   const { projectRoot, srcDir, configPath } = resolveSliceProject(targetDir);
   const componentsDir = path.join(srcDir, 'Components');
-  const { map: registryMap } = readComponentsRegistry(srcDir);
   const routeComponents = extractRouteComponents(srcDir);
 
   const findings = [];
@@ -445,18 +400,16 @@ export function auditArchitecture(targetDir = process.cwd(), options = {}) {
   checkComponentFolders(projectRoot, componentsDir, findings);
 
   const files = walkFiles(componentsDir, {
-    extensions: new Set(['.js', '.mjs', '.html', '.css']),
+    extensions: new Set(['.js', '.mjs', '.html']),
     skipRegistry: true,
     componentsDir,
   });
 
   for (const file of files) {
     if (file.endsWith('.js') || file.endsWith('.mjs')) {
-      checkJsFile(projectRoot, componentsDir, file, routeComponents, registryMap, findings);
+      checkJsFile(projectRoot, file, routeComponents, findings);
     } else if (file.endsWith('.html')) {
       checkHtmlFile(projectRoot, file, findings);
-    } else if (file.endsWith('.css')) {
-      checkCssFile(projectRoot, file, findings);
     }
   }
 
