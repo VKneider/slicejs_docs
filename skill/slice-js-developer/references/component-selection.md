@@ -165,7 +165,8 @@ chips, max and select-all. Do not build a separate TagsInput.
 | `Lightbox` | Full-size images, zoom/pan, captions, thumbnails, swipe. | A small inline image or a hero. | `ElementCarrousel`, `Grid` |
 | `ProgressBar` | Determinate or indeterminate progress (upload, quota, completion %). | A blocking full-panel wait (`Loading`) or layout placeholder (`SkeletonService`). | `FileUpload`, `Card`, `Table` |
 | `TransferList` | Moving items between an available list and a selected list (permissions, dual-pane assignment). | Choosing 1–3 items from a dropdown (`Select multiple`). | `Form`, `Modal` |
-| `EmptyState` | No data yet, no results, a cleared list, a first-use state. | A transient loading state (`SkeletonService`/`Loading`) or a network error (`Alert`/error state). | `DataList`, `Table`, `Card` |
+| `EmptyState` | No data yet, no results, a cleared list, a first-use state. | A transient loading state (`SkeletonService`/`Loading`) or a network error (`ErrorState`/`Alert`). | `DataList`, `Table`, `Card` |
+| `ErrorState` | A page, section, or widget failed to load and needs a recoverable retry/escape path (`tone`, `surface`, `code`, built-in `onRetry` reentrancy guard). | Expected empty collections (`EmptyState`), a 404 route (`NotFound`), or transient action feedback (`Alert`/`Toast`). | `Button`, `DataList`, `Card` |
 | `Loading` | A short, indeterminate wait; a busy button or panel. | A structural first load where the layout is known (`SkeletonService`). | `Button`, `Table`, `Modal` |
 | `SkeletonService` | A known layout is loading and should not jump; refreshing data already on screen. | A wait under ~300ms, or an action the user started (use a busy button). | `Table`, `Card`, `DataList` |
 
@@ -192,7 +193,8 @@ are a dashboard.
 | `Badge` | A short status or count on an object. | A long label or an action. | `Card`, `DataList`, `Tabs` |
 | `Chip` | A removable filter, a tag, a selected value. | A status badge that never changes. | `DataList`, `Table`, `Select` |
 | `Loading` | A busy state. | A structural skeleton. | `Button`, `Table` |
-| `EmptyState` | Nothing to show, with a next action. | A 404 route (`NotFound`). | `DataList`, `Table` |
+| `EmptyState` | Nothing to show, with a next action. | A 404 route (`NotFound`) or a failed fetch (`ErrorState`). | `DataList`, `Table` |
+| `ErrorState` | Recoverable fetch/load failure with `code`, guarded `onRetry`, and optional escape route. | Expected zero-state (`EmptyState`) or inline form banner (`Alert`). | `Button`, `DataList`, `Card` |
 | `NotFound` | A route that does not exist. | An empty list inside a valid page. | Router `/404` |
 
 **Alert vs Callout vs Toast.** `Alert` is feedback (often a live region) about something that

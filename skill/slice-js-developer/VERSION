@@ -1,9 +1,20 @@
 slice-js-developer
-version: 1.40.0
+version: 1.41.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.41.0
+  Align skill catalog and event graph guidance with newly shipped components and CLI scanner.
+  - references/visual-catalog.md & references/component-selection.md: added official
+    `Visual/ErrorState`, `Button.loading` native spinner/busy prop, and `DropDown.icon`
+    direct custom-element mounting.
+  - references/state-and-routing.md & references/gotchas-and-diagnostics.md: updated static
+    event graph scanner note now that `slicejs-cli` tracks `slice.events.bind(this)` across
+    local variables, instance fields, and chained calls.
+  Files touched: VERSION, references/visual-catalog.md, references/component-selection.md,
+    references/state-and-routing.md, references/gotchas-and-diagnostics.md, ../manifest.json.
 
 1.40.0
   Promote production architecture patterns and verified runtime/scanner gotchas from real-app audits.

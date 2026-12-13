@@ -88,13 +88,12 @@ slice.events.register('cart', {
   namespace, `diagram.mmd` and a self-contained `diagram.html`. Event names must be
   `namespace:action`; the generated index lists events without a namespace, declared-but-unused
   events and dynamic sites. Regenerate after changing `register()` or an emit/subscribe call site.
-- **Static scanner coverage (`bind(this)` vs `{ component: this }`):** the CLI's static AST scanner
-  matches direct `slice.events.emit(...)`, `slice.events.subscribe(...)`, and
-  `slice.events.subscribeOnce(...)` call sites; calls through an aliased binding
-  (`const ev = slice.events.bind(this); ev.subscribe(...)`) are tracked at runtime in the Events
-  panel, but are not yet picked up by the static graph generator. When you want a component's
-  subscription to appear in `docs/events/` and `slice-events.generated.js` while keeping automatic
-  cleanup on destroy, write `slice.events.subscribe('domain:action', cb, { component: this })`.
+- **Static scanner coverage (`bind(this)` & direct calls):** current `slice docs generate events` /
+  `slice types generate` scans direct `slice.events.emit(...)` / `subscribe(...)` /
+  `subscribeOnce(...)` calls **and** `slice.events.bind(this)` calls via chained syntax, local
+  variables (`const ev = slice.events.bind(this)`), or instance fields (`this._ev = slice.events.bind(this)`).
+  (On older CLI versions, aliased `bind(this)` variables were runtime-only — there, use
+  `slice.events.subscribe(name, cb, { component: this })` if static graph docs are needed.)
 
 Subscribe **only in `init()`** — never in setters or the constructor.
 

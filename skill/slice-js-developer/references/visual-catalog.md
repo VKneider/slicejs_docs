@@ -16,7 +16,7 @@ _Verified against v4.x (the `VERSION` `targets` range) and `slicejs-components`.
 | **Badge** | Short status indicator or count attached to an object |
 | **BottomNav** | Mobile primary tab bar (≤5 destinations) |
 | **Breadcrumbs** | Hierarchical navigation trail for depth ≥2 |
-| **Button** | Action button with variants (`filled`, `outlined`, `ghost`, `soft`, `danger`) and optional icon |
+| **Button** | Action button with variants (`filled`, `outlined`, `ghost`, `soft`, `danger`), native `loading` spinner state, and optional icon |
 | **Callout** | Static note, tip, warning, or aside inside page content |
 | **Card** | Content surface for one object (title, body, actions, optional icon) |
 | **Checkbox** | Boolean form checkbox or multi-select option |
@@ -29,9 +29,10 @@ _Verified against v4.x (the `VERSION` `targets` range) and `slicejs-components`.
 | **DescriptionList** | Key/value properties of a single record |
 | **Details** | Expandable disclosure summary/details |
 | **DockLayout** | Multi-panel dockable/collapsible workspace layout |
-| **DropDown** | Menu of actions, links, or overflow options |
+| **DropDown** | Menu of actions, links, or overflow options (supports Icon names or live custom-element `Node` icons like `Avatar`) |
 | **ElementCarrousel** | Cycle through a small set of cards, quotes, or media |
 | **EmptyState** | First-use, filtered no-results, or cleared collection placeholder with CTA |
+| **ErrorState** | Recoverable fetch/view failure state with `tone`, `surface`, `code` pill, reentrancy-guarded `onRetry` (`Button.loading`), and secondary escape action |
 | **FeatureList** | Multi-column list of features, benefits, or checklist items |
 | **FileUpload** | Drag-and-drop / file picker with validation, size limits, and progress |
 | **Form** | Multi-field form orchestration with validation and submission |
