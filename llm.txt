@@ -165,6 +165,21 @@ The CLI uses one symbol per severity and one line per outcome:
   "framework file accessed without a valid referer" — are only printed with `SLICE_DEBUG=1`,
   at most once per minute per category.
 
+### Agentic & non-interactive mode
+The CLI is designed to work cleanly for both humans and automated coding agents:
+
+- **Actionable diagnostics by default** — validation and check commands emit `[rule.code]`, exact
+  `file:line` locations, concrete `→ Fix:` hints, and numbered `How to proceed` next steps.
+- **Machine-readable `--json`** — supported across `doctor`, `build info`, `docs check`, `lint`,
+  `typecheck`, `seo check`, `seo images`, `translator check`, `export --check`/`--dry-run`,
+  `browse`, `list`, `version`, and `skill status`. Update banners write to `stderr` and are
+  automatically suppressed on `--json`, `--stdout`, non-TTY streams, `CI`, or `SLICE_AGENT=1`.
+- **Non-TTY fail-fast** — when `stdin`/`stdout` is not a TTY (or `CI`/`SLICE_AGENT=1` is set),
+  interactive commands (`init`, `component create`, `component delete`, `get`, `skill`) exit `1`
+  immediately with `[cli.non-interactive]` and the exact flags needed instead of hanging on prompts.
+- **Offline version check** — `slice version --json --offline` prints local versions without
+  querying npm.
+
 ## Command Summary
 | Command | Alias | Purpose |
 | --- | --- | --- |
@@ -3275,11 +3290,12 @@ it to find hardcoded strings and keys that never made it to a dictionary.
   feed of all `emit()` calls with their origin and relative timestamps). Use it for "my listener isn't
   firing", "it fires twice", or "who emitted what and when".
 - **Context** (`alt+shift+c`) — every context, its key count, and a live JSON preview of its state.
-  Updates **in real time** on every `setState` / `patch` and auto-discovers newly created contexts.
+  Updates **in real time** on every `setState`, `patch`, `create`, and `destroy` (`context:__destroyed`)
+  and auto-discovers newly created contexts.
   Use it for "my watcher isn't firing" or "persisted state didn't survive a refresh".
 
 :::tip
-Keep these panels enabled in development and turn off the `ui` blocks for production.
+All six runtime dev panels (Component Inspector, Events, Context, Leak Inspector, Translator, and LogViewer) are automatically skipped in production builds (`slice.isProduction()`), support focus-to-front stacking above app overlays, match Light/Dark/custom themes via `color-mix`, and use `event.code` shortcuts so `Alt+Shift+*` works reliably across macOS and non-Latin keyboard layouts. Still keep `ui.enabled: false` in production configs to avoid unnecessary config intent drift.
 :::
 
 ## Leak Inspector
@@ -5463,7 +5479,7 @@ You can enable the LogViewer debug panel with a keyboard shortcut.
 }
 ```
 
-The panel shows a live feed of all logs with level filtering and a search input. It is built with the same `--si-*` tokens as the other debugger panels and only processes logs while visible (conditional subscribe on toggle).
+The panel shows a live, scrollable feed of all logs with level/component filtering, a search input, selectable text/stack traces, and separate minimize/close buttons. It is built with the same `--si-*` tokens as the other debugger panels, is dev-only (skipped automatically when `slice.isProduction()` is true), and only subscribes to live logs while open (rAF-batched while preserving expanded error stacks and reading scroll position).
 
 ## API Reference
 | Method | Signature | Notes |
@@ -5501,7 +5517,8 @@ try {
 
 ## Notes
 - Logging is disabled when `logger.enabled` is false.
-- Log outputs depend on `logger.showLogs` configuration.
+- Log outputs depend on `logger.showLogs` configuration (`console.warning` and `console.warn` are both accepted).
+- The in-memory buffer is capped at 1,000 entries (oldest dropped first), and `clearLogs()` notifies active `LogViewer` listeners immediately.
 
 === markdown/project-architecture/app-shell-multiroute.md ===
 # App Shell + MultiRoute

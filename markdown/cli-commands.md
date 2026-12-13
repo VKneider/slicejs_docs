@@ -65,6 +65,21 @@ The CLI uses one symbol per severity and one line per outcome:
   "framework file accessed without a valid referer" — are only printed with `SLICE_DEBUG=1`,
   at most once per minute per category.
 
+### Agentic & non-interactive mode
+The CLI is designed to work cleanly for both humans and automated coding agents:
+
+- **Actionable diagnostics by default** — validation and check commands emit `[rule.code]`, exact
+  `file:line` locations, concrete `→ Fix:` hints, and numbered `How to proceed` next steps.
+- **Machine-readable `--json`** — supported across `doctor`, `build info`, `docs check`, `lint`,
+  `typecheck`, `seo check`, `seo images`, `translator check`, `export --check`/`--dry-run`,
+  `browse`, `list`, `version`, and `skill status`. Update banners write to `stderr` and are
+  automatically suppressed on `--json`, `--stdout`, non-TTY streams, `CI`, or `SLICE_AGENT=1`.
+- **Non-TTY fail-fast** — when `stdin`/`stdout` is not a TTY (or `CI`/`SLICE_AGENT=1` is set),
+  interactive commands (`init`, `component create`, `component delete`, `get`, `skill`) exit `1`
+  immediately with `[cli.non-interactive]` and the exact flags needed instead of hanging on prompts.
+- **Offline version check** — `slice version --json --offline` prints local versions without
+  querying npm.
+
 ## Command Summary
 | Command | Alias | Purpose |
 | --- | --- | --- |

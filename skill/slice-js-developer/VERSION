@@ -1,9 +1,21 @@
 slice-js-developer
-version: 1.38.0
+version: 1.39.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.39.0
+  Document agentic-first CLI (--json, non-TTY fail-fast, --offline) and hardened runtime DevTools / Logger.
+  - references/config-theming-cli.md: documented `--json` across check/info/list commands
+    (`doctor`, `build info`, `docs check`, `lint`, `typecheck`, `seo check`, `seo images`,
+    `translator check`, `export --check/--dry-run`, `browse`, `list`, `version --offline`,
+    `skill status`), non-TTY fail-fast `[cli.non-interactive]` guards, and `stderr` update banners.
+  - references/gotchas-and-diagnostics.md: documented `Logger` `warning`/`warn` config parity,
+    1,000-entry ring buffer, dev-only auto-gating of all 6 runtime DevTools panels,
+    `event.code` keyboard shortcuts, focus-to-front z-indexing, and `context:__destroyed` updates.
+  Files touched: VERSION, references/config-theming-cli.md,
+    references/gotchas-and-diagnostics.md, ../manifest.json.
 
 1.38.0
   Align skill guidance with framework/component fixes (Router, MultiRoute, ToolTipProvider, Loading).

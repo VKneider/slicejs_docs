@@ -152,9 +152,7 @@ Absolute imports are kept only when the file exists under `src/public/`; otherwi
   `async beforeDestroy` (the framework does not await it), a `destroy()`/`dispose()`/`teardown()` the
   controller never calls, and a `window`/`document` listener with no `removeEventListener` in the same
   file.
-- **Agentic diagnostics by default:** `slice doctor`, `slice build`, and `slice docs check` emit
-  actionable findings with `[rule.code]`, exact `file:line` locations, concrete `→ Fix:` hints, and a
-  numbered `How to proceed` section (`slice doctor --json` outputs machine-readable JSON).
+- **Agentic diagnostics & machine-readable mode by default:** validation and check commands (`slice doctor`, `slice build`, `slice docs check`, `slice lint`, `slice typecheck`, `slice seo check`, `slice seo images`, `slice translator check`, `slice export --check/--dry-run`) emit actionable findings with `[rule.code]`, exact `file:line` locations, concrete `→ Fix:` hints, and numbered `How to proceed` next steps. Pass `--json` on those commands (plus `build info`, `browse`, `list`, `version --offline`, `skill status`) for structured JSON envelopes. In non-TTY / `CI` / `SLICE_AGENT=1` sessions, interactive commands (`init`, `component create/delete`, `get`, `skill`) fail fast with `[cli.non-interactive]` + exact flags instead of hanging, and update banners are suppressed on machine-output commands (and sent to `stderr` otherwise).
 - **Doctor only:** component CSS selectors not scoped under the component tag. The CSS is global, so
   a bare selector leaks; `:host` and tag-scoped selectors pass, and `/* slice:unscoped */` opts a
   portaled widget out. Kept out of the build because it never blocks and can be dozens of files.

@@ -19,7 +19,7 @@
 <h2 id="logger-ui-optional">Logger UI (Optional)</h2>
 <p>You can enable the LogViewer debug panel with a keyboard shortcut.</p>
 <div class="code-block" data-block-id="doc-block-3"></div>
-<p>The panel shows a live feed of all logs with level filtering and a search input. It is built with the same <code>--si-*</code> tokens as the other debugger panels and only processes logs while visible (conditional subscribe on toggle).</p>
+<p>The panel shows a live, scrollable feed of all logs with level/component filtering, a search input, selectable text/stack traces, and separate minimize/close buttons. It is built with the same <code>--si-*</code> tokens as the other debugger panels, is dev-only (skipped automatically when <code>slice.isProduction()</code> is true), and only subscribes to live logs while open (rAF-batched while preserving expanded error stacks and reading scroll position).</p>
 <h2 id="api-reference">API Reference</h2>
 <div class="table-block" data-block-id="doc-block-4"></div>
 <p>The names <code>logError</code> / <code>logWarning</code> / <code>logInfo</code> still work but are <strong>deprecated</strong> — prefer <code>error</code> / <code>warn</code> / <code>info</code>.</p>
@@ -27,5 +27,5 @@
 <div class="code-block" data-block-id="doc-block-5"></div>
 <div class="code-block" data-block-id="doc-block-6"></div>
 <h2 id="notes">Notes</h2>
-<ul><li>Logging is disabled when <code>logger.enabled</code> is false.</li><li>Log outputs depend on <code>logger.showLogs</code> configuration.</li></ul>
+<ul><li>Logging is disabled when <code>logger.enabled</code> is false.</li><li>Log outputs depend on <code>logger.showLogs</code> configuration (<code>console.warning</code> and <code>console.warn</code> are both accepted).</li><li>The in-memory buffer is capped at 1,000 entries (oldest dropped first), and <code>clearLogs()</code> notifies active <code>LogViewer</code> listeners immediately.</li></ul>
 </div>

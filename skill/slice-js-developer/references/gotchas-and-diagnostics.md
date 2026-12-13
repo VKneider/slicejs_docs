@@ -161,19 +161,21 @@ In-memory buffer routed to the console by `sliceConfig.json` level filters. No-o
 | `getLogsByLogType('error'|'warning'|'info')` | |
 | `getLogsByComponent(sliceId)` / `getLogsByComponentCategory(cat)` | |
 
-The buffer is always built even when console output is filtered, so `getLogs()` works in production for post-mortems.
+The buffer is always built even when console output is filtered (capped at 1,000 entries in memory, oldest dropped first), so `getLogs()` works in production for post-mortems. `showLogs.console` accepts both `warning` and `warn`, and `clearLogs()` updates live `LogViewer` subscribers.
 
 ---
 
 ## Debugger & debug panels
 
-**Component inspector** (`debugger: { enabled: true, click: "right" }`): click a component to open a draggable panel.
-- **Props tab** — all `static props` with current values, **editable** (edit → setter fires → UI updates live). String/number/boolean inline; array/object/function open a modal editor. Fastest way to test "does my setter update the UI?".
+All six runtime panels (Component Inspector, Events, Context, Leak Inspector, Translator, LogViewer) are **automatically skipped in production builds** (`slice.isProduction()`), support focus-to-front stacking above app overlays, follow Light/Dark/custom themes via `color-mix`, and use `event.code` shortcuts so `Alt+Shift+*` works across macOS and non-Latin keyboard layouts.
+
+**Component inspector** (`debugger: { enabled: true, click: "right" }`): click a component to open a draggable, minimizable panel.
+- **Props tab** — all `static props` with current values, **editable** (edit → setter fires → UI updates live). String/number/boolean inline; array/object/function open a full-viewport modal editor (syntax-validated without executing user code on keystroke). Fastest way to test "does my setter update the UI?".
 - **Info tab** — `sliceId`, class, category, connected status, child count.
 
-**Events panel** — `alt+shift+e` (config `events.ui`). Live subscriptions (event → components), counts, recent emits. Use for "listener not firing" / "firing twice".
+**Events panel** — `alt+shift+e` (config `events.ui`). Opening via shortcut or API starts recording automatically; shows live subscriptions (event → components), emit counts, registry graph, and recent emits. Closing stops recording. Use for "listener not firing" / "firing twice".
 
-**Context panel** — `alt+shift+c` (config `context.ui`). Registered contexts + current state, watchers per context (by sliceId), recent changes. Use for "watcher not firing" / "persisted state lost on refresh".
+**Context panel** — `alt+shift+c` (config `context.ui`). Registered contexts + live JSON state previews; reacts in real time to `setState`, `patch`, `create`, and `destroy` (`context:__destroyed`). Use for "watcher not firing" / "persisted state lost on refresh".
 
 **Leak Inspector** — `alt+shift+k` (config `debugger.leakInspector`, dev-only, 3.4.4+). Lists components registered but **detached** from the DOM (the `innerHTML=''`-without-`destroyComponent` leak), with retain chain + a per-row destroy probe, and a `growing ▲` trend when `activeComponents` accumulates across navigations. Cached `Route`/`MultiRoute` views are excluded; mark your own off-DOM caches via `slice.controller.registerLeakExclusion(fn)` or `component.__sliceCached = true`. Programmatic: `slice.controller.findOrphans()`.
 

@@ -43,7 +43,7 @@ You can enable the LogViewer debug panel with a keyboard shortcut.
 }
 ```
 
-The panel shows a live feed of all logs with level filtering and a search input. It is built with the same `--si-*` tokens as the other debugger panels and only processes logs while visible (conditional subscribe on toggle).
+The panel shows a live, scrollable feed of all logs with level/component filtering, a search input, selectable text/stack traces, and separate minimize/close buttons. It is built with the same `--si-*` tokens as the other debugger panels, is dev-only (skipped automatically when `slice.isProduction()` is true), and only subscribes to live logs while open (rAF-batched while preserving expanded error stacks and reading scroll position).
 
 ## API Reference
 | Method | Signature | Notes |
@@ -81,4 +81,5 @@ try {
 
 ## Notes
 - Logging is disabled when `logger.enabled` is false.
-- Log outputs depend on `logger.showLogs` configuration.
+- Log outputs depend on `logger.showLogs` configuration (`console.warning` and `console.warn` are both accepted).
+- The in-memory buffer is capped at 1,000 entries (oldest dropped first), and `clearLogs()` notifies active `LogViewer` listeners immediately.

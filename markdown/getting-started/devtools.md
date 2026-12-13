@@ -69,11 +69,12 @@ it to find hardcoded strings and keys that never made it to a dictionary.
   feed of all `emit()` calls with their origin and relative timestamps). Use it for "my listener isn't
   firing", "it fires twice", or "who emitted what and when".
 - **Context** (`alt+shift+c`) — every context, its key count, and a live JSON preview of its state.
-  Updates **in real time** on every `setState` / `patch` and auto-discovers newly created contexts.
+  Updates **in real time** on every `setState`, `patch`, `create`, and `destroy` (`context:__destroyed`)
+  and auto-discovers newly created contexts.
   Use it for "my watcher isn't firing" or "persisted state didn't survive a refresh".
 
 :::tip
-Keep these panels enabled in development and turn off the `ui` blocks for production.
+All six runtime dev panels (Component Inspector, Events, Context, Leak Inspector, Translator, and LogViewer) are automatically skipped in production builds (`slice.isProduction()`), support focus-to-front stacking above app overlays, match Light/Dark/custom themes via `color-mix`, and use `event.code` shortcuts so `Alt+Shift+*` works reliably across macOS and non-Latin keyboard layouts. Still keep `ui.enabled: false` in production configs to avoid unnecessary config intent drift.
 :::
 
 ## Leak Inspector
