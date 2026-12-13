@@ -29,6 +29,16 @@ export default app;
 compression, the environment endpoint, static assets, bundles, the PWA endpoints — and hands it back
 **without listening and without a catch-all**. Nothing is final until you call `start()`.
 
+### CORS & production security defaults
+
+- **Configurable CORS:** by default the server emits permissive CORS headers (including `PATCH`).
+  Pass `cors: false` to disable the built-in CORS middleware completely (so your own `/api/*` CORS or
+  cookie policy owns `OPTIONS`), or pass `cors: { origin, methods, headers, credentials }` to customize it.
+- **Production hardening:** path traversal and case-insensitive sensitive paths (`/.env`, `/node_modules`,
+  `package.json`) are blocked before any public asset mount; `.map`, `.d.ts`, and disabled
+  `/slice-events.generated.js` are blocked before precompressed `.br`/`.gz` serving; and malformed
+  percent-encoded URLs answer `400 Bad Request` cleanly instead of throwing.
+
 ## Adding your own middleware
 
 Anything you add between the factory and `start()` runs **before** the SPA fallback, which is the

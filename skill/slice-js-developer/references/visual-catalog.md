@@ -90,12 +90,11 @@ _Verified against v4.x (the `VERSION` `targets` range) and `slicejs-components`.
 | **HtmlService** | Rich HTML sanitizer (`sanitize`, `sanitizeRichText`) for safe `innerHTML` boundaries |
 | **IndexedDbManager** | IndexedDB helper (open, CRUD, cursors) for large local datasets |
 | **InfiniteScrollService** | Intersection-based infinite scroll with sentinels, retry, and prefill |
-| **LocalStorageManager** | Typed `localStorage` wrapper with JSON serialization |
 | **QueryService** | Server-state cache (React Query / SWR style: `query`, `watch`, `mutate`, `invalidate`, stale-while-revalidate) |
 | **RealtimeService** | WebSocket / SSE channel wrapper with automatic reconnect |
 | **ShortcutService** | Scoped keyboard shortcut manager with conflict handling |
 | **SkeletonService** | Shape-preserving loading skeleton overlay |
-| **StorageService** | Unified browser storage abstraction |
+| **StorageService** | Namespaced `localStorage`/`sessionStorage` wrapper with JSON serialization, TTL, and cross-tab `watch()` (replaces removed `LocalStorageManager`) |
 | **ToastProvider** | Singleton app-wide toast notification stack |
 | **ToolTipProvider** | Singleton delegated tooltip layer (`scope(document.body)` + `data-tooltip` + `aria-label`) |
 | **TourService** | Guided onboarding tour orchestrator over `TourOverlay` |

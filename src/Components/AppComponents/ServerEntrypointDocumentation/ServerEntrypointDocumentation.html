@@ -2,7 +2,7 @@
 
 <div class="doc-page-meta">
   <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
-  <span class="doc-reading-time">2 min read</span>
+  <span class="doc-reading-time">3 min read</span>
 </div>
 
 <div class="doc-title-bar">
@@ -15,6 +15,8 @@
 <p><code>api/index.js</code> is your server. It is a normal ES module that the CLI runs for both <code>slice dev</code> and <code>slice start</code>:</p>
 <div class="code-block" data-block-id="doc-block-2"></div>
 <p><code>createSliceServer()</code> builds an Express app with everything the framework needs — security, compression, the environment endpoint, static assets, bundles, the PWA endpoints — and hands it back <strong>without listening and without a catch-all</strong>. Nothing is final until you call <code>start()</code>.</p>
+<h3 id="cors-production-security-defaults">CORS &amp; production security defaults</h3>
+<ul><li><strong>Configurable CORS:</strong> by default the server emits permissive CORS headers (including <code>PATCH</code>). Pass <code>cors: false</code> to disable the built-in CORS middleware completely (so your own <code>/api/*</code> CORS or cookie policy owns <code>OPTIONS</code>), or pass <code>cors: { origin, methods, headers, credentials }</code> to customize it.</li><li><strong>Production hardening:</strong> path traversal and case-insensitive sensitive paths (<code>/.env</code>, <code>/node_modules</code>, <code>package.json</code>) are blocked before any public asset mount; <code>.map</code>, <code>.d.ts</code>, and disabled <code>/slice-events.generated.js</code> are blocked before precompressed <code>.br</code>/<code>.gz</code> serving; and malformed percent-encoded URLs answer <code>400 Bad Request</code> cleanly instead of throwing.</li></ul>
 <h2 id="adding-your-own-middleware">Adding your own middleware</h2>
 <p>Anything you add between the factory and <code>start()</code> runs <strong>before</strong> the SPA fallback, which is the only thing that must be last:</p>
 <div class="code-block" data-block-id="doc-block-3"></div>

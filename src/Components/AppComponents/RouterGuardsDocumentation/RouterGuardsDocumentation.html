@@ -14,14 +14,14 @@
 <p class="doc-lede">Block, redirect or observe navigation with beforeEach and afterEach.</p>
 <h2 id="overview">Overview</h2>
 <p>Route guards let you intercept navigation before and after a route change. Use them for auth, feature flags, redirects, analytics, and scroll or title updates.</p>
-<p>Guards run on every navigation, including the initial page load. Call <code>slice.router.start()</code> after registering guards to ensure they are active before the first navigation.</p>
+<p>Guards run on every navigation, including the initial page load and browser Back/Forward (<code>popstate</code>) navigation. Cancelling a <code>popstate</code> navigation with <code>next(false)</code> restores the previous URL, and redirecting replaces history while still firing <code>router:beforeChange</code>, <code>afterEach</code>, and <code>router:change</code>. Call <code>slice.router.start()</code> after registering guards to ensure they are active before the first navigation.</p>
 <h2 id="guard-api">Guard API</h2>
 <div class="table-block" data-block-id="doc-block-2"></div>
 <div class="compare-block" data-block-id="doc-block-3"></div>
 <h3 id="next-behavior"><code>next()</code> behavior</h3>
 <div class="table-block" data-block-id="doc-block-4"></div>
 <h2 id="guard-context">Guard context</h2>
-<p><code>to</code> and <code>from</code> are <strong>Route Info</strong> objects (<code>path</code>, <code>component</code>, <code>params</code>, <code>query</code>, <code>metadata</code>). See <a href="/Documentation/Routing" data-route>Routing → Route Info Object</a> for the field reference.</p>
+<p><code>to</code> and <code>from</code> are <strong>Route Info</strong> objects (<code>path</code>, <code>component</code>, <code>params</code>, <code>query</code>, <code>metadata</code>). For nested routes, <code>to.metadata</code> reflects the matched child route, and <code>to.query</code> is parsed from the target URL before history is updated. See <a href="/Documentation/Routing" data-route>Routing → Route Info Object</a> for the field reference.</p>
 <h2 id="beforeeach">beforeEach</h2>
 <div class="code-block" data-block-id="doc-block-5"></div>
 <h2 id="aftereach">afterEach</h2>

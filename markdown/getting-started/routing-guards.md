@@ -16,8 +16,10 @@ tags: [routing, guards, auth, redirects]
 Route guards let you intercept navigation before and after a route change. Use them for auth,
 feature flags, redirects, analytics, and scroll or title updates.
 
-Guards run on every navigation, including the initial page load. Call `slice.router.start()` after
-registering guards to ensure they are active before the first navigation.
+Guards run on every navigation, including the initial page load and browser Back/Forward (`popstate`)
+navigation. Cancelling a `popstate` navigation with `next(false)` restores the previous URL, and
+redirecting replaces history while still firing `router:beforeChange`, `afterEach`, and `router:change`.
+Call `slice.router.start()` after registering guards to ensure they are active before the first navigation.
 
 ## Guard API
 | Method | Signature | Can block | Notes |
@@ -41,7 +43,8 @@ Cannot block; the navigation already happened. Use it for titles, scroll positio
 
 ## Guard context
 `to` and `from` are **Route Info** objects (`path`, `component`, `params`, `query`, `metadata`).
-See [Routing → Route Info Object](/Documentation/Routing) for the field reference.
+For nested routes, `to.metadata` reflects the matched child route, and `to.query` is parsed from the
+target URL before history is updated. See [Routing → Route Info Object](/Documentation/Routing) for the field reference.
 
 ## beforeEach
 ```javascript title="Block or redirect"

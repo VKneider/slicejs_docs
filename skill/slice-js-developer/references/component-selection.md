@@ -225,8 +225,8 @@ surface; `ConfirmActionModal` is a constrained decision; `Lightbox` is media; `M
 | --- | --- | --- |
 | `FetchManager` | HTTP with retries, auth, timeouts, JSON/Blob/FormData. | A one-off `fetch` in a tiny demo. |
 | `HtmlService` | Rich text from a CMS/editor must be sanitized. | Plain text; never parse user strings as HTML. |
-| `StorageService` / `LocalStorageManager` | Persisted app state/preferences. | Large structured data (`IndexedDbManager`). |
-| `IndexedDbManager` | Large local datasets, offline queues. | A few preferences (`LocalStorageManager`). |
+| `StorageService` | Persisted app state/preferences (namespaced, TTL, cross-tab `watch()`). | Large structured data (`IndexedDbManager`). |
+| `IndexedDbManager` | Large local datasets, offline queues. | A few preferences (`StorageService`). |
 | `FileDownloadService` | Export JSON/CSV, download a Blob. | A link to a static file (`Link`). |
 | `DomService` | Keyed list reconciliation (`dom.reconcile(container, items, { keyOf, component, props, equals })`): reuses surviving Slice instances in place via `setComponentProps`, prunes removed ones via `destroyComponent`, and reorders with minimal DOM moves (LIS). | A static container or total non-keyed swap (use `swapChildren` / `destroyByContainer`). |
 | `DragDropService` | Reordering, sortable lists, drop zones. | A simple click-to-move UI. |

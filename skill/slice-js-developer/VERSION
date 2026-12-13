@@ -1,9 +1,17 @@
 slice-js-developer
-version: 1.43.0
+version: 1.44.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.44.0
+  Remove retired `LocalStorageManager` from skill catalogs in favor of `StorageService`.
+  - references/visual-catalog.md & references/component-selection.md: replaced
+    `LocalStorageManager` with `StorageService` (namespaced storage with TTL and cross-tab
+    `watch()`).
+  Files touched: VERSION, references/visual-catalog.md, references/component-selection.md,
+    ../manifest.json.
 
 1.43.0
   Adopt copy-and-own guidance for Visual/ & Service/ components and ship `scripts/contribute.mjs`.

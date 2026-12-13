@@ -23,7 +23,7 @@ Services are created with `slice.build()` like other components, but they do not
 | --- | --- | --- |
 | `FetchManager` | HTTP requests with loading, timeout, and optional caching | Uses `Loading` component automatically. |
 | `IndexedDbManager` | IndexedDB CRUD helpers | Creates store with `keyPath: 'id'`. |
-| `LocalStorageManager` | LocalStorage JSON wrapper | Returns parsed JSON or null. |
+| `StorageService` | Namespaced `localStorage`/`sessionStorage` wrapper with TTL and `watch()` | Replaces the removed `LocalStorageManager`. |
 | `Link` | SPA navigation anchor | Calls `slice.router.navigate`. |
 
 ## Using a Service
@@ -95,13 +95,14 @@ service can be built from more than one entry point.
 | `getAllItems` | `()` | `Promise<any[]>` | Returns all items. |
 | `clearItems` | `()` | `Promise<void>` | Clears store. |
 
-## LocalStorageManager API
+## StorageService API
 | Method | Signature | Returns | Notes |
 | --- | --- | --- | --- |
-| `getItem` | `(key)` | parsed value or `null` | Returns parsed JSON or null. |
-| `setItem` | `(key, value)` | `boolean` | Returns success boolean. |
-| `removeItem` | `(key)` | `boolean` | Returns success boolean. |
-| `clear` | `()` | `boolean` | Clears localStorage. |
+| `get` | `(key, fallback = null)` | parsed value or `fallback` | Reads JSON value (returns `fallback` if missing or expired). |
+| `set` | `(key, value, { ttl } = {})` | `boolean` | Stores JSON value with optional TTL in milliseconds. |
+| `remove` | `(key)` | `boolean` | Removes one key from the configured namespace. |
+| `clear` | `()` | `boolean` | Clears only keys inside this service's namespace. |
+| `watch` | `(key, callback)` | `() => void` | Observes same-tab and cross-tab changes; returns unsubscribe function. |
 
 ## Link API
 | Prop | Type | Default | Notes |
