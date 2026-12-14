@@ -17,12 +17,12 @@ export interface BadgeProps {
   label?: string;
   max?: number;
   pulse?: boolean;
-  shape?: string;
+  shape?: 'pill' | 'rounded';
   showZero?: boolean;
-  size?: string;
-  tone?: string;
+  size?: 'sm' | 'md' | 'lg';
+  tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
   value?: number;
-  variant?: string;
+  variant?: 'soft' | 'filled' | 'outlined' | 'neutral' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 }
 
 export interface BeforeDestroyDocumentationProps {
@@ -51,7 +51,7 @@ export interface ButtonProps {
   icon?: Record<string, unknown>;
   onClick?: (...args: unknown[]) => unknown;
   onClickCallback?: (...args: unknown[]) => unknown;
-  size?: string;
+  size?: 'sm' | 'md' | 'lg';
   value?: string;
   variant?: 'filled' | 'outlined' | 'ghost' | 'soft' | 'danger';
 }
@@ -74,22 +74,22 @@ export interface CalloutProps {
 export interface CardProps {
   [key: string]: unknown;
   actions?: unknown[];
-  actionsAlign?: string;
+  actionsAlign?: 'start' | 'end' | 'between' | 'stretch';
   ariaLabel?: string;
   badge?: unknown;
   content?: unknown;
   customColor?: Record<string, unknown>;
   details?: unknown;
   disabled?: boolean;
-  headerIcon?: unknown;
+  headerIcon?: string | Record<string, unknown>;
   headingLevel?: number;
   href?: string;
-  icon?: unknown;
+  icon?: string | Record<string, unknown>;
   image?: string;
   imageAlt?: string;
   interactive?: boolean;
   isOpen?: boolean;
-  layout?: string;
+  layout?: 'vertical' | 'horizontal';
   loading?: boolean;
   mediaRatio?: string;
   onClick?: (...args: unknown[]) => unknown;
@@ -97,12 +97,12 @@ export interface CardProps {
   open?: boolean;
   selectable?: boolean;
   selected?: boolean;
-  size?: string;
+  size?: 'sm' | 'md' | 'lg';
   subtitle?: string;
   target?: string;
   text?: string;
   title?: string;
-  variant?: string;
+  variant?: 'outlined' | 'elevated' | 'filled' | 'ghost' | 'default' | 'minimal';
 }
 
 export interface CardDocumentationProps {
@@ -296,7 +296,7 @@ export interface InputProps {
   required?: boolean;
   secret?: boolean;
   showCount?: boolean;
-  size?: string;
+  size?: 'sm' | 'md' | 'lg';
   step?: unknown;
   suffix?: string;
   texts?: Record<string, unknown>;
@@ -364,16 +364,16 @@ export interface LintingDocumentationProps {
 export interface LoadingProps {
   [key: string]: unknown;
   active?: boolean;
-  backdrop?: string;
+  backdrop?: 'dim' | 'blur' | 'solid' | 'none';
   container?: Record<string, unknown>;
   delayMs?: number;
   isActive?: boolean;
   label?: string;
   minVisibleMs?: number;
   progress?: number;
-  size?: string;
+  size?: 'sm' | 'md' | 'lg';
   texts?: Record<string, unknown>;
-  variant?: string;
+  variant?: 'slice' | 'spinner' | 'dots' | 'bar';
   welcome?: unknown;
 }
 
