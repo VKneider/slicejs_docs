@@ -170,10 +170,10 @@ The CLI is designed to work cleanly for both humans and automated coding agents:
 
 - **Actionable diagnostics by default** — validation and check commands emit `[rule.code]`, exact
   `file:line` locations, concrete `→ Fix:` hints, and numbered `How to proceed` next steps.
-- **Machine-readable `--json`** — supported across `doctor`, `build` (including `--analyze`,
+- **Machine-readable `--json`** — supported across `init`, `doctor`, `build` (including `--analyze`,
   `build clean`, and `build info`), `export` (write, `--check`, and `--dry-run`), `types generate`,
-  `docs check`, `docs generate`, `lint`, `typecheck`, `setup lint`, `seo check`, `seo sitemap`,
-  `seo images`, `translator check`, `translator init`, `component create`, `component delete`,
+  `docs check`, `docs generate`, `docs list`/`search`/`get`, `lint`, `typecheck`, `setup lint`, `seo check`,
+  `seo sitemap`, `seo images`, `translator check`, `translator init`, `component create`, `component delete`,
   `list`, `get`, `browse`, `sync`, `version`, and `skill add`/`update`/`status`. All warnings and
   update notices write to `stderr` (and update banners are automatically suppressed on `--json`,
   `--stdout`, non-TTY streams, `CI`, or `SLICE_AGENT=1`) so `stdout` stays valid JSON.

@@ -1,9 +1,13 @@
 slice-js-developer
-version: 1.45.0
+version: 1.46.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.46.0
+  Add `slice init --json` and `slice docs list/search/get` agentic error envelopes to CLI guidance.
+  - references/config-theming-cli.md: updated `--json` command coverage list.
 
 1.45.0
   Document unified CLI `--json` coverage and stderr-clean output across build, types, docs, export, component, registry, seo, translator, setup, and skill commands.
