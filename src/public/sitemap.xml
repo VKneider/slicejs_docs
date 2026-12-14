@@ -60,7 +60,7 @@
   </url>
   <url>
     <loc>https://slicejs.com/Documentation/Architecture/Server-Entrypoint</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -204,13 +204,13 @@
   </url>
   <url>
     <loc>https://slicejs.com/Documentation/Routing/Guards</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://slicejs.com/Documentation/Service</loc>
-    <lastmod>2026-11-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

@@ -1,9 +1,13 @@
 slice-js-developer
-version: 1.44.0
+version: 1.45.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.45.0
+  Document unified CLI `--json` coverage and stderr-clean output across build, types, docs, export, component, registry, seo, translator, setup, and skill commands.
+  - references/config-theming-cli.md: updated agentic `--json` command list and stderr guarantee.
 
 1.44.0
   Remove retired `LocalStorageManager` from skill catalogs in favor of `StorageService`.

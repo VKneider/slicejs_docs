@@ -70,10 +70,13 @@ The CLI is designed to work cleanly for both humans and automated coding agents:
 
 - **Actionable diagnostics by default** — validation and check commands emit `[rule.code]`, exact
   `file:line` locations, concrete `→ Fix:` hints, and numbered `How to proceed` next steps.
-- **Machine-readable `--json`** — supported across `doctor`, `build info`, `docs check`, `lint`,
-  `typecheck`, `seo check`, `seo images`, `translator check`, `export --check`/`--dry-run`,
-  `browse`, `list`, `version`, and `skill status`. Update banners write to `stderr` and are
-  automatically suppressed on `--json`, `--stdout`, non-TTY streams, `CI`, or `SLICE_AGENT=1`.
+- **Machine-readable `--json`** — supported across `doctor`, `build` (including `--analyze`,
+  `build clean`, and `build info`), `export` (write, `--check`, and `--dry-run`), `types generate`,
+  `docs check`, `docs generate`, `lint`, `typecheck`, `setup lint`, `seo check`, `seo sitemap`,
+  `seo images`, `translator check`, `translator init`, `component create`, `component delete`,
+  `list`, `get`, `browse`, `sync`, `version`, and `skill add`/`update`/`status`. All warnings and
+  update notices write to `stderr` (and update banners are automatically suppressed on `--json`,
+  `--stdout`, non-TTY streams, `CI`, or `SLICE_AGENT=1`) so `stdout` stays valid JSON.
 - **Non-TTY fail-fast** — when `stdin`/`stdout` is not a TTY (or `CI`/`SLICE_AGENT=1` is set),
   interactive commands (`init`, `component create`, `component delete`, `get`, `skill`) exit `1`
   immediately with `[cli.non-interactive]` and the exact flags needed instead of hanging on prompts.
@@ -118,6 +121,7 @@ The CLI is designed to work cleanly for both humans and automated coding agents:
 | `--sourcemap` | Emit a `.map` next to each minified bundle (off by default so source isn't shipped unless asked). |
 | `--hash-filenames` | Add a content hash to bundle filenames (`slice-bundle.home.a1b2c3d4.js`) for immutable CDN caching. Off by default (stable names). |
 | `--compress` | Precompress `dist/` assets to `.gz` and max-quality `.br` (brotli). Off by default (brotli max is slow — use it for release builds). |
+| `--json` | Emit a unified machine-readable JSON build report (`{ ok, command, summary, findings, nextSteps, data }`). Cannot be combined with `--preview` or `--serve`. |
 | `--preview` | Start a preview server after building. |
 
 ### Source maps, hashed filenames & precompression
