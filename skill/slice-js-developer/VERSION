@@ -1,9 +1,13 @@
 slice-js-developer
-version: 1.46.0
+version: 1.47.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.47.0
+  Document component lockfile (`slice-components.lock.json`), per-component registry manifest/changelog, and smart `slice sync --check` / `--diff` / `-y` / `--force`.
+  - references/config-theming-cli.md & references/contributing.md: updated `slice get`/`slice sync` flags and local-edit preservation guarantees.
 
 1.46.0
   Add `slice init --json` and `slice docs list/search/get` agentic error envelopes to CLI guidance.

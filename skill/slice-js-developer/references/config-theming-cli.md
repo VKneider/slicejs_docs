@@ -256,9 +256,9 @@ Node ≥ 20. Use `npx slicejs-cli <cmd>` or the `npm run` scripts `slice init` s
 | `slice component create [name]` (`comp new`) | Scaffold a component + register in `components.js`. **Non-interactive:** `--category <Cat>` (`-c`); omit args to be prompted. Service → only `.js` |
 | `slice component list` (`comp ls`) | Rescan folders and rewrite `components.js`. Compact category summary by default; `--all`, `--category <name>`, `--json` |
 | `slice component delete [name]` (`comp remove`) | Remove a component + update `components.js`. **Non-interactive:** `--category <Cat> --yes` (`-c`/`-y`) |
-| `slice get <Names…>` | Install registry components (`-s` as Service, `-f` force) |
+| `slice get <Names…>` | Install registry components (`-s` as Service, `-f` force) and record baseline hashes in `slice-components.lock.json` |
 | `slice browse` | List registry components (Visual/Service) |
-| `slice sync` | Update local Visual components from registry (`-f`). Services NOT updated — use `slice get <Name> --service --force` |
+| `slice sync` | Inspect or update official components via `slice-components.lock.json`: `--check` (status + recent upstream changes), `--diff [name]` (file diff preview), `-y` (safe update preserving local/`// slice-local:` edits), `--force` (overwrite), `--include-service`, `--json` |
 | `slice skill add` | Install the Slice.js Claude Code skill into `.claude/skills/` (also `update` / `status`) |
 | `slice doctor` (`diagnose`) | Project diagnostics (structure, config + schema, SEO, deps + version skew, components/routes, documentation/AGENTS, server entry, missing npm imports, port) |
 | `slice lint` | Runs the project's ESLint; refreshes `src/slice-build.generated.d.ts` first when the project uses types (`--no-types` opts out); the shared config is `slicejs-cli/eslint-config.js` |

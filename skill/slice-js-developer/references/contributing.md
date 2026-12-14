@@ -16,8 +16,8 @@ Understand the boundary clearly before choosing between editing locally and repo
 
 | Location | Ownership | What to do when you hit a bug or limitation |
 | --- | --- | --- |
-| `src/Components/Visual/<Name>/` | **Owned by your app** (copied by `slice get`) | **You can edit it directly.** Tag local edits with `// slice-local: <reason>` and note them in `src/Components/Visual/AGENTS.md` because `slice sync -f` overwrites `Visual/`. |
-| `src/Components/Service/<Name>/` | **Owned by your app** (copied by `slice get`) | **You can edit it directly.** Tag local edits with `// slice-local: <reason>`. `slice sync` does not overwrite Services (only `slice get <Name> --service --force` does). |
+| `src/Components/Visual/<Name>/` | **Owned by your app** (copied by `slice get`) | **You can edit it directly.** Tag local edits with `// slice-local: <reason>` and note them in `src/Components/Visual/AGENTS.md`. `slice sync --check` / `--diff <Name>` inspects upstream changes, `slice sync -y` preserves local edits via `slice-components.lock.json`, and only `slice sync --force` overwrites `Visual/`. |
+| `src/Components/Service/<Name>/` | **Owned by your app** (copied by `slice get`) | **You can edit it directly.** Tag local edits with `// slice-local: <reason>`. `slice sync --check` reports Service updates; writing skips Services unless `--include-service` or `slice get <Name> --service --force` is passed. |
 | `node_modules/slicejs-web-framework` | **Read-only package** | Never edit in `node_modules/`. Work around cleanly in app code if urgent, and prepare a minimal repro + issue/PR draft for `slice.js`. |
 | `node_modules/slicejs-cli` | **Read-only package** | Never edit in `node_modules/`. Capture the command + `--json` output and prepare an issue/PR draft for `slicejs-cli`. |
 

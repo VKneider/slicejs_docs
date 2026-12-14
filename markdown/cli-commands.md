@@ -98,7 +98,7 @@ The CLI is designed to work cleanly for both humans and automated coding agents:
 | `slice component delete` | `slice comp remove` | Delete a local component. |
 | `slice get` | `slice registry get` | Install components from registry. |
 | `slice browse` | `slice registry list` | List official registry components. |
-| `slice sync` | `slice registry sync` | Sync local Visual components from registry. |
+| `slice sync` | `slice registry sync` | Check (`--check`), diff (`--diff [name]`), or safely update (`-y` preserves local edits, `--force` overwrites) official components using `slice-components.lock.json`. |
 | `slice docs` | - | Search and retrieve framework or Slice.js Components Markdown. |
 | `slice docs generate [all\|agents\|types\|events]` | - | Generate project docs: AGENTS inventory, declarations, event Markdown/Mermaid/HTML. |
 | `slice docs check [all\|agents\|types\|events]` | - | Check generated project docs for drift. |
