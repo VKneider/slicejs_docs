@@ -107,14 +107,18 @@ See [EventManager](/Documentation/Structural/EventManager).
 The old `logError` / `logWarning` / `logInfo` names still work but are **deprecated** — prefer
 `error` / `warn` / `info`. See [Logger](/Documentation/Structural/Logger).
 
-## Testing helpers (`slicejs-web-framework/testing`)
-| Helper | Signature | Purpose |
+## Testing helpers (`slicejs-web-framework/testing`, `/testing/env`, `/testing/playwright`)
+| Entrypoint / Helper | Signature | Purpose |
 | --- | --- | --- |
-| `waitForSliceApp` | `waitForSliceApp(page, options?) → Promise<void>` | Await `window.__SLICE_APP_READY__` and `slice.router.whenIdle()` in Playwright tests. |
+| `waitForSliceApp` | `waitForSliceApp(page, options?) → Promise<void>` | Await `window.__SLICE_APP_READY__` and `slice.router.whenIdle()` in Playwright E2E tests. |
 | `waitForRoute` | `waitForRoute(page, expectedPath, options?) → Promise<void>` | Await deterministic route match (string or RegExp) + router idle. |
 | `assertNoMemoryLeaks` | `assertNoMemoryLeaks(page, options?) → Promise<void>` | Fail the test if `slice.inspect().components.orphans` is non-empty. |
 | `assertNoRuntimeErrors` | `assertNoRuntimeErrors(page, options?) → Promise<void>` | Fail the test if `slice.inspect().recentErrors` or `appReadyError` is non-empty. |
-| `mountInHarness` | `mountInHarness(componentName, props?, options?) → Promise<Harness>` | Boot singleton Providers and mount an isolated component with `cleanup()`. |
+| `mountInHarness` | `mountInHarness(componentName, props?, options?) → Promise<Harness>` | Boot singleton Providers and mount an isolated component inside a browser page. |
+| `createSliceTestEnv` (`/testing/env`) | `createSliceTestEnv(options?) → Promise<SliceTestEnv>` | Fast Node multi-component integration environment (`dom: 'auto' \| 'happy-dom' \| 'jsdom' \| 'lite'`, disk-backed `/Components/**` + `customComponents`, `render`, `click`, `input`, `fireEvent`, `setRoute`, `setLocale`, `assertNoOrphans`, `assertNoErrors`, `cleanup`). |
+| `createSlicePlaywrightTest` (`/testing/playwright`) | `createSlicePlaywrightTest(baseTest, options?) → PlaywrightTest` | Extend Playwright `test` with a worker-scoped harness server + `mount()` fixture and automatic leak/error teardown assertions. |
+| `mountComponent` (`/testing/playwright`) | `mountComponent(page, baseURL, name, props?, options?) → Promise<MountedComponent>` | Mount an isolated Visual component + singleton `providers` + `contexts`/`theme`/`locale` in real Chromium with `setProps`, `update`, `inspect`, and `destroy`. |
+| `startSliceHarnessServer` (`/testing/playwright`) | `startSliceHarnessServer(options) → Promise<HarnessServer>` | Boot a lightweight ephemeral Slice dev server serving an isolated component harness page (`/@slice-test-harness`). |
 
 ## Environment & theme
 | Method | Signature | Purpose |

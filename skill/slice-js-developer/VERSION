@@ -1,9 +1,13 @@
 slice-js-developer
-version: 1.49.0
+version: 1.50.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.50.0
+  Document the Testing Trophy model and new integration testing APIs: `slicejs-web-framework/testing/env` (`createSliceTestEnv` with pluggable `dom: 'auto' | 'happy-dom' | 'jsdom' | 'lite'`, disk-backed `/Components/**` loading, `render`/`click`/`input`/`fireEvent`/`setRoute`/`setLocale`/`assertNoOrphans`/`assertNoErrors`) and `slicejs-web-framework/testing/playwright` (`createSlicePlaywrightTest`, `mountComponent`, `startSliceHarnessServer` with automatic teardown leak & error assertions).
+  - SKILL.md, references/gotchas-and-diagnostics.md, ../manifest.json.
 
 1.49.0
   Document Native ESM esbuild production bundler (default, splitting: true, slice-chunk.* immutable caching, strict CSP zero new Function, --include-devtools), Error Boundaries (SliceBuildError, fallback/onError/onChildError/errorComponent), composable deterministic Router guards (beforeLeave, { component } auto-cleanup, whenIdle, scrollBehavior, viewTransitions, getChildRoutes), Dev server SSE live reload / CSS hot-swap / Shadow-DOM Error Overlay, early <head> anti-FOUC theme boot, Logger v2 (meta, scope/child, time/timeEnd, addTransport/removeTransport, redacted exportLogs, LogViewer meta + Copy JSON), Structural hardening (ContextManager batch/reset/single-eval selector/safe persistence merge/version/migrate/session/pick/omit/syncTabs; EventManager bind multi-arg emit/unsubscribe/waitFor/dev payload validation/onError forwarding/theme:change; ThemeManager hex+rgb+hsl color-scheme + live prefers-color-scheme watcher), slice.inspect(), unified DevDock (<slice-dev-dock>, Alt+Shift+D), localhost-only /@slice-inspect SSE bridge + slice_inspect_runtime MCP tool, and official app-ready / testing contract (slicejs-web-framework/testing: waitForSliceApp, waitForRoute, assertNoMemoryLeaks, assertNoRuntimeErrors, mountInHarness).

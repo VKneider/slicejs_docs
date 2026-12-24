@@ -210,17 +210,27 @@ Common lifecycle bugs map: `Cannot read 'querySelector' of null` → query ran b
 
 ---
 
-## Testing & official app-ready contract (`slicejs-web-framework/testing`)
+## Testing & official app-ready contract (Testing Trophy)
 
-Slice ships an official readiness + testing contract so browser E2E tests never need `waitForTimeout` sleeps or brittle selectors:
+Slice follows the **Testing Trophy** — prioritizing **Integration** and **E2E** tests alongside lightweight **Unit** tests and static checks (`slice doctor && slice lint && slice typecheck`):
 
-- **App-ready lifecycle:** `window.__SLICE_APP_READY__` (Promise), `slice.isAppReady` (boolean), `slice.appReadyError`, `slice.whenReady()`, and `slice.router.whenIdle()` settle only after initial route rendering and `init()` complete.
-- **`slicejs-web-framework/testing` helpers:**
-  - `waitForSliceApp(page, { timeout, allowError })` — awaits `window.__SLICE_APP_READY__` + `slice.router.whenIdle()` in Playwright/browser tests and surfaces `appReadyError` automatically.
-  - `waitForRoute(page, expectedPath, { timeout })` — awaits a deterministic route match (string or RegExp) + `slice.router.whenIdle()`.
-  - `assertNoMemoryLeaks(page, { allowOrphans })` — inspects `slice.inspect().components.orphans` and fails if any detached Slice component leaked.
-  - `assertNoRuntimeErrors(page, { allowReadyError })` — fails if `slice.inspect().recentErrors` or `appReadyError` is non-empty.
-  - `mountInHarness(componentName, props, { container, providers })` — boots singleton Providers once and mounts/cleans up an isolated component in a harness page.
-- **Keep logic in Services (rule #1):** Services are plain JS (no `HTMLElement`, no DOM), so unit-test them directly with `node:test`/Vitest. Drive Visual components, routing, bundling, and static exports in a real browser with Playwright using `waitForSliceApp(page)`.
+1. **Unit tests (`node:test` / Vitest, ~1 ms):** keep domain logic, mappers, validators, and DOM-free `Service/` classes as plain ESM and import them directly.
+2. **Integration tests — Mode A: Fast Node Fake-DOM (`slicejs-web-framework/testing/env`):**
+   - `const env = await createSliceTestEnv({ projectRoot, contexts?, locales?, locale?, route?, dom?: 'auto' | 'happy-dom' | 'jsdom' | 'lite', customComponents?, fetch? })`
+   - Boots real `Controller`, `EventManager`, `ContextManager`, `Translator`, `StylesManager`, and `Logger` with disk-backed loading of `/Components/**`, `/sliceConfig.json`, and `/locales/**` (zero Express server, zero browser startup).
+   - `dom: 'auto'` tries `happy-dom` -> `jsdom` -> built-in zero-dependency `'lite'` DOM shim.
+   - Helpers: `env.render(name, props, { providers, contexts })`, `env.click(el)`, `env.input(el, val)`, `env.fireEvent(el, type, init)`, `env.setRoute(path)`, `env.setLocale(locale)`, `env.inspect()`, `env.assertNoOrphans()`, `env.assertNoErrors()`, `await env.cleanup()`.
+   - **Fake-DOM limits:** never rely on fake DOM for CSS layout, `getBoundingClientRect()`, `ResizeObserver`, real focus trapping, or visual regression — use Mode B or E2E for those.
+3. **Integration tests — Mode B: Real-Browser Component Harness (`slicejs-web-framework/testing/playwright`):**
+   - `const test = createSlicePlaywrightTest(baseTest, { projectRoot, assertNoLeaks: true, assertNoErrors: true })`
+   - Gives every Playwright test an isolated `mount(componentName, props, { providers, contexts, theme, locale })` fixture running against a worker-scoped harness server (`/@slice-test-harness`) in real Chromium, with `setProps()`, `update()`, `inspect()`, `destroy()`, and automatic teardown leak + error assertions.
+   - Lower-level building blocks `startSliceHarnessServer()` and `mountComponent()` are also exported when composing custom suites.
+4. **E2E tests (`slicejs-web-framework/testing` + Playwright):**
+   - **App-ready lifecycle:** `window.__SLICE_APP_READY__` (Promise), `slice.isAppReady` (boolean), `slice.appReadyError`, `slice.whenReady()`, and `slice.router.whenIdle()` settle only after initial route rendering and `init()` complete.
+   - `waitForSliceApp(page, { timeout, allowError })` — awaits `window.__SLICE_APP_READY__` + `slice.router.whenIdle()` and surfaces `appReadyError` automatically (never use `waitForTimeout` sleeps).
+   - `waitForRoute(page, expectedPath, { timeout })` — awaits a deterministic route match (string or RegExp) + `slice.router.whenIdle()`.
+   - `assertNoMemoryLeaks(page, { allowOrphans })` — fails if `slice.inspect().components.orphans` is non-empty.
+   - `assertNoRuntimeErrors(page, { allowReadyError })` — fails if `slice.inspect().recentErrors` or `appReadyError` is non-empty.
+   - `mountInHarness(componentName, props, { container, providers })` — in-page helper for mounting an isolated component inside an existing browser page.
 - **Early `<head>` anti-FOUC theme boot:** default `src/App/index.html` pre-loads the persisted theme synchronously in `<head>` (sanitized with `/^[A-Za-z0-9_-]+$/`) and `ThemeManager` cleans up the boot `<link>` after hydration so there is no light/dark flash on reload.
-- Adding a test runner is a **dependency change** → needs the user's confirmation and the package-manager workflow (`pnpm add -D @playwright/test`), never a manual `package.json` edit.
+- Adding a test runner or optional DOM peer (`@playwright/test`, `happy-dom`, `vitest`) is a **dependency change** → needs the user's confirmation and the package-manager workflow (`pnpm add -D ...`), never a manual `package.json` edit.
