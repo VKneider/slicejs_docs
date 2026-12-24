@@ -188,6 +188,10 @@ const routes = [
           {
              path: '/Translator',
              component: 'TranslatorDocumentation',
+          },
+          {
+             path: '/Testing',
+             component: 'TestingDocumentation',
           }
        ]
     },

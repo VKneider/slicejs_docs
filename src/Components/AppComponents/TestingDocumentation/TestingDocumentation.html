@@ -1,0 +1,39 @@
+<div class="documentation-content testingdocumentation">
+
+<div class="doc-page-meta">
+  <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
+  <span class="doc-reading-time">3 min read</span>
+</div>
+
+<div class="doc-title-bar">
+  <h1 id="testing-slicejs-apps-testing-trophy">
+    <span class="doc-title-text">Testing Slice.js Apps (Testing Trophy)</span>
+    <span class="doc-status" data-block-id="doc-block-2"></span>
+    <span class="copy-md-slot" data-copy-md></span>
+  </h1>
+</div>
+<p class="doc-lede">Test Slice.js apps across Unit, fast Node Integration (createSliceTestEnv), real-browser Playwright component fixtures, and E2E journeys.</p>
+<p>Slice.js ships a first-class <strong>Testing Trophy</strong> story built around three public entrypoints — <code>slicejs-web-framework/testing</code>, <code>slicejs-web-framework/testing/env</code>, and <code>slicejs-web-framework/testing/playwright</code> — prioritizing <strong>Integration</strong> and <strong>E2E</strong> confidence alongside fast <strong>Unit</strong> tests and static gates (<code>slice doctor &amp;&amp; slice lint &amp;&amp; slice typecheck</code>).</p>
+<h2 id="which-layer-to-choose">Which layer to choose</h2>
+<div class="table-block" data-block-id="doc-block-3"></div>
+<h2 id="1-unit-tests-nodetest-vitest">1. Unit tests (<code>node:test</code> / Vitest)</h2>
+<p>Keep pure business rules, mappers, and DOM-free <code>Service/</code> methods as plain ESM modules so they import directly in Node with zero harness:</p>
+<div class="code-block" data-block-id="doc-block-4"></div>
+<h2 id="2-fast-node-integration-slicejs-web-frameworktestingenv">2. Fast Node integration (<code>slicejs-web-framework/testing/env</code>)</h2>
+<p><code>createSliceTestEnv()</code> boots real Slice managers (<code>Controller</code>, <code>EventManager</code>, <code>ContextManager</code>, <code>Translator</code>, <code>StylesManager</code>, <code>Logger</code>) inside an isolated DOM window with automatic disk-backed loading of <code>/Components/**</code>, <code>/sliceConfig.json</code>, and <code>/locales/**</code> — no Express server and no browser startup.</p>
+<p>The <code>dom</code> option defaults to <code>'auto'</code>, trying <code>happy-dom</code> → <code>jsdom</code> → Slice's built-in zero-dependency <code>'lite'</code> DOM shim (you can also pass <code>'happy-dom'</code>, <code>'jsdom'</code>, <code>'lite'</code>, or a custom <code>window</code>).</p>
+<div class="code-block" data-block-id="doc-block-5"></div>
+<div class="callout-block" data-block-id="doc-block-6"></div>
+<h2 id="3-real-browser-component-integration-slicejs-web-frameworktestingplaywright">3. Real-browser component integration (<code>slicejs-web-framework/testing/playwright</code>)</h2>
+<p><code>createSlicePlaywrightTest(baseTest, options)</code> extends Playwright's <code>test</code> (zero hard dependency on <code>@playwright/test</code>) with a worker-scoped ephemeral harness server (<code>/@slice-test-harness</code>) and an isolated <code>mount()</code> fixture in real Chromium. Teardown automatically runs <code>assertNoMemoryLeaks</code> and <code>assertNoRuntimeErrors</code> unless opted out.</p>
+<div class="code-block" data-block-id="doc-block-7"></div>
+<div class="code-block" data-block-id="doc-block-8"></div>
+<p>Lower-level helpers <code>startSliceHarnessServer()</code> and <code>mountComponent()</code> are also exported for custom Playwright setups.</p>
+<h2 id="4-full-app-e2e-slicejs-web-frameworktesting-playwright">4. Full-app E2E (<code>slicejs-web-framework/testing</code> + Playwright)</h2>
+<p>Slice exposes an official readiness contract (<code>window.__SLICE_APP_READY__</code>, <code>slice.whenReady()</code>, <code>slice.router.whenIdle()</code>, and <code>slice.inspect()</code>) so Playwright E2E tests never need <code>waitForTimeout</code> sleeps:</p>
+<div class="code-block" data-block-id="doc-block-9"></div>
+<h2 id="anti-flake-quality-checklist">Anti-flake &amp; quality checklist</h2>
+<div class="compare-block" data-block-id="doc-block-10"></div>
+<div class="callout-block" data-block-id="doc-block-11"></div>
+<div class="related-block" data-block-id="doc-block-12"></div>
+</div>

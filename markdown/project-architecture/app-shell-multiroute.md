@@ -22,12 +22,20 @@ Use this style when your app has multiple sections that share the same layout fr
 > Deciding between this and Single-View SPA? See the [decision matrix](/Documentation/Architecture).
 
 ## Structure
+
+Declare the shell and its child sections once in `src/routes.js` using `children` (including an index child `{ path: '', component: '...' }`), then pass `parentPath` to `MultiRoute`. This keeps `routes.js` as the single source of truth — zero duplicated route arrays — and lets `slice build` split each child section into its own lazy Native ESM bundle.
+
 ```javascript title="src/routes.js"
 const routes = [
-  { path: '/', component: 'AppShell' },
-  { path: '/about', component: 'AppShell' },
-  { path: '/projects', component: 'AppShell' },
-  { path: '/contact', component: 'AppShell' },
+  {
+    path: '/',
+    component: 'AppShell',
+    children: [
+      { path: '', component: 'AboutSection' },
+      { path: '/projects', component: 'ProjectsSection' },
+      { path: '/contact', component: 'ContactSection' }
+    ]
+  },
   { path: '/404', component: 'NotFound' }
 ];
 
@@ -51,12 +59,9 @@ export default class AppShell extends HTMLElement {
       ]
     });
 
+    // Reads children of '/' from src/routes.js via slice.router.getChildRoutes('/')
     const sections = await slice.build('MultiRoute', {
-      routes: [
-        { path: '/', component: 'AboutSection' },
-        { path: '/projects', component: 'ProjectsSection' },
-        { path: '/contact', component: 'ContactSection' }
-      ]
+      parentPath: '/'
     });
 
     this.appendChild(nav);
@@ -66,6 +71,8 @@ export default class AppShell extends HTMLElement {
 
 customElements.define('slice-app-shell', AppShell);
 ```
+
+Passing an explicit `routes: [...]` array to `MultiRoute` remains supported when a container needs a custom subset of routes.
 
 ## Who owns what
 

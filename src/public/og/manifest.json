@@ -16,19 +16,19 @@
       "kind": "page"
     },
     "/Documentation": {
-      "path": "/og/documentation-b1ec3cb862.jpg",
+      "path": "/og/documentation-1a4651c413.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 77243,
+      "bytes": 77264,
       "kind": "page"
     },
     "/Documentation/API-Reference": {
-      "path": "/og/documentation-api-reference-99d8d09e52.jpg",
+      "path": "/og/documentation-api-reference-7f7ff237d1.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 82943,
+      "bytes": 82898,
       "kind": "page"
     },
     "/Documentation/Architecture": {
@@ -40,11 +40,11 @@
       "kind": "page"
     },
     "/Documentation/Architecture/App-Shell-MultiRoute": {
-      "path": "/og/documentation-architecture-app-shell-multiroute-454bd09815.jpg",
+      "path": "/og/documentation-architecture-app-shell-multiroute-e344a40a7d.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 80503,
+      "bytes": 80511,
       "kind": "page"
     },
     "/Documentation/Architecture/Component-Styles": {
@@ -56,11 +56,11 @@
       "kind": "page"
     },
     "/Documentation/Architecture/Refreshing-Component-Data": {
-      "path": "/og/documentation-architecture-refreshing-component-data-450e4f43b3.jpg",
+      "path": "/og/documentation-architecture-refreshing-component-data-c45f17aa14.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 95254,
+      "bytes": 98275,
       "kind": "page"
     },
     "/Documentation/Architecture/Routing-Data": {
@@ -80,7 +80,7 @@
       "kind": "page"
     },
     "/Documentation/Architecture/Server-Entrypoint": {
-      "path": "/og/documentation-architecture-server-entrypoint-1d82353906.jpg",
+      "path": "/og/documentation-architecture-server-entrypoint-d8798d28eb.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
@@ -104,11 +104,11 @@
       "kind": "page"
     },
     "/Documentation/CLI": {
-      "path": "/og/documentation-cli-fc7aac0b94.jpg",
+      "path": "/og/documentation-cli-5b00fcd1d2.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 76814,
+      "bytes": 76833,
       "kind": "page"
     },
     "/Documentation/Common-Gotchas": {
@@ -144,11 +144,11 @@
       "kind": "page"
     },
     "/Documentation/Configuration/sliceConfig": {
-      "path": "/og/documentation-configuration-sliceconfig-80c5f2505c.jpg",
+      "path": "/og/documentation-configuration-sliceconfig-aeb4c02ec7.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 82513,
+      "bytes": 82507,
       "kind": "page"
     },
     "/Documentation/Deployment": {
@@ -160,19 +160,19 @@
       "kind": "page"
     },
     "/Documentation/DevTools": {
-      "path": "/og/documentation-devtools-1eb1dcd605.jpg",
+      "path": "/og/documentation-devtools-d2400d36ef.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 81594,
+      "bytes": 86270,
       "kind": "page"
     },
     "/Documentation/Development-Workflow": {
-      "path": "/og/documentation-development-workflow-9b5ace1332.jpg",
+      "path": "/og/documentation-development-workflow-7d269226f9.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 90216,
+      "bytes": 90214,
       "kind": "page"
     },
     "/Documentation/Documentation-System": {
@@ -192,11 +192,11 @@
       "kind": "page"
     },
     "/Documentation/First-Page": {
-      "path": "/og/documentation-first-page-6394cc6cb2.jpg",
+      "path": "/og/documentation-first-page-4a28dd5adc.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 76691,
+      "bytes": 76777,
       "kind": "page"
     },
     "/Documentation/Installation": {
@@ -256,51 +256,51 @@
       "kind": "page"
     },
     "/Documentation/Project-Anatomy": {
-      "path": "/og/documentation-project-anatomy-8d0df0811e.jpg",
+      "path": "/og/documentation-project-anatomy-1ab8978774.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 82994,
+      "bytes": 82995,
       "kind": "page"
     },
     "/Documentation/Routing": {
-      "path": "/og/documentation-routing-7deb5502ba.jpg",
+      "path": "/og/documentation-routing-5d161059b4.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 91261,
+      "bytes": 91249,
       "kind": "page"
     },
     "/Documentation/Routing/Guards": {
-      "path": "/og/documentation-routing-guards-e34c0dacd7.jpg",
+      "path": "/og/documentation-routing-guards-b77f3a8b9e.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 80861,
+      "bytes": 91148,
       "kind": "page"
     },
     "/Documentation/Service": {
-      "path": "/og/documentation-service-ceaf44d7cd.jpg",
+      "path": "/og/documentation-service-85884dd1ea.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 73941,
+      "bytes": 73899,
       "kind": "page"
     },
     "/Documentation/Slice": {
-      "path": "/og/documentation-slice-ee603ffa31.jpg",
+      "path": "/og/documentation-slice-6799a7843e.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 91851,
+      "bytes": 91246,
       "kind": "page"
     },
     "/Documentation/Slice-MCP": {
-      "path": "/og/documentation-slice-mcp-9d2f5123bc.jpg",
+      "path": "/og/documentation-slice-mcp-1b3708befa.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 77213,
+      "bytes": 76624,
       "kind": "page"
     },
     "/Documentation/Static-Props": {
@@ -312,11 +312,11 @@
       "kind": "page"
     },
     "/Documentation/Structural": {
-      "path": "/og/documentation-structural-595110b747.jpg",
+      "path": "/og/documentation-structural-1dfd624fb0.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 79529,
+      "bytes": 83144,
       "kind": "page"
     },
     "/Documentation/Structural/Context-vs-Events": {
@@ -328,11 +328,11 @@
       "kind": "page"
     },
     "/Documentation/Structural/ContextManager": {
-      "path": "/og/documentation-structural-contextmanager-62d10167dd.jpg",
+      "path": "/og/documentation-structural-contextmanager-0022f2f67b.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 76038,
+      "bytes": 76055,
       "kind": "page"
     },
     "/Documentation/Structural/EventManager": {
@@ -352,27 +352,35 @@
       "kind": "page"
     },
     "/Documentation/Structural/Logger": {
-      "path": "/og/documentation-structural-logger-b9e40d9647.jpg",
+      "path": "/og/documentation-structural-logger-d686c0cbfd.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 63963,
+      "bytes": 75584,
+      "kind": "page"
+    },
+    "/Documentation/Testing": {
+      "path": "/og/documentation-testing-88f3397043.jpg",
+      "width": 1200,
+      "height": 630,
+      "type": "image/jpeg",
+      "bytes": 99649,
       "kind": "page"
     },
     "/Documentation/The-build-method": {
-      "path": "/og/documentation-the-build-method-b33aa3d9cd.jpg",
+      "path": "/og/documentation-the-build-method-4801bb8fb3.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 78869,
+      "bytes": 78870,
       "kind": "page"
     },
     "/Documentation/Themes": {
-      "path": "/og/documentation-themes-f3dee284f8.jpg",
+      "path": "/og/documentation-themes-a3404df50f.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 82807,
+      "bytes": 93607,
       "kind": "page"
     },
     "/Documentation/Translator": {
@@ -384,11 +392,11 @@
       "kind": "page"
     },
     "/Documentation/Visual": {
-      "path": "/og/documentation-visual-6205534c3b.jpg",
+      "path": "/og/documentation-visual-1ef312917c.jpg",
       "width": 1200,
       "height": 630,
       "type": "image/jpeg",
-      "bytes": 54076,
+      "bytes": 54145,
       "kind": "page"
     },
     "/about": {

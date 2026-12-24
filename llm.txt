@@ -3280,7 +3280,7 @@ Slice prioritizes **Integration** and **E2E** tests alongside fast **Unit** test
 - **Real-Browser Component Integration (`slicejs-web-framework/testing/playwright`):** use `createSlicePlaywrightTest(baseTest, { projectRoot })` for an isolated `mount()` fixture in Chromium with automatic leak and runtime-error teardown checks.
 - **Full-App E2E (`slicejs-web-framework/testing` + Playwright):** drive critical user journeys (including production `slice build` / `slice start`) with `waitForSliceApp(page)`, `waitForRoute(page, path)`, `assertNoMemoryLeaks(page)`, and `assertNoRuntimeErrors(page)` — never `waitForTimeout` sleeps.
 
-See [API Reference](/Documentation/API-Reference) for the full testing helper signatures.
+See the full [Testing (Testing Trophy)](/Documentation/Testing) guide and [API Reference](/Documentation/API-Reference) for complete examples and helper signatures.
 
 ## 5. Documentation is part of the loop
 
@@ -4212,8 +4212,12 @@ See Component Anatomy for the full authoring guide.
 | Method | Called when | Async awaited | Typical responsibilities |
 | --- | --- | --- | --- |
 | `init()` | After construction, before first use | yes | Cache DOM, fetch initial data, build static children. |
-| `update()` | Cached route revisit, or called by a parent / self / watcher | yes | Refresh **in place** (reuse children by `sliceId`); re-fetch data; apply props. The framework **serializes** repeated calls. |
+| `update()` | Cached route revisit, or called by a parent / self / watcher | yes | Refresh **in place** (reuse children by `sliceId`); re-fetch data; apply props. The framework **serializes** repeated calls and reports errors via `slice.onError` (`phase: 'update'`). |
 | `beforeDestroy()` | Right before destruction | no | Cleanup timers, listeners, subscriptions, aborts. |
+| `onChildError(error, child)` _(optional)_ | When a descendant fails during `build` or `update` | no | Component-level error boundary hook; return `true` to mark handled and stop bubbling to `slice.onError`. |
+
+## App Readiness
+At app startup, `window.__SLICE_APP_READY__` and `slice.whenReady()` settle only after both the runtime managers **and** the initial route render (`init()`) finish. Use `slice.whenReady()` in embeds or `waitForSliceApp(page)` in [Testing](/Documentation/Testing) instead of arbitrary timeouts.
 
 ## Call Order and Timing
 ```javascript title="Lifecycle timing"
@@ -4518,7 +4522,8 @@ my-app/
 ├── api/                         # Express dev/prod server + security middleware (don't edit)
 ├── src/
 │   ├── App/
-│   │   ├── index.html           # SPA entry: the #app mount + loads /App/index.js
+│   │   ├── index.html           # SPA entry: <head> theme-boot.js + #app mount + /App/index.js
+│   │   ├── theme-boot.js        # Synchronous anti-FOUC theme loader (strict-CSP compliant)
 │   │   ├── index.js             # Boots Slice; optional router guards live here
 │   │   └── style.css            # App-level base styles
 │   ├── Components/
@@ -4577,10 +4582,11 @@ The starter installs only the Visual components it uses. Add more on demand with
 | `src/Components/AppComponents/HomeSection/` | The `/` page. Edit this to change the landing content. | Yes |
 | `src/Components/AppComponents/AboutSection/` | The `/about` page. | Yes |
 | `src/App/index.js` | Boots Slice. Add router guards here, then start the router. | Sometimes |
-| `src/App/index.html` | SPA shell: the `#app` mount and the module script tag. | Rarely |
-| `src/sliceConfig.json` | Managers (events, context, theme, logger, debugger), paths, server port. | Yes |
+| `src/App/index.html` | SPA shell: loads `/App/theme-boot.js` in `<head>`, defines `#app`, and boots `/App/index.js`. | Rarely |
+| `src/App/theme-boot.js` | Synchronous external `<head>` script that pre-applies the saved theme before first paint (zero FOUC, zero inline scripts for strict CSP). | Rarely |
+| `src/sliceConfig.json` | Managers (events, context, theme, logger, debugger/dock), paths, router, server port. | Yes |
 | `src/Components/components.js` | Name → category map used to load components. | No — auto-generated |
-| `src/Components/Visual/*` | Installed registry components. | No — managed by `npm run get -- <Name>` / `npm run sync` |
+| `src/Components/Visual/*` | Installed registry components (copy-and-own source, tracked by `slice-components.lock.json` via `slice get` / `slice sync`). | Optional (you own them) |
 | `src/Components/Service/*` | Built-in services you can use or extend. | Optional |
 | `src/public/*` | Public files served from the site root (`/Themes/...`, `/images/...`) and copied to `dist/` by the build. | Yes |
 | `src/public/Themes/*` | Theme files defining CSS variables. | Optional |
@@ -4721,12 +4727,15 @@ values keep their original case (for example `${id}` in `/User/AB12` is `AB12`).
 ## Router API
 | Method | Signature | Returns | Notes |
 | --- | --- | --- | --- |
-| `start` | `() => Promise<void>` | `Promise<void>` | Starts routing immediately. Recommended when using guards. |
-| `navigate` | `(path, options?)` | `Promise<void>` | Programmatic navigation. Pass `{ replace: true }` to replace history instead of pushing, and `{ locale }` to switch language when the translator puts the locale in the URL. |
+| `start` | `() => Promise<void>` | `Promise<void>` | Starts routing immediately. Recommended when registering guards. |
+| `navigate` | `(path, options?)` | `Promise<void>` | Deterministic microtask-coalesced navigation (cancels superseded in-flight renders). Pass `{ replace: true }` to replace history and `{ locale }` to switch language. |
+| `whenIdle` | `() => Promise<void>` | `Promise<void>` | Resolves once the active navigation and any pending coalesced navigation finish. |
+| `getChildRoutes` | `(parentPath) => Array<Route>` | `Array<Route>` | Returns normalized child routes declared under `parentPath` in `routes.js` (including index routes with `path: ''`). Used by `MultiRoute({ parentPath })`. |
 | `href` | `(path, { locale? }?) => string` | `string` | The URL to render in an `<a>`. With `translator.localePrefix` it carries the locale (`/pricing` → `/en/pricing`); without it, the path is returned unchanged. |
 | `path` | getter | `string` | The app path the router is showing, without locale or query. Use it instead of `window.location.pathname`. |
-| `beforeEach` | `(guard)` | `void` | Registers a guard `(to, from, next)`. |
-| `afterEach` | `(guard)` | `void` | Registers a guard `(to, from)` after navigation. |
+| `beforeEach` | `(guard, { component? }?)` | `() => boolean` | Registers a composable pre-navigation guard; returns an unsubscribe function and auto-cleans when `component` is destroyed. |
+| `beforeLeave` | `(guard, { component? }?)` | `() => boolean` | Runs before leaving the current route (including browser Back/Forward); ideal for unsaved-changes prompts. |
+| `afterEach` | `(guard, { component? }?)` | `() => boolean` | Runs after navigation finishes; returns an unsubscribe function. |
 
 `slice.path` and `slice.href(path)` are the shortcuts at the `slice` level: components use those
 instead of `window.location.pathname` and of a per-component helper.
@@ -4734,12 +4743,16 @@ instead of `window.location.pathname` and of a per-component helper.
 ## Route Configuration
 ```javascript title="routes.js"
 const routes = [
-  { path: '/', component: 'HomePage' },
-  { path: '/about', component: 'AboutPage' },
-  { path: '/user/${id}', component: 'UserProfile', metadata: { private: true } },
-  { path: '/docs', component: 'Docs', children: [
-    { path: '/intro', component: 'DocsIntro' }
-  ]},
+  {
+    path: '/',
+    component: 'AppShell',
+    errorComponent: 'RouteErrorView',
+    children: [
+      { path: '', component: 'HomeSection' },
+      { path: '/about', component: 'AboutSection' },
+      { path: '/user/${id}', component: 'UserProfile', metadata: { private: true } }
+    ]
+  },
   { path: '/404', component: 'NotFound' }
 ];
 
@@ -4749,9 +4762,10 @@ export default routes;
 ### Route Definition Fields
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `path` | `string` | yes | Supports dynamic params using `${param}`. |
+| `path` | `string` | yes | Supports dynamic params using `${param}` and index child routes with `path: ''`. |
 | `component` | `string` | yes | Component name from `components.js`. |
-| `children` | `Array<Route>` | no | Nested routes inherit parent path. |
+| `children` | `Array<Route>` | no | Nested routes inherit parent path and feed `MultiRoute({ parentPath })` automatically. |
+| `errorComponent` | `string` | no | Fallback Visual component rendered if this route fails to build or initialize (receives `{ error, route, retry }`). |
 | `metadata` | `object` | no | Arbitrary data for guards and UI. `title`/`titleKey` and `description`/`descriptionKey` are read by the router (see below). |
 
 ### Route metadata and the document title
@@ -4761,8 +4775,7 @@ export default routes;
 | --- | --- |
 | `title` | `document.title`, literal |
 | `titleKey` | a dictionary key; with the translator on it wins over `title` |
-| `titlePrefix` / `titleSuffix` | per-route affixes; default to `router.titlePrefix` / `router.titleSuffix`, `false` disables them |
-| `titlePrefix` / `titleSuffix` | text before/after the title; the separator is part of the string, `false` disables it |
+| `titlePrefix` / `titleSuffix` | per-route text before/after the title (separator is part of the string); defaults to `router.titlePrefix` / `router.titleSuffix`, `false` disables them |
 | `description` / `descriptionKey` | the `meta[name="description"]` content, same rules |
 
 The product name belongs in the config, not in every route:
@@ -4839,7 +4852,17 @@ const route = await slice.build('Route', {
 someContainer.appendChild(route);
 ```
 
-```javascript title="MultiRoute container"
+```javascript title="MultiRoute reading children directly from routes.js (recommended)"
+// Resolves children of '/' from src/routes.js via slice.router.getChildRoutes('/')
+// No duplicated route table, and `slice build` bundles each child route lazily.
+const multi = await slice.build('MultiRoute', {
+  parentPath: '/'
+});
+
+someContainer.appendChild(multi);
+```
+
+```javascript title="MultiRoute with an explicit routes array"
 const multi = await slice.build('MultiRoute', {
   routes: [
     { path: '/account', component: 'AccountPage' },
@@ -4850,21 +4873,25 @@ const multi = await slice.build('MultiRoute', {
 someContainer.appendChild(multi);
 ```
 
-## Guards
-```javascript title="beforeEach and afterEach"
-slice.router.beforeEach(async (to, from, next) => {
+## Guards, Scroll Restoration & View Transitions
+Guards are **composable** (multiple `beforeEach`, `beforeLeave`, and `afterEach` handlers run in registration order), accept return values (`false`, `'/login'`, `{ path: '/login', replace: true }`) or `next()`, return an unsubscribe function, and support `{ component: this }` for automatic cleanup on destroy. See [Router Guards](/Documentation/Routing/Guards) for the full guide.
+
+```javascript title="Composable beforeEach, beforeLeave, and afterEach"
+const stopAuth = slice.router.beforeEach(async (to) => {
   if (to.metadata?.private && !isAuthenticated()) {
-    return next({ path: '/login' });
+    return { path: '/login', replace: true };
   }
-  return next();
 });
 
-slice.router.afterEach((to) => {
-  document.title = to.metadata?.title || 'My App';
-});
+// Auto-cleaned when the editor component is destroyed:
+slice.router.beforeLeave(() => {
+  if (this.hasUnsavedChanges) return false;
+}, { component: this });
 
 await slice.router.start();
 ```
+
+Configure `router.scrollBehavior` (`'auto'` by default — restores scroll position on Back/Forward and resets to top on forward navigation; `'none'` disables it) and opt-in `router.viewTransitions: true` in `sliceConfig.json`.
 
 ## Route Change Events
 The router emits two lifecycle events per navigation:
@@ -5221,22 +5248,27 @@ Structural components power the framework runtime. They are created by Slice.js 
 under `slice.*`. You do not build them directly.
 
 ## Key Components
-- `slice.controller` for component lifecycle and lookup
-- `slice.router` for navigation and route rendering
-- `slice.translator` for translations, locale and formatting (optional to enable)
-- `slice.stylesManager` for styles and themes
+- `slice.controller` for component lifecycle, error rollback, leak detection, and lookup
+- `slice.router` for deterministic navigation, composable guards, and route containers
+- `slice.logger` for structured logging, timers, transports, and redacted exports
+- `slice.translator` for translations, locale, and formatting (optional)
+- `slice.stylesManager` for global styles and themes (`ThemeManager`)
 - `slice.events` for pub/sub (optional)
-- `slice.context` for shared state (optional)
+- `slice.context` for shared reactive state (optional)
+- `slice.inspect()` & unified **DevDock** (`Alt+Shift+D`, dev-only) for live runtime diagnostics
 
 ## Which one?
 | Need | Use | One-liner |
 | --- | --- | --- |
-| Build / look up / destroy components | `slice.controller` | Lifecycle and the component registry. |
-| Navigate, guards, route params | `slice.router` | Client-side routing. |
+| Build / look up / destroy components | `slice.controller` | Lifecycle, `findOrphans()`, and component registry. |
+| Navigate, guards, route params | `slice.router` | `navigate()`, `whenIdle()`, `beforeEach`/`beforeLeave`, `getChildRoutes()`. |
+| Structured logs & telemetry | `slice.logger` | `scope(this)`, `time`/`timeEnd`, `addTransport`, `exportLogs`. |
+| Runtime introspection & diagnostics | `slice.inspect()` | JSON snapshot of route, components, orphans, redacted contexts, and errors. |
+| App readiness & error hooks | `slice.whenReady()` / `slice.onError` | Official boot-ready contract and global error boundary hook. |
 | Translate text and format dates/numbers | `slice.translator` | `slice.t()`, `data-t`, `t.ref()` props. |
-| Shared state many components read | `slice.context` | Holds state; watchers + selectors. |
-| Announce "something happened" | `slice.events` | Fire-and-forget pub/sub. |
-| Themes and styles | `slice.stylesManager` | `slice.setTheme(name)`. |
+| Shared state many components read | `slice.context` | Holds state; `patch`, `batch`, `reset`, watchers + selectors. |
+| Announce "something happened" | `slice.events` | Fire-and-forget pub/sub (`bind`, `waitFor`, `register`). |
+| Themes and styles | `slice.stylesManager` | `slice.setTheme(name)`, `theme:change`, `watchSystemTheme()`. |
 
 For state vs signals see [Context vs Events](/Documentation/Structural/Context-vs-Events); for full
 signatures, the [API Reference](/Documentation/API-Reference).
@@ -5259,9 +5291,12 @@ container.innerHTML = '';
 | --- | --- | --- |
 | `path` | `string` (getter) | The app path, without locale or query: `/pricing`. |
 | `href` | `(path, { locale }?) → string` | The URL for an `<a>`, with the locale when `localePrefix` is on. |
-| `navigate` | `(path, options?)` | Programmatic navigation. `{ replace: true }` replaces history; `{ locale: 'en' }` switches language. |
-| `beforeEach` | `(to, from, next)` | Register a guard before navigation. |
-| `afterEach` | `(to, from)` | Run logic after navigation. |
+| `navigate` | `(path, options?)` | Deterministic navigation. `{ replace: true }` replaces history; `{ locale: 'en' }` switches language. |
+| `whenIdle` | `() → Promise<void>` | Awaits any in-flight or coalesced navigation. |
+| `getChildRoutes` | `(parentPath) → Route[]` | Returns child routes declared in `routes.js` under `parentPath`. |
+| `beforeEach` | `(guard, { component? }?) → unsub` | Register a composable pre-navigation guard. |
+| `beforeLeave` | `(guard, { component? }?) → unsub` | Register a composable leave guard (e.g. unsaved changes). |
+| `afterEach` | `(guard, { component? }?) → unsub` | Run logic after navigation. |
 | `start` | `()` | Start routing immediately. |
 
 ## Styles and Themes
@@ -5290,6 +5325,188 @@ Use `destroyByContainer` before recreating dynamic lists to avoid leaks.
 
 :::tip
 Register guards before calling `slice.router.start()`.
+:::
+
+=== markdown/getting-started/testing.md ===
+# Testing Slice.js Apps (Testing Trophy)
+
+Slice.js ships a first-class **Testing Trophy** story built around three public entrypoints —
+`slicejs-web-framework/testing`, `slicejs-web-framework/testing/env`, and
+`slicejs-web-framework/testing/playwright` — prioritizing **Integration** and **E2E** confidence
+alongside fast **Unit** tests and static gates (`slice doctor && slice lint && slice typecheck`).
+
+## Which layer to choose
+
+| Layer | Runner / API | Typical speed | What to test | What NOT to test |
+| --- | --- | --- | --- | --- |
+| **0. Static gate** | `slice doctor && slice lint && slice typecheck` | ~1 s | Config schema, missing components, `static props`, route syntax, CSS scope, unsafe `innerHTML` clears | Runtime behavior, layout |
+| **1. Unit** | `node:test` / Vitest | ~1 ms | Pure `src/lib/*` helpers, validators, mappers, DOM-free `Service/` logic | DOM rendering, CSS, component wiring |
+| **2. Integration — Fast Node** | `slicejs-web-framework/testing/env` (`createSliceTestEnv`) | ~10–50 ms | Multi-component compositions (`Visual` + `Service` + `ContextManager` + `EventManager` + `Translator`), `static props`, Error Boundaries, `beforeDestroy` leak checks, mocked API `fetch()` | CSS layout, `getBoundingClientRect()`, `ResizeObserver`, focus traps, visual snapshots |
+| **2. Integration — Real Browser** | `slicejs-web-framework/testing/playwright` (`createSlicePlaywrightTest`, `mountComponent`) | ~0.5–1.5 s | Layout-sensitive widgets, modals, keyboard/a11y navigation, theme tokens, tooltips, drag-and-drop | Full multi-page journeys |
+| **3. E2E** | Playwright + `slicejs-web-framework/testing` | ~1–5 s | Critical end-to-end user journeys, routing/guards, persistence across reload, production `slice build` and `slice export` | Exhaustive prop permutation matrices |
+
+## 1. Unit tests (`node:test` / Vitest)
+
+Keep pure business rules, mappers, and DOM-free `Service/` methods as plain ESM modules so they
+import directly in Node with zero harness:
+
+```javascript title="tests/unit/cartTotals.test.js"
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { calculateTotals } from '../../src/lib/cartTotals.js';
+
+test('calculateTotals applies discounts without rounding drift', () => {
+  const result = calculateTotals([{ priceCents: 1999, qty: 2 }], { discountPct: 10 });
+  assert.equal(result.totalCents, 3598);
+});
+```
+
+## 2. Fast Node integration (`slicejs-web-framework/testing/env`)
+
+`createSliceTestEnv()` boots real Slice managers (`Controller`, `EventManager`, `ContextManager`,
+`Translator`, `StylesManager`, `Logger`) inside an isolated DOM window with automatic disk-backed
+loading of `/Components/**`, `/sliceConfig.json`, and `/locales/**` — no Express server and no
+browser startup.
+
+The `dom` option defaults to `'auto'`, trying `happy-dom` → `jsdom` → Slice's built-in
+zero-dependency `'lite'` DOM shim (you can also pass `'happy-dom'`, `'jsdom'`, `'lite'`, or a
+custom `window`).
+
+```javascript title="tests/integration/users-view.test.js"
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { createSliceTestEnv } from 'slicejs-web-framework/testing/env';
+
+test('UsersView + UserStore sync via Context, Events, and Translator', async () => {
+  const env = await createSliceTestEnv({
+    projectRoot: path.resolve('.'),
+    contexts: { session: { user: 'Ada', role: 'admin' } },
+    locale: 'es',
+    fetch: async (url) => {
+      if (String(url).startsWith('/api/users')) {
+        return { ok: true, status: 200, async json() { return [{ id: 1, name: 'Ada' }]; } };
+      }
+      return { ok: false, status: 404, async text() { return 'Not found'; } };
+    }
+  });
+
+  try {
+    const mounted = await env.render('UsersView', { initialFilter: '' }, {
+      providers: ['UserStore']
+    });
+
+    env.input(mounted.component.querySelector('input[type="search"]'), 'Ada');
+    env.click(mounted.component.querySelector('button[type="submit"]'));
+    assert.match(mounted.component.textContent, /Ada/);
+
+    await env.setLocale('en');
+    await env.setRoute('/users/1', { id: '1' });
+
+    mounted.destroy();
+    env.assertNoOrphans();
+    env.assertNoErrors();
+  } finally {
+    await env.cleanup();
+  }
+});
+```
+
+:::note
+For zero-disk component tests, pass `customComponents: { MyWidget: { Class, html, css, category: 'Visual' } }` and `locales: { en: {...} }` directly to `createSliceTestEnv()`.
+:::
+
+## 3. Real-browser component integration (`slicejs-web-framework/testing/playwright`)
+
+`createSlicePlaywrightTest(baseTest, options)` extends Playwright's `test` (zero hard dependency on
+`@playwright/test`) with a worker-scoped ephemeral harness server (`/@slice-test-harness`) and an
+isolated `mount()` fixture in real Chromium. Teardown automatically runs `assertNoMemoryLeaks` and
+`assertNoRuntimeErrors` unless opted out.
+
+```javascript title="tests/integration/sliceFixture.mjs"
+import path from 'node:path';
+import { test as base, expect } from '@playwright/test';
+import { createSlicePlaywrightTest } from 'slicejs-web-framework/testing/playwright';
+
+export const test = createSlicePlaywrightTest(base, {
+  projectRoot: path.resolve('.'),
+  assertNoLeaks: true,
+  assertNoErrors: true
+});
+export { expect };
+```
+
+```javascript title="tests/integration/profile-card.spec.mjs"
+import { test, expect } from './sliceFixture.mjs';
+
+test('ProfileCard updates on setProps, honors Dark theme, and cleans up cleanly', async ({ mount, page }) => {
+  const mounted = await mount('ProfileCard', { userId: 'u-1' }, {
+    providers: ['ProfileStore'],
+    contexts: { session: { role: 'admin' } },
+    theme: 'Dark',
+    locale: 'es'
+  });
+
+  await expect(page.getByRole('heading', { name: /Ada/i })).toBeVisible();
+  await mounted.setProps({ badge: 'Pro' });
+  await expect(page.getByText('Pro')).toBeVisible();
+
+  const snap = await mounted.inspect();
+  expect(snap.theme).toBe('Dark');
+  expect(snap.locale).toBe('es');
+
+  await mounted.destroy();
+});
+```
+
+Lower-level helpers `startSliceHarnessServer()` and `mountComponent()` are also exported for custom
+Playwright setups.
+
+## 4. Full-app E2E (`slicejs-web-framework/testing` + Playwright)
+
+Slice exposes an official readiness contract (`window.__SLICE_APP_READY__`, `slice.whenReady()`,
+`slice.router.whenIdle()`, and `slice.inspect()`) so Playwright E2E tests never need `waitForTimeout`
+sleeps:
+
+```javascript title="tests/e2e/projects-journey.spec.mjs"
+import { test, expect } from '@playwright/test';
+import {
+  waitForSliceApp,
+  waitForRoute,
+  assertNoMemoryLeaks,
+  assertNoRuntimeErrors
+} from 'slicejs-web-framework/testing';
+
+test('navigates cleanly, persists state across reload, and leaves zero leaks', async ({ page }) => {
+  await page.goto('/');
+  await waitForSliceApp(page);
+
+  await page.getByRole('link', { name: 'Projects' }).click();
+  await waitForRoute(page, '/projects');
+  await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible();
+
+  await assertNoMemoryLeaks(page);
+  await assertNoRuntimeErrors(page);
+});
+```
+
+## Anti-flake & quality checklist
+
+:::compare left="Do" right="Don't"
+Await `waitForSliceApp(page)`, `waitForRoute(page, path)`, and web-first locators (`getByRole`, `getByLabel`, `data-testid`). Mock only external APIs (`page.route` / `env.fetch`).
+---
+Use `page.waitForTimeout(...)` sleeps, brittle class-chain selectors, fake DOM for CSS layout assertions, or mocks of internal Slice managers.
+:::
+
+:::tip
+Run new Playwright specs with `--repeat-each=5` to catch timing flakes early, and always keep at least one E2E smoke check running against `slice build` + `slice start` (or `slice export`).
+:::
+
+:::related
+- [API Reference](/Documentation/API-Reference) - Full signatures for all testing entrypoints.
+- [The Development Loop](/Documentation/Development-Workflow) - Where tests fit between `slice doctor` and `slice build`.
+- [DevTools & DevDock](/Documentation/DevTools) - Live `slice.inspect()` diagnostics during debugging.
+- [Leak Inspector](/Documentation/LeakInspector) - Understanding detached component orphans.
 :::
 
 === markdown/getting-started/update-method.md ===
@@ -5685,12 +5902,20 @@ Use this style when your app has multiple sections that share the same layout fr
 > Deciding between this and Single-View SPA? See the [decision matrix](/Documentation/Architecture).
 
 ## Structure
+
+Declare the shell and its child sections once in `src/routes.js` using `children` (including an index child `{ path: '', component: '...' }`), then pass `parentPath` to `MultiRoute`. This keeps `routes.js` as the single source of truth — zero duplicated route arrays — and lets `slice build` split each child section into its own lazy Native ESM bundle.
+
 ```javascript title="src/routes.js"
 const routes = [
-  { path: '/', component: 'AppShell' },
-  { path: '/about', component: 'AppShell' },
-  { path: '/projects', component: 'AppShell' },
-  { path: '/contact', component: 'AppShell' },
+  {
+    path: '/',
+    component: 'AppShell',
+    children: [
+      { path: '', component: 'AboutSection' },
+      { path: '/projects', component: 'ProjectsSection' },
+      { path: '/contact', component: 'ContactSection' }
+    ]
+  },
   { path: '/404', component: 'NotFound' }
 ];
 
@@ -5714,12 +5939,9 @@ export default class AppShell extends HTMLElement {
       ]
     });
 
+    // Reads children of '/' from src/routes.js via slice.router.getChildRoutes('/')
     const sections = await slice.build('MultiRoute', {
-      routes: [
-        { path: '/', component: 'AboutSection' },
-        { path: '/projects', component: 'ProjectsSection' },
-        { path: '/contact', component: 'ContactSection' }
-      ]
+      parentPath: '/'
     });
 
     this.appendChild(nav);
@@ -5729,6 +5951,8 @@ export default class AppShell extends HTMLElement {
 
 customElements.define('slice-app-shell', AppShell);
 ```
+
+Passing an explicit `routes: [...]` array to `MultiRoute` remains supported when a container needs a custom subset of routes.
 
 ## Who owns what
 
@@ -6927,15 +7151,16 @@ Once loaded, Slice.js initializes structural components based on config:
 ## Root Schema
 | Key | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `debugger` | `object` | no | Controls the UI debugger. |
+| `debugger` | `object` | no | Controls the Component Inspector, unified DevDock, and Leak Inspector (dev-only). |
 | `stylesManager` | `object` | no | Global style sheet loading. |
-| `themeManager` | `object` | no | Theme selection and persistence. |
-| `logger` | `object` | no | Console log filters and enablement. |
+| `themeManager` | `object` | no | Theme selection, early `<head>` anti-FOUC boot, and persistence. |
+| `logger` | `object` | no | Structured logger, console filters, ring buffer, and LogViewer panel. |
 | `paths` | `object` | yes | Component paths, themes, styles, routes file. |
-| `router` | `object` | no | Router defaults. |
-| `loading` | `object` | no | Loading component toggle. |
-| `events` | `object` | no | EventManager toggle. |
-| `context` | `object` | no | ContextManager toggle. |
+| `translator` | `object` | no | Internationalization, locales, and URL prefix routing. |
+| `router` | `object` | no | Router defaults, title affixes, scroll restoration, view transitions, and error fallback. |
+| `loading` | `object` | no | Loading overlay delay/duration and optional first-load splash. |
+| `events` | `object` | no | EventManager toggle and Events debug panel. |
+| `context` | `object` | no | ContextManager toggle and Context debug panel. |
 | `production` | `object` | no | Production toggles (if supported). |
 | `server` | `object` | no | Server port/host for dev server. |
 | _(static assets)_ | — | — | Put them under `src/public/` — served at the root URL. No config key; see below. |
@@ -6943,8 +7168,12 @@ Once loaded, Slice.js initializes structural components based on config:
 ## debugger
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | `false` | Enables the debug UI. |
-| `click` | `string` | `right` | Mouse button to open debugger. |
+| `enabled` | `boolean` | `false` | Enables the right-click Component Inspector UI (dev-only). |
+| `click` | `string` | `right` | Mouse button to open the Component Inspector. |
+| `dock` | `object` | auto | Unified **DevDock** pill (`{ enabled, shortcut: "alt+shift+d", position: "bottom-right" }`). Auto-mounts in dev whenever any debug panel is enabled; set `dock.enabled: false` to opt out. |
+| `leakInspector` | `object` | none | Leak Inspector panel (`{ enabled: true, shortcut: "alt+shift+k" }`). |
+
+All runtime debug panels and DevDock are strictly skipped in production builds (`slice.isProduction()`).
 
 ## stylesManager
 | Field | Type | Default | Notes |
@@ -6954,23 +7183,17 @@ Once loaded, Slice.js initializes structural components based on config:
 ## themeManager
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | `false` | Enables themes. |
-| `defaultTheme` | `string` | none | Theme to load if none saved. |
-| `saveThemeLocally` | `boolean` | `false` | Persists theme name and CSS in localStorage. |
-| `useBrowserTheme` | `boolean` | `false` | Uses browser prefers-color-scheme. |
+| `enabled` | `boolean` | `false` | Enables themes and `data-slice-theme` on `<html>`. |
+| `defaultTheme` | `string` | none | Theme to load if none saved (e.g. `"Slice"`, `"Light"`, `"Dark"`). |
+| `saveThemeLocally` | `boolean` | `false` | Persists theme name in `localStorage` (read early by `src/App/theme-boot.js` to prevent FOUC). |
+| `useBrowserTheme` | `boolean` | `false` | Follows browser `prefers-color-scheme` (live updates via `watchSystemTheme()`). |
 
 ## logger
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | `true` | Master log toggle. |
-| `showLogs` | `object` | none | Per-level log filters. |
-| `ui` | `object` | none | UI panel configuration. |
-
-### logger.ui
-| Field | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `enabled` | `boolean` | `false` | Enables the LogViewer debug panel. |
-| `shortcut` | `string` | none | Keyboard shortcut to toggle the panel (e.g. `alt+shift+l`). |
+| `enabled` | `boolean` | `true` | Master log toggle (1,000-entry in-memory ring buffer). |
+| `showLogs` | `object` | none | Per-level console filters (`showLogs.console` accepts `error`, `warning`/`warn`, `info`, `debug`). |
+| `ui` | `object` | none | LogViewer panel (`{ enabled: true, shortcut: "alt+shift+l" }`). |
 
 ## paths
 | Field | Type | Required | Notes |
@@ -7050,6 +7273,9 @@ Full guide: [Translating an app](/Documentation/Translator).
 | `updateTitles` | `boolean` | `true` | The router writes `document.title` and the description from each route's `metadata` on navigation. `false` leaves them alone. |
 | `titlePrefix` | `string` | `''` | Text before every route title. The separator is part of the string (`"Acme · "`). |
 | `titleSuffix` | `string` | `''` | Text after every route title. The separator is part of the string (`" · Acme"`). |
+| `scrollBehavior` | `'auto' \| 'none'` | `'auto'` | Restores scroll positions on back/forward and scrolls to top on forward navigation (`'none'` disables it). |
+| `viewTransitions` | `boolean` | `false` | Wraps route swaps in `document.startViewTransition()` when supported by the browser. |
+| `errorComponent` | `string` | none | Default fallback Visual component built when a route fails to load or initialize (receives `{ error, route, retry }`). |
 
 ## loading
 | Field | Type | Default | Notes |

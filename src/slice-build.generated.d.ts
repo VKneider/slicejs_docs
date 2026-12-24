@@ -582,6 +582,10 @@ export interface TabsProps {
   variant?: 'underline' | 'pill' | 'segmented' | 'enclosed' | 'primary' | 'secondary';
 }
 
+export interface TestingDocumentationProps {
+  [key: string]: unknown;
+}
+
 export interface TheBuildMethodProps {
   [key: string]: unknown;
 }
@@ -757,6 +761,7 @@ export interface SliceComponentPropsMap {
   SwitchDocumentation: SwitchDocumentationProps;
   Table: TableProps;
   Tabs: TabsProps;
+  TestingDocumentation: TestingDocumentationProps;
   TheBuildMethod: TheBuildMethodProps;
   ThemesDocumentation: ThemesDocumentationProps;
   ThemeSelector: ThemeSelectorProps;

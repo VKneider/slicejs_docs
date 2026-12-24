@@ -253,6 +253,11 @@ export const documentationRoutes = {
           component: 'DocumentationAndAgentsDocumentation'
         },
         {
+          title: 'Testing',
+          path: '/Documentation/Testing',
+          component: 'TestingDocumentation'
+        },
+        {
           title: 'DevTools',
           path: '/Documentation/DevTools',
           component: 'DevToolsDocumentation'

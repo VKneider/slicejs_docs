@@ -23,22 +23,22 @@ export default class Documentation extends HTMLElement {
     if (ctaContainer) {
       const primary = await slice.build('Button', {
         value: 'Start with Installation',
-        onClickCallback: async () => {
+        onClick: async () => {
           await slice.router.navigate('/Documentation/Installation');
         }
       });
 
       const secondary = await slice.build('Button', {
-        value: 'Explore Components',
-        onClickCallback: async () => {
-          await slice.router.navigate('/Documentation/Visual');
+        value: 'Testing Trophy',
+        onClick: async () => {
+          await slice.router.navigate('/Documentation/Testing');
         }
       });
 
       const cli = await slice.build('Button', {
         value: 'CLI Commands',
-        onClickCallback: async () => {
-          await slice.router.navigate('/Documentation/Commands');
+        onClick: async () => {
+          await slice.router.navigate('/Documentation/CLI');
         }
       });
 
@@ -51,8 +51,8 @@ export default class Documentation extends HTMLElement {
       const stats = [
         { label: 'Component types', value: '3' },
         { label: 'Core lifecycle methods', value: '3' },
-        { label: 'Built-in services', value: '5' },
-        { label: 'Routing modes', value: '2' }
+        { label: 'Testing Trophy layers', value: '3' },
+        { label: 'Native ESM bundling', value: 'Zero eval' }
       ];
 
       stats.forEach((stat) => {
@@ -213,23 +213,23 @@ document.querySelector('#app').appendChild(card);`
     const tools = [
       {
         title: 'Slice CLI',
-        description: 'Initialize projects, manage components, and run dev servers.',
-        path: '/Documentation/Commands'
+        description: 'Native ESM esbuild bundler, live-reload HMR, static export, doctor, lint, and typecheck.',
+        path: '/Documentation/CLI'
       },
       {
-        title: 'sliceConfig.json',
-        description: 'Configure themes, styles, routes, and structural services.',
-        path: '/Documentation/Configuration/sliceConfig'
+        title: 'Testing Trophy',
+        description: 'Fast Node integration (createSliceTestEnv), real-browser Playwright mount(), and E2E.',
+        path: '/Documentation/Testing'
       },
       {
-        title: 'Themes',
-        description: 'Customize themes, set defaults, and build your own palettes.',
+        title: 'DevTools & DevDock',
+        description: 'Unified DevDock (Alt+Shift+D), Logger v2, Leak Inspector, slice.inspect(), and MCP bridge.',
+        path: '/Documentation/DevTools'
+      },
+      {
+        title: 'Themes & Design Tokens',
+        description: 'Three-tier --slice-* token system, strict-CSP anti-FOUC boot, and custom themes.',
         path: '/Documentation/Themes'
-      },
-      {
-        title: 'Components',
-        description: 'Browse the official visual component library and its live examples.',
-        path: '/Documentation/Components'
       }
     ];
 

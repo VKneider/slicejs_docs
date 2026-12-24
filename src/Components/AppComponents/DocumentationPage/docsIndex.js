@@ -343,7 +343,7 @@ const docsIndex = [
   {
     title: 'Refreshing Component Data',
     route: '/Documentation/Architecture/Refreshing-Component-Data',
-    description: 'How to update what a component shows after it\'s built — prop setters, update(), list reconciliation, context, events, or destroy+recreate — and which to reach for.',
+    description: 'Update built components cleanly using prop setters, update(), list reconciliation, context, events, or destroy-and-recreate.',
     section: 'Guides',
     group: '',
     order: 70,
@@ -460,6 +460,17 @@ const docsIndex = [
     navLabel: 'Documentation & AGENTS',
     component: 'DocumentationAndAgentsDocumentation',
     tags: ['documentation', 'agents', 'agents-md', 'claude', 'events', 'cli', 'categories']
+  },
+  {
+    title: 'Testing (Testing Trophy)',
+    route: '/Documentation/Testing',
+    description: 'Test Slice.js apps across Unit, fast Node Integration (createSliceTestEnv), real-browser Playwright component fixtures, and E2E journeys.',
+    section: 'Tooling',
+    group: '',
+    order: 35,
+    navLabel: 'Testing',
+    component: 'TestingDocumentation',
+    tags: ['testing', 'integration', 'playwright', 'e2e', 'unit', 'leaks']
   },
   {
     title: 'DevTools',

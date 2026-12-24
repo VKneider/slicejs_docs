@@ -2,7 +2,7 @@
 
 <div class="doc-page-meta">
   <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
-  <span class="doc-reading-time">1 min read</span>
+  <span class="doc-reading-time">2 min read</span>
 </div>
 
 <div class="doc-title-bar">
@@ -17,8 +17,10 @@
 <ul><li>Portfolio or company website with several top-level sections</li><li>Dashboard/admin panels</li><li>Product apps with stable global navigation</li></ul>
 <blockquote><p>Deciding between this and Single-View SPA? See the <a href="/Documentation/Architecture" data-route>decision matrix</a>.</p></blockquote>
 <h2 id="structure">Structure</h2>
+<p>Declare the shell and its child sections once in <code>src/routes.js</code> using <code>children</code> (including an index child <code>{ path: '', component: '...' }</code>), then pass <code>parentPath</code> to <code>MultiRoute</code>. This keeps <code>routes.js</code> as the single source of truth — zero duplicated route arrays — and lets <code>slice build</code> split each child section into its own lazy Native ESM bundle.</p>
 <div class="code-block" data-block-id="doc-block-2"></div>
 <div class="code-block" data-block-id="doc-block-3"></div>
+<p>Passing an explicit <code>routes: [...]</code> array to <code>MultiRoute</code> remains supported when a container needs a custom subset of routes.</p>
 <h2 id="who-owns-what">Who owns what</h2>
 <div class="table-block" data-block-id="doc-block-4"></div>
 <div class="details-block" data-block-id="doc-block-5"></div>

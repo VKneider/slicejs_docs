@@ -91,6 +91,7 @@ const components = {
   "SwitchDocumentation": "AppComponents",
   "Table": "Visual",
   "Tabs": "Visual",
+  "TestingDocumentation": "AppComponents",
   "TheBuildMethod": "AppComponents",
   "ThemesDocumentation": "AppComponents",
   "ThemeSelector": "Visual",

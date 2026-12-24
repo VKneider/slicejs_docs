@@ -27,7 +27,8 @@ my-app/
 ├── api/                         # Express dev/prod server + security middleware (don't edit)
 ├── src/
 │   ├── App/
-│   │   ├── index.html           # SPA entry: the #app mount + loads /App/index.js
+│   │   ├── index.html           # SPA entry: <head> theme-boot.js + #app mount + /App/index.js
+│   │   ├── theme-boot.js        # Synchronous anti-FOUC theme loader (strict-CSP compliant)
 │   │   ├── index.js             # Boots Slice; optional router guards live here
 │   │   └── style.css            # App-level base styles
 │   ├── Components/
@@ -86,10 +87,11 @@ The starter installs only the Visual components it uses. Add more on demand with
 | `src/Components/AppComponents/HomeSection/` | The `/` page. Edit this to change the landing content. | Yes |
 | `src/Components/AppComponents/AboutSection/` | The `/about` page. | Yes |
 | `src/App/index.js` | Boots Slice. Add router guards here, then start the router. | Sometimes |
-| `src/App/index.html` | SPA shell: the `#app` mount and the module script tag. | Rarely |
-| `src/sliceConfig.json` | Managers (events, context, theme, logger, debugger), paths, server port. | Yes |
+| `src/App/index.html` | SPA shell: loads `/App/theme-boot.js` in `<head>`, defines `#app`, and boots `/App/index.js`. | Rarely |
+| `src/App/theme-boot.js` | Synchronous external `<head>` script that pre-applies the saved theme before first paint (zero FOUC, zero inline scripts for strict CSP). | Rarely |
+| `src/sliceConfig.json` | Managers (events, context, theme, logger, debugger/dock), paths, router, server port. | Yes |
 | `src/Components/components.js` | Name → category map used to load components. | No — auto-generated |
-| `src/Components/Visual/*` | Installed registry components. | No — managed by `npm run get -- <Name>` / `npm run sync` |
+| `src/Components/Visual/*` | Installed registry components (copy-and-own source, tracked by `slice-components.lock.json` via `slice get` / `slice sync`). | Optional (you own them) |
 | `src/Components/Service/*` | Built-in services you can use or extend. | Optional |
 | `src/public/*` | Public files served from the site root (`/Themes/...`, `/images/...`) and copied to `dist/` by the build. | Yes |
 | `src/public/Themes/*` | Theme files defining CSS variables. | Optional |

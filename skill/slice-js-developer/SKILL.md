@@ -151,7 +151,7 @@ Tailor advice to what you found: don't suggest `slice.context.watch` if `context
 | Translation, locales, `data-t`, `t.ref()` props, locale in the URL | `references/translator.md` | `translator`, `slice-config`, `getting-started/routing` |
 | `sliceConfig.json`, theming, CLI, external libs, env vars | `references/config-theming-cli.md` | `slice-config`, `themes`, `cli-commands`, `external-dependencies`, `getting-started/environment-variables` |
 | Best practices, anti-patterns, Logger, Debugger, debug panels, leak inspector, troubleshooting | `references/gotchas-and-diagnostics.md` | `logger`, `getting-started/devtools`, `getting-started/leak-inspector` |
-| Testing Trophy (Unit, Node Fake-DOM integration `createSliceTestEnv`, Real-Browser Playwright `mount()`, E2E, anti-flake rules) | `references/testing.md` | `api-reference`, `getting-started/development-workflow` |
+| Testing Trophy (Unit, Node Fake-DOM integration `createSliceTestEnv`, Real-Browser Playwright `mount()`, E2E, anti-flake rules) | `references/testing.md` | `getting-started/testing`, `api-reference`, `getting-started/development-workflow` |
 | Which official Visual/Service components exist | `references/visual-catalog.md` | `slice_components_search_docs` / `slice_components_get_doc` |
 | Which component fits a job; when one vs another; what to compose for a gap | `references/component-selection.md` | `slice_components_search_docs` / `slice_components_get_doc` |
 | App-scale architecture, 4-layer modularization, splitting monolithic pages, 4-state views, `swapChildren`, `UiFeedbackService` | `references/architecture-modularization.md` | `project-architecture/*` |

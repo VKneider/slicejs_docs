@@ -15,7 +15,7 @@
 <h2 id="overview">Overview</h2>
 <p>Structural components power the framework runtime. They are created by Slice.js and exposed under <code>slice.*</code>. You do not build them directly.</p>
 <h2 id="key-components">Key Components</h2>
-<ul><li><code>slice.controller</code> for component lifecycle and lookup</li><li><code>slice.router</code> for navigation and route rendering</li><li><code>slice.translator</code> for translations, locale and formatting (optional to enable)</li><li><code>slice.stylesManager</code> for styles and themes</li><li><code>slice.events</code> for pub/sub (optional)</li><li><code>slice.context</code> for shared state (optional)</li></ul>
+<ul><li><code>slice.controller</code> for component lifecycle, error rollback, leak detection, and lookup</li><li><code>slice.router</code> for deterministic navigation, composable guards, and route containers</li><li><code>slice.logger</code> for structured logging, timers, transports, and redacted exports</li><li><code>slice.translator</code> for translations, locale, and formatting (optional)</li><li><code>slice.stylesManager</code> for global styles and themes (<code>ThemeManager</code>)</li><li><code>slice.events</code> for pub/sub (optional)</li><li><code>slice.context</code> for shared reactive state (optional)</li><li><code>slice.inspect()</code> &amp; unified <strong>DevDock</strong> (<code>Alt+Shift+D</code>, dev-only) for live runtime diagnostics</li></ul>
 <h2 id="which-one">Which one?</h2>
 <div class="table-block" data-block-id="doc-block-2"></div>
 <p>For state vs signals see <a href="/Documentation/Structural/Context-vs-Events" data-route>Context vs Events</a>; for full signatures, the <a href="/Documentation/API-Reference" data-route>API Reference</a>.</p>

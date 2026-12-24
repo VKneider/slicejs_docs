@@ -28,6 +28,8 @@
 <p>See Component Anatomy for the full authoring guide.</p>
 <h2 id="lifecycle-summary">Lifecycle Summary</h2>
 <div class="table-block" data-block-id="doc-block-4"></div>
+<h2 id="app-readiness">App Readiness</h2>
+<p>At app startup, <code>window.__SLICE_APP_READY__</code> and <code>slice.whenReady()</code> settle only after both the runtime managers <strong>and</strong> the initial route render (<code>init()</code>) finish. Use <code>slice.whenReady()</code> in embeds or <code>waitForSliceApp(page)</code> in <a href="/Documentation/Testing" data-route>Testing</a> instead of arbitrary timeouts.</p>
 <h2 id="call-order-and-timing">Call Order and Timing</h2>
 <div class="code-block" data-block-id="doc-block-5"></div>
 <h2 id="navigation-and-reuse">Navigation and Reuse</h2>

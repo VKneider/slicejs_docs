@@ -118,7 +118,7 @@ Slice prioritizes **Integration** and **E2E** tests alongside fast **Unit** test
 - **Real-Browser Component Integration (`slicejs-web-framework/testing/playwright`):** use `createSlicePlaywrightTest(baseTest, { projectRoot })` for an isolated `mount()` fixture in Chromium with automatic leak and runtime-error teardown checks.
 - **Full-App E2E (`slicejs-web-framework/testing` + Playwright):** drive critical user journeys (including production `slice build` / `slice start`) with `waitForSliceApp(page)`, `waitForRoute(page, path)`, `assertNoMemoryLeaks(page)`, and `assertNoRuntimeErrors(page)` — never `waitForTimeout` sleeps.
 
-See [API Reference](/Documentation/API-Reference) for the full testing helper signatures.
+See the full [Testing (Testing Trophy)](/Documentation/Testing) guide and [API Reference](/Documentation/API-Reference) for complete examples and helper signatures.
 
 ## 5. Documentation is part of the loop
 

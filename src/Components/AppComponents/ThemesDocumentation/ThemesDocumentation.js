@@ -8,141 +8,132 @@ export default class ThemesDocumentation extends HTMLElement {
    }
 
    async init() {
-      // Code examples to show in the documentation
-      const themeConfigExample = await slice.build("CodeVisualizer", {
-         language: "json",
+      const themeConfigExample = await slice.build('CodeVisualizer', {
+         language: 'json',
          value: `{
   "themeManager": {
     "enabled": true,
-    "defaultTheme": "LIGHT",
+    "defaultTheme": "Slice",
     "saveThemeLocally": true,
     "useBrowserTheme": false
   }
 }`
       });
-      this.querySelector(".theme-config-example").appendChild(themeConfigExample);
+      this.querySelector('.theme-config-example').appendChild(themeConfigExample);
 
-      const themeApplyExample = await slice.build("CodeVisualizer", {
-         language: "javascript",
-         value: `// Change to a specific theme
-await slice.setTheme("Dark");
+      const themeApplyExample = await slice.build('CodeVisualizer', {
+         language: 'javascript',
+         value: `// Switch theme at runtime (persists when saveThemeLocally is true)
+await slice.setTheme('Dark');
 
-// Get current theme
-const currentTheme = slice.theme; // Returns theme name, e.g. "DARK"
+// Read the active theme name (null when themeManager is disabled)
+const currentTheme = slice.theme;
 
-// In a button or switch to toggle themes
-const themeToggleButton = await slice.build("Button", {
-   value: "Change Theme",
-   onClickCallback: async () => {
-      if (slice.theme === "LIGHT") {
-         await slice.setTheme("Dark");
-      } else {
-         await slice.setTheme("Light");
-      }
+// React to theme changes via EventManager
+slice.events.bind(this).subscribe('theme:change', ({ theme, previous }) => {
+   slice.logger.info('ThemeToggle', \`Switched \${previous} -> \${theme}\`);
+});
+
+// Follow live OS prefers-color-scheme changes
+const stopWatching = slice.stylesManager.themeManager.watchSystemTheme();
+
+// Toggle button using the modern onClick prop
+const themeToggleButton = await slice.build('Button', {
+   value: 'Toggle Theme',
+   onClick: async () => {
+      await slice.setTheme(slice.theme === 'Dark' ? 'Light' : 'Dark');
    }
 });`
       });
-      this.querySelector(".theme-apply-example").appendChild(themeApplyExample);
+      this.querySelector('.theme-apply-example').appendChild(themeApplyExample);
 
-      const cssVarsExample = await slice.build("CodeVisualizer", {
-         language: "css",
+      const cssVarsExample = await slice.build('CodeVisualizer', {
+         language: 'css',
          value: `:root {
-  /* Main colors */
-  --primary-color: #0066ff;
-  --primary-color-rgb: rgb(0, 102, 255);
-  --primary-background-color: #fff;
-  --primary-color-contrast: #fff;
-  --primary-color-shade: #ddd;
-  
-  /* Secondary colors */
-  --secondary-color: #63ccfd;
-  --secondary-background-color: #ddd;
-  --secondary-color-contrast: #fff;
-  
-  /* State colors */
-  --success-color: #00ff40;
-  --warning-color: #ffff40;
-  --danger-color: #ff0000;
-  
-  /* Typography */
-  --font-primary-color: #000;
-  --font-secondary-color: #474747;
-  
-  /* Other styles */
-  --border-radius-slice: 5px;
-  --slice-border: 1px;
-  --font-family: system-ui, sans-serif;
+  /* Tier 1 — System tokens */
+  --slice-brand: #0066ff;
+  --slice-surface-0: #ffffff;
+  --slice-surface-1: #f8fafc;
+  --slice-border-default: #e2e8f0;
+  --slice-text-primary: #0f172a;
+  --slice-text-secondary: #475569;
+  --slice-density: 1;
+
+  /* Tier 2 — Family tokens */
+  --slice-field-height: 2.5rem;
+  --slice-field-radius: 0.5rem;
+  --slice-action-radius: 0.5rem;
+  --slice-overlay-bg: rgba(15, 23, 42, 0.5);
+
+  /* Legacy compatibility tokens */
+  --primary-color: var(--slice-brand);
+  --primary-background-color: var(--slice-surface-0);
+  --font-primary-color: var(--slice-text-primary);
 }`
       });
-      this.querySelector(".css-vars-example").appendChild(cssVarsExample);
+      this.querySelector('.css-vars-example').appendChild(cssVarsExample);
 
-      const customThemeExample = await slice.build("CodeVisualizer", {
-         language: "css",
+      const customThemeExample = await slice.build('CodeVisualizer', {
+         language: 'css',
          value: `/* src/public/Themes/MyCustomTheme.css */
 :root {
-  /* Slice branded light variation */
-  --primary-color: #9333ea;
-  --primary-color-rgb: rgb(147, 51, 234);
-  --primary-background-color: #fefbff;
-  --primary-color-contrast: #ffffff;
-  --primary-color-shade: #7c3aed;
+  --slice-brand: #9333ea;
+  --slice-surface-0: #fefbff;
+  --slice-surface-1: #f5f0ff;
+  --slice-border-default: #e9d5ff;
+  --slice-text-primary: #1a0b2e;
+  --slice-text-secondary: #6b46c1;
 
+  --primary-color: var(--slice-brand);
+  --primary-background-color: var(--slice-surface-0);
   --secondary-color: #10b981;
-  --secondary-background-color: #f0fdf4;
-  --secondary-color-contrast: #ffffff;
-
-  --success-color: #059669;
-  --warning-color: #f59e0b;
-  --danger-color: #dc2626;
-
-  --font-primary-color: #1a0b2e;
-  --font-secondary-color: #6b46c1;
+  --font-primary-color: var(--slice-text-primary);
+  --font-secondary-color: var(--slice-text-secondary);
 }`
       });
-      this.querySelector(".custom-theme-example").appendChild(customThemeExample);
+      this.querySelector('.custom-theme-example').appendChild(customThemeExample);
 
-      // Create visual theme examples
-      const themeGrid = await slice.build("Grid", {
+      const themeGrid = await slice.build('Grid', {
          columns: 3,
          rows: 1
       });
 
-      // Create color samples for themes
       const createThemeSample = async (themeName, primaryColor, bgColor, textColor) => {
-         const sample = document.createElement("div");
-         sample.classList.add("theme-sample");
+         const sample = document.createElement('div');
+         sample.classList.add('theme-sample');
          sample.style.backgroundColor = bgColor;
          sample.style.color = textColor;
          sample.style.borderColor = primaryColor;
-         
-         const title = document.createElement("h3");
+
+         const title = document.createElement('h3');
          title.textContent = themeName;
-         
-         const button = await slice.build("Button", {
-            value: "Example Button",
+
+         const button = await slice.build('Button', {
+            value: `Preview ${themeName}`,
             customColor: {
                button: primaryColor,
-               label: textColor
+               label: '#ffffff'
+            },
+            onClick: async () => {
+               await slice.setTheme(themeName);
             }
          });
-         
+
          sample.appendChild(title);
          sample.appendChild(button);
-         
          return sample;
       };
 
-const lightSample = await createThemeSample("LIGHT", "#9333EA", "#FEFBFF", "#1A0B2E");
-const darkSample = await createThemeSample("DARK", "#A855F7", "#140F1F", "#F4ECFF");
-      const legacySample = await createThemeSample("Legacy (migration)", "#64748B", "#F8FAFC", "#334155");
-      
-await themeGrid.setItem(lightSample);
-await themeGrid.setItem(darkSample);
-      await themeGrid.setItem(legacySample);
+      const sliceSample = await createThemeSample('Slice', '#7C3AED', '#F8F7FF', '#1E1B4B');
+      const lightSample = await createThemeSample('Light', '#2563EB', '#FFFFFF', '#0F172A');
+      const darkSample = await createThemeSample('Dark', '#8B5CF6', '#0F172A', '#F8FAFC');
 
-      this.querySelector(".theme-samples").appendChild(themeGrid);
+      await themeGrid.setItem(sliceSample);
+      await themeGrid.setItem(lightSample);
+      await themeGrid.setItem(darkSample);
+
+      this.querySelector('.theme-samples').appendChild(themeGrid);
    }
 }
 
-customElements.define("slice-themesdocumentation", ThemesDocumentation);
-
+customElements.define('slice-themesdocumentation', ThemesDocumentation);

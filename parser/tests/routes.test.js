@@ -81,6 +81,6 @@ test('navigation stays within the documented IA budget', () => {
     walk(section.items, 2, section.title);
   }
 
-  assert.equal(leaves, 46, 'the docs should expose 46 pages in the tree');
+  assert.equal(leaves, 47, 'the docs should expose 47 pages in the tree');
   assert.ok(maxDepth <= 3, `navigation depth is ${maxDepth}; keep it at 3 or less`);
 });

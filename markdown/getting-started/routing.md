@@ -26,12 +26,15 @@ values keep their original case (for example `${id}` in `/User/AB12` is `AB12`).
 ## Router API
 | Method | Signature | Returns | Notes |
 | --- | --- | --- | --- |
-| `start` | `() => Promise<void>` | `Promise<void>` | Starts routing immediately. Recommended when using guards. |
-| `navigate` | `(path, options?)` | `Promise<void>` | Programmatic navigation. Pass `{ replace: true }` to replace history instead of pushing, and `{ locale }` to switch language when the translator puts the locale in the URL. |
+| `start` | `() => Promise<void>` | `Promise<void>` | Starts routing immediately. Recommended when registering guards. |
+| `navigate` | `(path, options?)` | `Promise<void>` | Deterministic microtask-coalesced navigation (cancels superseded in-flight renders). Pass `{ replace: true }` to replace history and `{ locale }` to switch language. |
+| `whenIdle` | `() => Promise<void>` | `Promise<void>` | Resolves once the active navigation and any pending coalesced navigation finish. |
+| `getChildRoutes` | `(parentPath) => Array<Route>` | `Array<Route>` | Returns normalized child routes declared under `parentPath` in `routes.js` (including index routes with `path: ''`). Used by `MultiRoute({ parentPath })`. |
 | `href` | `(path, { locale? }?) => string` | `string` | The URL to render in an `<a>`. With `translator.localePrefix` it carries the locale (`/pricing` → `/en/pricing`); without it, the path is returned unchanged. |
 | `path` | getter | `string` | The app path the router is showing, without locale or query. Use it instead of `window.location.pathname`. |
-| `beforeEach` | `(guard)` | `void` | Registers a guard `(to, from, next)`. |
-| `afterEach` | `(guard)` | `void` | Registers a guard `(to, from)` after navigation. |
+| `beforeEach` | `(guard, { component? }?)` | `() => boolean` | Registers a composable pre-navigation guard; returns an unsubscribe function and auto-cleans when `component` is destroyed. |
+| `beforeLeave` | `(guard, { component? }?)` | `() => boolean` | Runs before leaving the current route (including browser Back/Forward); ideal for unsaved-changes prompts. |
+| `afterEach` | `(guard, { component? }?)` | `() => boolean` | Runs after navigation finishes; returns an unsubscribe function. |
 
 `slice.path` and `slice.href(path)` are the shortcuts at the `slice` level: components use those
 instead of `window.location.pathname` and of a per-component helper.
@@ -39,12 +42,16 @@ instead of `window.location.pathname` and of a per-component helper.
 ## Route Configuration
 ```javascript title="routes.js"
 const routes = [
-  { path: '/', component: 'HomePage' },
-  { path: '/about', component: 'AboutPage' },
-  { path: '/user/${id}', component: 'UserProfile', metadata: { private: true } },
-  { path: '/docs', component: 'Docs', children: [
-    { path: '/intro', component: 'DocsIntro' }
-  ]},
+  {
+    path: '/',
+    component: 'AppShell',
+    errorComponent: 'RouteErrorView',
+    children: [
+      { path: '', component: 'HomeSection' },
+      { path: '/about', component: 'AboutSection' },
+      { path: '/user/${id}', component: 'UserProfile', metadata: { private: true } }
+    ]
+  },
   { path: '/404', component: 'NotFound' }
 ];
 
@@ -54,9 +61,10 @@ export default routes;
 ### Route Definition Fields
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `path` | `string` | yes | Supports dynamic params using `${param}`. |
+| `path` | `string` | yes | Supports dynamic params using `${param}` and index child routes with `path: ''`. |
 | `component` | `string` | yes | Component name from `components.js`. |
-| `children` | `Array<Route>` | no | Nested routes inherit parent path. |
+| `children` | `Array<Route>` | no | Nested routes inherit parent path and feed `MultiRoute({ parentPath })` automatically. |
+| `errorComponent` | `string` | no | Fallback Visual component rendered if this route fails to build or initialize (receives `{ error, route, retry }`). |
 | `metadata` | `object` | no | Arbitrary data for guards and UI. `title`/`titleKey` and `description`/`descriptionKey` are read by the router (see below). |
 
 ### Route metadata and the document title
@@ -66,8 +74,7 @@ export default routes;
 | --- | --- |
 | `title` | `document.title`, literal |
 | `titleKey` | a dictionary key; with the translator on it wins over `title` |
-| `titlePrefix` / `titleSuffix` | per-route affixes; default to `router.titlePrefix` / `router.titleSuffix`, `false` disables them |
-| `titlePrefix` / `titleSuffix` | text before/after the title; the separator is part of the string, `false` disables it |
+| `titlePrefix` / `titleSuffix` | per-route text before/after the title (separator is part of the string); defaults to `router.titlePrefix` / `router.titleSuffix`, `false` disables them |
 | `description` / `descriptionKey` | the `meta[name="description"]` content, same rules |
 
 The product name belongs in the config, not in every route:
@@ -144,7 +151,17 @@ const route = await slice.build('Route', {
 someContainer.appendChild(route);
 ```
 
-```javascript title="MultiRoute container"
+```javascript title="MultiRoute reading children directly from routes.js (recommended)"
+// Resolves children of '/' from src/routes.js via slice.router.getChildRoutes('/')
+// No duplicated route table, and `slice build` bundles each child route lazily.
+const multi = await slice.build('MultiRoute', {
+  parentPath: '/'
+});
+
+someContainer.appendChild(multi);
+```
+
+```javascript title="MultiRoute with an explicit routes array"
 const multi = await slice.build('MultiRoute', {
   routes: [
     { path: '/account', component: 'AccountPage' },
@@ -155,21 +172,25 @@ const multi = await slice.build('MultiRoute', {
 someContainer.appendChild(multi);
 ```
 
-## Guards
-```javascript title="beforeEach and afterEach"
-slice.router.beforeEach(async (to, from, next) => {
+## Guards, Scroll Restoration & View Transitions
+Guards are **composable** (multiple `beforeEach`, `beforeLeave`, and `afterEach` handlers run in registration order), accept return values (`false`, `'/login'`, `{ path: '/login', replace: true }`) or `next()`, return an unsubscribe function, and support `{ component: this }` for automatic cleanup on destroy. See [Router Guards](/Documentation/Routing/Guards) for the full guide.
+
+```javascript title="Composable beforeEach, beforeLeave, and afterEach"
+const stopAuth = slice.router.beforeEach(async (to) => {
   if (to.metadata?.private && !isAuthenticated()) {
-    return next({ path: '/login' });
+    return { path: '/login', replace: true };
   }
-  return next();
 });
 
-slice.router.afterEach((to) => {
-  document.title = to.metadata?.title || 'My App';
-});
+// Auto-cleaned when the editor component is destroyed:
+slice.router.beforeLeave(() => {
+  if (this.hasUnsavedChanges) return false;
+}, { component: this });
 
 await slice.router.start();
 ```
+
+Configure `router.scrollBehavior` (`'auto'` by default — restores scroll position on Back/Forward and resets to top on forward navigation; `'none'` disables it) and opt-in `router.viewTransitions: true` in `sliceConfig.json`.
 
 ## Route Change Events
 The router emits two lifecycle events per navigation:

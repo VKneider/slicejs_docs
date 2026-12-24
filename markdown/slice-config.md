@@ -50,15 +50,16 @@ Once loaded, Slice.js initializes structural components based on config:
 ## Root Schema
 | Key | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `debugger` | `object` | no | Controls the UI debugger. |
+| `debugger` | `object` | no | Controls the Component Inspector, unified DevDock, and Leak Inspector (dev-only). |
 | `stylesManager` | `object` | no | Global style sheet loading. |
-| `themeManager` | `object` | no | Theme selection and persistence. |
-| `logger` | `object` | no | Console log filters and enablement. |
+| `themeManager` | `object` | no | Theme selection, early `<head>` anti-FOUC boot, and persistence. |
+| `logger` | `object` | no | Structured logger, console filters, ring buffer, and LogViewer panel. |
 | `paths` | `object` | yes | Component paths, themes, styles, routes file. |
-| `router` | `object` | no | Router defaults. |
-| `loading` | `object` | no | Loading component toggle. |
-| `events` | `object` | no | EventManager toggle. |
-| `context` | `object` | no | ContextManager toggle. |
+| `translator` | `object` | no | Internationalization, locales, and URL prefix routing. |
+| `router` | `object` | no | Router defaults, title affixes, scroll restoration, view transitions, and error fallback. |
+| `loading` | `object` | no | Loading overlay delay/duration and optional first-load splash. |
+| `events` | `object` | no | EventManager toggle and Events debug panel. |
+| `context` | `object` | no | ContextManager toggle and Context debug panel. |
 | `production` | `object` | no | Production toggles (if supported). |
 | `server` | `object` | no | Server port/host for dev server. |
 | _(static assets)_ | — | — | Put them under `src/public/` — served at the root URL. No config key; see below. |
@@ -66,8 +67,12 @@ Once loaded, Slice.js initializes structural components based on config:
 ## debugger
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | `false` | Enables the debug UI. |
-| `click` | `string` | `right` | Mouse button to open debugger. |
+| `enabled` | `boolean` | `false` | Enables the right-click Component Inspector UI (dev-only). |
+| `click` | `string` | `right` | Mouse button to open the Component Inspector. |
+| `dock` | `object` | auto | Unified **DevDock** pill (`{ enabled, shortcut: "alt+shift+d", position: "bottom-right" }`). Auto-mounts in dev whenever any debug panel is enabled; set `dock.enabled: false` to opt out. |
+| `leakInspector` | `object` | none | Leak Inspector panel (`{ enabled: true, shortcut: "alt+shift+k" }`). |
+
+All runtime debug panels and DevDock are strictly skipped in production builds (`slice.isProduction()`).
 
 ## stylesManager
 | Field | Type | Default | Notes |
@@ -77,23 +82,17 @@ Once loaded, Slice.js initializes structural components based on config:
 ## themeManager
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | `false` | Enables themes. |
-| `defaultTheme` | `string` | none | Theme to load if none saved. |
-| `saveThemeLocally` | `boolean` | `false` | Persists theme name and CSS in localStorage. |
-| `useBrowserTheme` | `boolean` | `false` | Uses browser prefers-color-scheme. |
+| `enabled` | `boolean` | `false` | Enables themes and `data-slice-theme` on `<html>`. |
+| `defaultTheme` | `string` | none | Theme to load if none saved (e.g. `"Slice"`, `"Light"`, `"Dark"`). |
+| `saveThemeLocally` | `boolean` | `false` | Persists theme name in `localStorage` (read early by `src/App/theme-boot.js` to prevent FOUC). |
+| `useBrowserTheme` | `boolean` | `false` | Follows browser `prefers-color-scheme` (live updates via `watchSystemTheme()`). |
 
 ## logger
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | `true` | Master log toggle. |
-| `showLogs` | `object` | none | Per-level log filters. |
-| `ui` | `object` | none | UI panel configuration. |
-
-### logger.ui
-| Field | Type | Default | Notes |
-| --- | --- | --- | --- |
-| `enabled` | `boolean` | `false` | Enables the LogViewer debug panel. |
-| `shortcut` | `string` | none | Keyboard shortcut to toggle the panel (e.g. `alt+shift+l`). |
+| `enabled` | `boolean` | `true` | Master log toggle (1,000-entry in-memory ring buffer). |
+| `showLogs` | `object` | none | Per-level console filters (`showLogs.console` accepts `error`, `warning`/`warn`, `info`, `debug`). |
+| `ui` | `object` | none | LogViewer panel (`{ enabled: true, shortcut: "alt+shift+l" }`). |
 
 ## paths
 | Field | Type | Required | Notes |
@@ -173,6 +172,9 @@ Full guide: [Translating an app](/Documentation/Translator).
 | `updateTitles` | `boolean` | `true` | The router writes `document.title` and the description from each route's `metadata` on navigation. `false` leaves them alone. |
 | `titlePrefix` | `string` | `''` | Text before every route title. The separator is part of the string (`"Acme · "`). |
 | `titleSuffix` | `string` | `''` | Text after every route title. The separator is part of the string (`" · Acme"`). |
+| `scrollBehavior` | `'auto' \| 'none'` | `'auto'` | Restores scroll positions on back/forward and scrolls to top on forward navigation (`'none'` disables it). |
+| `viewTransitions` | `boolean` | `false` | Wraps route swaps in `document.startViewTransition()` when supported by the browser. |
+| `errorComponent` | `string` | none | Default fallback Visual component built when a route fails to load or initialize (receives `{ error, route, retry }`). |
 
 ## loading
 | Field | Type | Default | Notes |

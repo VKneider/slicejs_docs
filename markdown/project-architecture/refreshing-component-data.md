@@ -5,7 +5,7 @@ navLabel: Refreshing Data
 section: Guides
 group: ''
 order: 70
-description: How to update what a component shows after it's built — prop setters, update(), list reconciliation, context, events, or destroy+recreate — and which to reach for.
+description: Update built components cleanly using prop setters, update(), list reconciliation, context, events, or destroy-and-recreate.
 component: RefreshingComponentDataDocumentation
 tags: [architecture, state, update, context, events, lists, reconcile, domservice]
 ---

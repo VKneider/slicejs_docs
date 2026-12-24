@@ -62,8 +62,12 @@ See Component Anatomy for the full authoring guide.
 | Method | Called when | Async awaited | Typical responsibilities |
 | --- | --- | --- | --- |
 | `init()` | After construction, before first use | yes | Cache DOM, fetch initial data, build static children. |
-| `update()` | Cached route revisit, or called by a parent / self / watcher | yes | Refresh **in place** (reuse children by `sliceId`); re-fetch data; apply props. The framework **serializes** repeated calls. |
+| `update()` | Cached route revisit, or called by a parent / self / watcher | yes | Refresh **in place** (reuse children by `sliceId`); re-fetch data; apply props. The framework **serializes** repeated calls and reports errors via `slice.onError` (`phase: 'update'`). |
 | `beforeDestroy()` | Right before destruction | no | Cleanup timers, listeners, subscriptions, aborts. |
+| `onChildError(error, child)` _(optional)_ | When a descendant fails during `build` or `update` | no | Component-level error boundary hook; return `true` to mark handled and stop bubbling to `slice.onError`. |
+
+## App Readiness
+At app startup, `window.__SLICE_APP_READY__` and `slice.whenReady()` settle only after both the runtime managers **and** the initial route render (`init()`) finish. Use `slice.whenReady()` in embeds or `waitForSliceApp(page)` in [Testing](/Documentation/Testing) instead of arbitrary timeouts.
 
 ## Call Order and Timing
 ```javascript title="Lifecycle timing"

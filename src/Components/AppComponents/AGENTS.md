@@ -75,6 +75,7 @@ Application-specific UI: the shell and the screens that compose Visual component
 | StaticPropsDocumentation | Visual | 3 | — |
 | StructuralDocumentation | Visual | 3 | — |
 | SwitchDocumentation | Visual | 3 | — |
+| TestingDocumentation | Visual | 3 | — |
 | TheBuildMethod | Visual | 3 | — |
 | ThemesDocumentation | Visual | 3 | — |
 | TheSliceTeam | Visual | 3 | — |

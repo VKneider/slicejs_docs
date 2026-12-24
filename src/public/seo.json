@@ -332,7 +332,7 @@
     },
     "/Documentation/Architecture/Refreshing-Component-Data": {
       "title": "Refreshing Component Data | Slice.js",
-      "description": "How to update what a component shows after it's built — prop setters, update(), list reconciliation, context, events, or destroy+recreate — and which to reach for.",
+      "description": "Update built components cleanly using prop setters, update(), list reconciliation, context, events, or destroy-and-recreate.",
       "robots": {
         "index": true,
         "follow": true
@@ -349,7 +349,7 @@
         {
           "@type": "TechArticle",
           "headline": "Refreshing Component Data | Slice.js",
-          "description": "How to update what a component shows after it's built — prop setters, update(), list reconciliation, context, events, or destroy+recreate — and which to reach for.",
+          "description": "Update built components cleanly using prop setters, update(), list reconciliation, context, events, or destroy-and-recreate.",
           "url": "https://slicejs.com/Documentation/Architecture/Refreshing-Component-Data",
           "author": {
             "@type": "Organization",
@@ -1179,7 +1179,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-12-23",
+        "lastmod": "2026-12-24",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -1197,7 +1197,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-12-23"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -2329,7 +2329,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-12-23",
+        "lastmod": "2026-12-24",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -2347,7 +2347,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-12-23"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -2561,6 +2561,61 @@
               "position": 4,
               "name": "Logger",
               "item": "https://slicejs.com/Documentation/Structural/Logger"
+            }
+          ]
+        }
+      ]
+    },
+    "/Documentation/Testing": {
+      "title": "Testing (Testing Trophy) | Slice.js",
+      "description": "Test Slice.js apps across Unit, fast Node Integration (createSliceTestEnv), real-browser Playwright component fixtures, and E2E journeys.",
+      "robots": {
+        "index": true,
+        "follow": true
+      },
+      "openGraph": {
+        "type": "article"
+      },
+      "sitemap": {
+        "lastmod": null,
+        "priority": "0.7",
+        "changefreq": "monthly"
+      },
+      "jsonLd": [
+        {
+          "@type": "TechArticle",
+          "headline": "Testing (Testing Trophy) | Slice.js",
+          "description": "Test Slice.js apps across Unit, fast Node Integration (createSliceTestEnv), real-browser Playwright component fixtures, and E2E journeys.",
+          "url": "https://slicejs.com/Documentation/Testing",
+          "author": {
+            "@type": "Organization",
+            "name": "vkneider.dev"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Slice.js"
+          }
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": "https://slicejs.com"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Documentation",
+              "item": "https://slicejs.com/Documentation"
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": "Testing (Testing Trophy)",
+              "item": "https://slicejs.com/Documentation/Testing"
             }
           ]
         }

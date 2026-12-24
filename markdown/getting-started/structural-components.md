@@ -17,22 +17,27 @@ Structural components power the framework runtime. They are created by Slice.js 
 under `slice.*`. You do not build them directly.
 
 ## Key Components
-- `slice.controller` for component lifecycle and lookup
-- `slice.router` for navigation and route rendering
-- `slice.translator` for translations, locale and formatting (optional to enable)
-- `slice.stylesManager` for styles and themes
+- `slice.controller` for component lifecycle, error rollback, leak detection, and lookup
+- `slice.router` for deterministic navigation, composable guards, and route containers
+- `slice.logger` for structured logging, timers, transports, and redacted exports
+- `slice.translator` for translations, locale, and formatting (optional)
+- `slice.stylesManager` for global styles and themes (`ThemeManager`)
 - `slice.events` for pub/sub (optional)
-- `slice.context` for shared state (optional)
+- `slice.context` for shared reactive state (optional)
+- `slice.inspect()` & unified **DevDock** (`Alt+Shift+D`, dev-only) for live runtime diagnostics
 
 ## Which one?
 | Need | Use | One-liner |
 | --- | --- | --- |
-| Build / look up / destroy components | `slice.controller` | Lifecycle and the component registry. |
-| Navigate, guards, route params | `slice.router` | Client-side routing. |
+| Build / look up / destroy components | `slice.controller` | Lifecycle, `findOrphans()`, and component registry. |
+| Navigate, guards, route params | `slice.router` | `navigate()`, `whenIdle()`, `beforeEach`/`beforeLeave`, `getChildRoutes()`. |
+| Structured logs & telemetry | `slice.logger` | `scope(this)`, `time`/`timeEnd`, `addTransport`, `exportLogs`. |
+| Runtime introspection & diagnostics | `slice.inspect()` | JSON snapshot of route, components, orphans, redacted contexts, and errors. |
+| App readiness & error hooks | `slice.whenReady()` / `slice.onError` | Official boot-ready contract and global error boundary hook. |
 | Translate text and format dates/numbers | `slice.translator` | `slice.t()`, `data-t`, `t.ref()` props. |
-| Shared state many components read | `slice.context` | Holds state; watchers + selectors. |
-| Announce "something happened" | `slice.events` | Fire-and-forget pub/sub. |
-| Themes and styles | `slice.stylesManager` | `slice.setTheme(name)`. |
+| Shared state many components read | `slice.context` | Holds state; `patch`, `batch`, `reset`, watchers + selectors. |
+| Announce "something happened" | `slice.events` | Fire-and-forget pub/sub (`bind`, `waitFor`, `register`). |
+| Themes and styles | `slice.stylesManager` | `slice.setTheme(name)`, `theme:change`, `watchSystemTheme()`. |
 
 For state vs signals see [Context vs Events](/Documentation/Structural/Context-vs-Events); for full
 signatures, the [API Reference](/Documentation/API-Reference).
@@ -55,9 +60,12 @@ container.innerHTML = '';
 | --- | --- | --- |
 | `path` | `string` (getter) | The app path, without locale or query: `/pricing`. |
 | `href` | `(path, { locale }?) → string` | The URL for an `<a>`, with the locale when `localePrefix` is on. |
-| `navigate` | `(path, options?)` | Programmatic navigation. `{ replace: true }` replaces history; `{ locale: 'en' }` switches language. |
-| `beforeEach` | `(to, from, next)` | Register a guard before navigation. |
-| `afterEach` | `(to, from)` | Run logic after navigation. |
+| `navigate` | `(path, options?)` | Deterministic navigation. `{ replace: true }` replaces history; `{ locale: 'en' }` switches language. |
+| `whenIdle` | `() → Promise<void>` | Awaits any in-flight or coalesced navigation. |
+| `getChildRoutes` | `(parentPath) → Route[]` | Returns child routes declared in `routes.js` under `parentPath`. |
+| `beforeEach` | `(guard, { component? }?) → unsub` | Register a composable pre-navigation guard. |
+| `beforeLeave` | `(guard, { component? }?) → unsub` | Register a composable leave guard (e.g. unsaved changes). |
+| `afterEach` | `(guard, { component? }?) → unsub` | Run logic after navigation. |
 | `start` | `()` | Start routing immediately. |
 
 ## Styles and Themes
