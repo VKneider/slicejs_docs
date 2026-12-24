@@ -332,7 +332,7 @@ const docsIndex = [
   {
     title: 'Component Styles',
     route: '/Documentation/Architecture/Component-Styles',
-    description: 'How to write a component\'s CSS so it stays encapsulated — scope every selector under the component tag, declare an explicit host display, and prefix keyframes.',
+    description: 'Keep component CSS encapsulated: scope every selector under the component tag, declare host display, and prefix keyframes.',
     section: 'Guides',
     group: '',
     order: 60,

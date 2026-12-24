@@ -82,16 +82,16 @@ const createHero = async () => {
     });
 
     const secondary = await slice.build('Button', {
-      value: 'Explore Components',
+      value: 'Testing Trophy',
       onClick: async () => {
-        await slice.router.navigate('/Documentation/Visual');
+        await slice.router.navigate('/Documentation/Testing');
       }
     });
 
     const cli = await slice.build('Button', {
       value: 'CLI Commands',
       onClick: async () => {
-        await slice.router.navigate('/Documentation/Commands');
+        await slice.router.navigate('/Documentation/CLI');
       }
     });
 
@@ -104,8 +104,8 @@ const createHero = async () => {
     const stats = [
       { label: 'Component types', value: '3' },
       { label: 'Core lifecycle methods', value: '3' },
-      { label: 'Built-in services', value: '5' },
-      { label: 'Routing modes', value: '2' }
+      { label: 'Testing Trophy layers', value: '3' },
+      { label: 'Native ESM bundling', value: 'Zero eval' }
     ];
 
     stats.forEach((stat) => {
@@ -264,22 +264,22 @@ const createToolingCards = () => {
   const tools = [
     {
       title: 'Slice CLI',
-      description: 'Initialize projects, manage components, and run dev servers.',
-      path: '/Documentation/Commands'
+      description: 'Native ESM esbuild bundler, live-reload HMR, static export, doctor, lint, and typecheck.',
+      path: '/Documentation/CLI'
     },
     {
-      title: 'Documentation & AGENTS',
-      description: 'Category guides, component READMEs, event docs and agent instructions.',
-      path: '/Documentation/Documentation-System'
+      title: 'Testing Trophy',
+      description: 'Fast Node integration (createSliceTestEnv), real-browser Playwright mount(), and E2E.',
+      path: '/Documentation/Testing'
     },
     {
-      title: 'sliceConfig.json',
-      description: 'Configure themes, styles, routes, and structural services.',
-      path: '/Documentation/Configuration/sliceConfig'
+      title: 'DevTools & DevDock',
+      description: 'Unified DevDock (Alt+Shift+D), Logger v2, Leak Inspector, slice.inspect(), and MCP bridge.',
+      path: '/Documentation/DevTools'
     },
     {
-      title: 'Themes',
-      description: 'Customize themes, set defaults, and build your own palettes.',
+      title: 'Themes & Design Tokens',
+      description: 'Three-tier --slice-* token system, strict-CSP anti-FOUC boot, and custom themes.',
       path: '/Documentation/Themes'
     }
   ];

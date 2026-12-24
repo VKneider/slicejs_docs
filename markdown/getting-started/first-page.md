@@ -27,7 +27,7 @@ button that navigates to About.
 
 ## Step 1 — Edit the Home section
 Open `src/Components/AppComponents/HomeSection/HomeSection.html` and change the heading and text.
-Save; the dev server reloads. The markup lives in `.html`; behavior lives in `.js`.
+Save; `.html`/`.js` edits reload automatically, and `.css` edits hot-swap in place without losing UI state. The markup lives in `.html`; behavior lives in `.js`.
 
 ## Step 2 — Add a new section component
 ```bash title="Scaffold a component"
@@ -75,30 +75,32 @@ customElements.define('slice-contact-section', ContactSection);
 ```
 
 ## Step 4 — Add the route
-Add the path in `src/routes.js`. Every section URL maps to `AppShell`:
+Add the section as a child route of `AppShell` in `src/routes.js` (the index child uses `path: ''`):
 
 ```javascript title="src/routes.js"
 const routes = [
-  { path: '/',        component: 'AppShell', metadata: { title: 'Home' } },
-  { path: '/about',   component: 'AppShell', metadata: { title: 'About' } },
-  { path: '/contact', component: 'AppShell', metadata: { title: 'Contact' } },
-  { path: '/404',     component: 'NotFound', metadata: { title: 'Not Found' } }
+  {
+    path: '/',
+    component: 'AppShell',
+    children: [
+      { path: '',         component: 'HomeSection',    metadata: { title: 'Home' } },
+      { path: '/about',   component: 'AboutSection',   metadata: { title: 'About' } },
+      { path: '/contact', component: 'ContactSection', metadata: { title: 'Contact' } }
+    ]
+  },
+  { path: '/404', component: 'NotFound', metadata: { title: 'Not Found' } }
 ];
 
 export default routes;
 ```
 
 ## Step 5 — Wire it into the shell
-In `AppShell.js`, add the section to the `MultiRoute` and a navbar item:
+In `AppShell.js`, point `MultiRoute` at `parentPath: '/'` so it reads the `children` directly from `src/routes.js` (zero duplicated route tables), and add a navbar item:
 
 ```javascript title="AppShell.js (inside init)"
 const content = await slice.build('MultiRoute', {
   sliceId: 'app-content',
-  routes: [
-    { path: '/',        component: 'HomeSection' },
-    { path: '/about',   component: 'AboutSection' },
-    { path: '/contact', component: 'ContactSection' }
-  ]
+  parentPath: '/'
 });
 ```
 

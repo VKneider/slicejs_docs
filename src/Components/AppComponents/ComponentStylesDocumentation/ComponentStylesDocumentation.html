@@ -11,7 +11,7 @@
     <span class="copy-md-slot" data-copy-md></span>
   </h1>
 </div>
-<p class="doc-lede">How to write a component's CSS so it stays encapsulated — scope every selector under the component tag, declare an explicit host display, and prefix keyframes.</p>
+<p class="doc-lede">Keep component CSS encapsulated: scope every selector under the component tag, declare host display, and prefix keyframes.</p>
 <p>A Slice component owns three files — <code>.js</code>, <code>.html</code>, and <code>.css</code>. The <code>.css</code> is loaded once when the component is first built and then applies <strong>globally</strong> to the page. That last word is the whole reason this page exists: nothing about a <code>.css</code> file is automatically scoped to its component. Encapsulation is a convention you follow, not something the framework enforces.</p>
 <p>Three rules keep component styles from leaking into — or being broken by — the rest of your app.</p>
 <h2 id="1-scope-every-selector-under-the-component-tag">1. Scope every selector under the component tag</h2>
@@ -36,5 +36,5 @@
 <h2 id="checklist">Checklist</h2>
 <div class="table-block" data-block-id="doc-block-11"></div>
 <h2 id="related">Related</h2>
-<ul><li><a href="/Documentation/Themes" data-route>Themes</a> — the CSS variable tokens (<code>--primary-color</code>, <code>--font-primary-color</code>, …) your scoped component styles should use instead of hard-coded colors, so components follow the active theme.</li></ul>
+<ul><li><a href="/Documentation/Themes" data-route>Themes</a> — use the three-tier <code>--slice-*</code> design tokens (<code>--slice-brand</code>, <code>--slice-surface-0</code>, <code>--slice-text-primary</code>, plus legacy aliases) and <code>[data-slice-theme="Dark"]</code> selectors instead of hard-coded colors. During <code>slice dev</code>, edits to component, global, and theme CSS hot-swap in place without reloading the page.</li></ul>
 </div>

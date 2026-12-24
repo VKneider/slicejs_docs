@@ -16,8 +16,8 @@
 <h2 id="the-dom-is-empty-until-attachtemplate">The DOM is empty until <code>attachTemplate</code></h2>
 <p><code>querySelector</code> returns <code>null</code> if you call it before <code>slice.attachTemplate(this)</code>. The template is injected by that call.</p>
 <div class="code-block" data-block-id="doc-block-2"></div>
-<h2 id="slicebuild-returns-null-when-the-component-isnt-registered"><code>slice.build()</code> returns <code>null</code> when the component isn't registered</h2>
-<p>A missing entry in <code>components.js</code> (or a wrong <code>paths.components</code> path/type) makes <code>build</code> resolve to <code>null</code> — not throw. Always guard, and resync the registry.</p>
+<h2 id="slicebuild-returns-null-when-a-build-fails-unless-you-pass-an-error-boundary"><code>slice.build()</code> returns <code>null</code> when a build fails (unless you pass an Error Boundary)</h2>
+<p>A missing entry in <code>components.js</code> (or a wrong <code>paths.components</code> path/type, or a thrown <code>init()</code>) makes <code>build</code> roll back and resolve to <code>null</code> by default. Guard the result, or pass Error Boundary options (<code>fallback</code>, <code>onError</code>, or <code>throwOnError: true</code> which throws a structured <code>SliceBuildError</code>).</p>
 <div class="code-block" data-block-id="doc-block-3"></div>
 <h2 id="a-computed-name-in-slicebuild-isnt-bundled">A computed name in <code>slice.build()</code> isn't bundled</h2>
 <p>The bundler links a component into its bundle by reading the name you pass to <code>slice.build</code> <strong>statically</strong>. A string literal, a template with no expressions, or a constant/config value that resolves to one all get bundled. A <strong>truly dynamic</strong> name (<code>slice.build(props.name)</code>) can't be resolved — <code>slice build</code> prints a <code>⚠️ Dynamic slice.build(...)</code> warning and the component still works, but loads individually at runtime (no bundle optimization). Prefer a literal or a resolvable constant.</p>
@@ -41,5 +41,7 @@
 <div class="code-block" data-block-id="doc-block-7"></div>
 <h2 id="a-refresh-keeps-the-props-you-dont-pass">A refresh keeps the props you don't pass</h2>
 <p>Refreshing a built component with <code>slice.setComponentProps(comp, { a })</code> updates <code>a</code> and <strong>leaves the rest as-is</strong> — omitted props are not reset to their defaults. To reset one, pass its value explicitly. (Defaults only apply at build.)</p>
+<h2 id="contextmanagersetstate-replaces-use-patch-to-merge"><code>ContextManager.setState()</code> replaces — use <code>patch()</code> to merge</h2>
+<p><code>slice.context.setState('cart', { discount: 0.1 })</code> <strong>replaces</strong> the whole state object and drops other keys. Use <code>slice.context.patch('cart', { discount: 0.1 })</code> (or a functional updater <code>(prev) =&gt; ({ ...prev, discount: 0.1 })</code>). For persisted contexts (<code>persist: true</code>), stored state also replaces <code>initialState</code> verbatim by default — pass <code>merge: true</code> (or <code>pick</code>/<code>omit</code>) when you want missing <code>initialState</code> defaults shallow-merged on hydration.</p>
 <div class="related-block" data-block-id="doc-block-8"></div>
 </div>

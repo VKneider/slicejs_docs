@@ -37,8 +37,7 @@ regardless of this flag:
 }
 ```
 
-Open it with the shortcut (`alt+shift+k` by default). The panel computes only while open —
-zero overhead otherwise.
+Open it with the shortcut (`alt+shift+k` by default) or from the unified **DevDock** (`alt+shift+d`), which also surfaces a live orphan count badge in development. The panel computes only while open — zero overhead otherwise.
 
 ## What it flags (and what it ignores)
 A component is a **candidate leak** when all of the following hold:
@@ -66,11 +65,13 @@ individual orphans look ambiguous.
 - **active** — current `activeComponents.size`.
 - **trend** — `stable` or `growing ▲`.
 
-## Programmatic API
-| Method | Signature | Notes |
+## Programmatic API & Automated Test Gates
+| Method / Helper | Signature | Notes |
 | --- | --- | --- |
-| `findOrphans` | `()` | Returns the current candidate leaks (read-only) |
-| `registerLeakExclusion` | `(predicate)` | Mark your own cached-but-detached instances as intentional |
+| `slice.controller.findOrphans` | `()` | Returns the current candidate leaks (read-only). |
+| `slice.controller.registerLeakExclusion` | `(predicate)` | Mark your own cached-but-detached instances as intentional. |
+| `slice.inspect().components.orphans` | snapshot field | JSON-serializable orphan summary exposed to DevDock, MCP (`slice_inspect_runtime`), and tests. |
+| `assertNoMemoryLeaks` / `env.assertNoOrphans` | `slicejs-web-framework/testing` & `/testing/env` | Automated leak gates for Playwright E2E/integration tests and Node integration tests (see [Testing](/Documentation/Testing)). |
 
 ```javascript title="Exclude an app-specific cache from leak detection"
 // Your own pool/cache keeps instances off-DOM on purpose.

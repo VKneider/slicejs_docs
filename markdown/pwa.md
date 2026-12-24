@@ -100,14 +100,17 @@ self.addEventListener('fetch', (event) => {
 ```
 
 List in `PRECACHE` the assets you want available offline. In production your code
-ships as bundles under `/bundles/` (hashed only when you build with
-`--hash-filenames`), so add the ones your first screen needs and bump `CACHE`
-whenever you deploy new assets.
+ships as Native ESM bundles (`slice-bundle.*` and shared split `slice-chunk.*`) under `/bundles/`
+(content-hashed with `Cache-Control: public, max-age=31536000, immutable` when you build with
+`--hash-filenames`), so add the ones your first screen needs and bump `CACHE` whenever you deploy
+new assets.
 
 The `fetch` handler in the example is cache-first for everything except
 navigations. If you keep stable bundle filenames, that means an open tab can keep
 serving the old bundle until the worker updates. Either bump `CACHE` on every
-deploy (as above), or use `--hash-filenames` so a new build produces new URLs.
+deploy (as above), or use `--hash-filenames` so a new build produces new URLs. If your site enforces
+a strict `script-src 'self'` CSP, place the registration snippet below in an external file (e.g.
+`/App/sw-register.js`) instead of an inline `<script>` tag.
 
 ## 4. Link it in the page
 Add the manifest and theme color to `App/index.html`:

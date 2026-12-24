@@ -28,13 +28,20 @@ constructor(props) {
 }
 ```
 
-## `slice.build()` returns `null` when the component isn't registered
-A missing entry in `components.js` (or a wrong `paths.components` path/type) makes `build` resolve
-to `null` — not throw. Always guard, and resync the registry.
+## `slice.build()` returns `null` when a build fails (unless you pass an Error Boundary)
+A missing entry in `components.js` (or a wrong `paths.components` path/type, or a thrown `init()`)
+makes `build` roll back and resolve to `null` by default. Guard the result, or pass Error Boundary
+options (`fallback`, `onError`, or `throwOnError: true` which throws a structured `SliceBuildError`).
 
-```javascript title="Guard the result"
-const node = await slice.build('UserCard', props);
-if (node) container.appendChild(node);   // null = not registered → run `npm run component:list`
+```javascript title="Guard the result or use an Error Boundary"
+const node = await slice.build('UserCard', props, {
+  fallback: (err) => {
+    const el = document.createElement('p');
+    el.textContent = `Could not load card (${err.phase})`;
+    return el;
+  }
+});
+if (node) container.appendChild(node);
 ```
 
 ## A computed name in `slice.build()` isn't bundled
@@ -96,6 +103,13 @@ const id = Number(params.id);   // it's a string — convert if you need a numbe
 Refreshing a built component with `slice.setComponentProps(comp, { a })` updates `a` and **leaves
 the rest as-is** — omitted props are not reset to their defaults. To reset one, pass its value
 explicitly. (Defaults only apply at build.)
+
+## `ContextManager.setState()` replaces — use `patch()` to merge
+`slice.context.setState('cart', { discount: 0.1 })` **replaces** the whole state object and drops
+other keys. Use `slice.context.patch('cart', { discount: 0.1 })` (or a functional updater
+`(prev) => ({ ...prev, discount: 0.1 })`). For persisted contexts (`persist: true`), stored state
+also replaces `initialState` verbatim by default — pass `merge: true` (or `pick`/`omit`) when you
+want missing `initialState` defaults shallow-merged on hydration.
 
 :::related
 - [Component Anatomy](/Documentation/Component-Anatomy) - The lifecycle order these gotchas come from.

@@ -19,7 +19,7 @@
 <div class="code-block" data-block-id="doc-block-2"></div>
 <p>Open the printed URL (default <code>http://localhost:3000</code>). You should see the Home section with a button that navigates to About.</p>
 <h2 id="step-1-edit-the-home-section">Step 1 — Edit the Home section</h2>
-<p>Open <code>src/Components/AppComponents/HomeSection/HomeSection.html</code> and change the heading and text. Save; the dev server reloads. The markup lives in <code>.html</code>; behavior lives in <code>.js</code>.</p>
+<p>Open <code>src/Components/AppComponents/HomeSection/HomeSection.html</code> and change the heading and text. Save; <code>.html</code>/<code>.js</code> edits reload automatically, and <code>.css</code> edits hot-swap in place without losing UI state. The markup lives in <code>.html</code>; behavior lives in <code>.js</code>.</p>
 <h2 id="step-2-add-a-new-section-component">Step 2 — Add a new section component</h2>
 <div class="code-block" data-block-id="doc-block-3"></div>
 <p>This creates <code>src/Components/AppComponents/ContactSection/</code> with <code>.js</code>, <code>.html</code>, <code>.css</code>, and registers it in <code>components.js</code>. (Run <code>slice component create</code> with no arguments to be prompted for the name and category instead.)</p>
@@ -29,10 +29,10 @@
 <div class="code-block" data-block-id="doc-block-4"></div>
 <div class="code-block" data-block-id="doc-block-5"></div>
 <h2 id="step-4-add-the-route">Step 4 — Add the route</h2>
-<p>Add the path in <code>src/routes.js</code>. Every section URL maps to <code>AppShell</code>:</p>
+<p>Add the section as a child route of <code>AppShell</code> in <code>src/routes.js</code> (the index child uses <code>path: ''</code>):</p>
 <div class="code-block" data-block-id="doc-block-6"></div>
 <h2 id="step-5-wire-it-into-the-shell">Step 5 — Wire it into the shell</h2>
-<p>In <code>AppShell.js</code>, add the section to the <code>MultiRoute</code> and a navbar item:</p>
+<p>In <code>AppShell.js</code>, point <code>MultiRoute</code> at <code>parentPath: '/'</code> so it reads the <code>children</code> directly from <code>src/routes.js</code> (zero duplicated route tables), and add a navbar item:</p>
 <div class="code-block" data-block-id="doc-block-7"></div>
 <p>Add <code>{ text: 'Contact', path: '/contact' }</code> to the navbar <code>items</code> array in the same file.</p>
 <div class="callout-block" data-block-id="doc-block-8"></div>

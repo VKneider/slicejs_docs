@@ -5,7 +5,7 @@ navLabel: Component Styles
 section: Guides
 group: ''
 order: 60
-description: How to write a component's CSS so it stays encapsulated — scope every selector under the component tag, declare an explicit host display, and prefix keyframes.
+description: Keep component CSS encapsulated: scope every selector under the component tag, declare host display, and prefix keyframes.
 component: ComponentStylesDocumentation
 tags: [css, styles, scoping, encapsulation, display, keyframes]
 ---
@@ -117,6 +117,7 @@ Only reach for a global class when you genuinely `document.body.appendChild(...)
 
 ## Related
 
-- [Themes](/Documentation/Themes) — the CSS variable tokens (`--primary-color`,
-  `--font-primary-color`, …) your scoped component styles should use instead of hard-coded
-  colors, so components follow the active theme.
+- [Themes](/Documentation/Themes) — use the three-tier `--slice-*` design tokens (`--slice-brand`,
+  `--slice-surface-0`, `--slice-text-primary`, plus legacy aliases) and `[data-slice-theme="Dark"]`
+  selectors instead of hard-coded colors. During `slice dev`, edits to component, global, and theme
+  CSS hot-swap in place without reloading the page.

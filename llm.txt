@@ -1262,16 +1262,16 @@ const createHero = async () => {
     });
 
     const secondary = await slice.build('Button', {
-      value: 'Explore Components',
+      value: 'Testing Trophy',
       onClick: async () => {
-        await slice.router.navigate('/Documentation/Visual');
+        await slice.router.navigate('/Documentation/Testing');
       }
     });
 
     const cli = await slice.build('Button', {
       value: 'CLI Commands',
       onClick: async () => {
-        await slice.router.navigate('/Documentation/Commands');
+        await slice.router.navigate('/Documentation/CLI');
       }
     });
 
@@ -1284,8 +1284,8 @@ const createHero = async () => {
     const stats = [
       { label: 'Component types', value: '3' },
       { label: 'Core lifecycle methods', value: '3' },
-      { label: 'Built-in services', value: '5' },
-      { label: 'Routing modes', value: '2' }
+      { label: 'Testing Trophy layers', value: '3' },
+      { label: 'Native ESM bundling', value: 'Zero eval' }
     ];
 
     stats.forEach((stat) => {
@@ -1444,22 +1444,22 @@ const createToolingCards = () => {
   const tools = [
     {
       title: 'Slice CLI',
-      description: 'Initialize projects, manage components, and run dev servers.',
-      path: '/Documentation/Commands'
+      description: 'Native ESM esbuild bundler, live-reload HMR, static export, doctor, lint, and typecheck.',
+      path: '/Documentation/CLI'
     },
     {
-      title: 'Documentation & AGENTS',
-      description: 'Category guides, component READMEs, event docs and agent instructions.',
-      path: '/Documentation/Documentation-System'
+      title: 'Testing Trophy',
+      description: 'Fast Node integration (createSliceTestEnv), real-browser Playwright mount(), and E2E.',
+      path: '/Documentation/Testing'
     },
     {
-      title: 'sliceConfig.json',
-      description: 'Configure themes, styles, routes, and structural services.',
-      path: '/Documentation/Configuration/sliceConfig'
+      title: 'DevTools & DevDock',
+      description: 'Unified DevDock (Alt+Shift+D), Logger v2, Leak Inspector, slice.inspect(), and MCP bridge.',
+      path: '/Documentation/DevTools'
     },
     {
-      title: 'Themes',
-      description: 'Customize themes, set defaults, and build your own palettes.',
+      title: 'Themes & Design Tokens',
+      description: 'Three-tier --slice-* token system, strict-CSP anti-FOUC boot, and custom themes.',
       path: '/Documentation/Themes'
     }
   ];
@@ -2315,13 +2315,20 @@ constructor(props) {
 }
 ```
 
-## `slice.build()` returns `null` when the component isn't registered
-A missing entry in `components.js` (or a wrong `paths.components` path/type) makes `build` resolve
-to `null` — not throw. Always guard, and resync the registry.
+## `slice.build()` returns `null` when a build fails (unless you pass an Error Boundary)
+A missing entry in `components.js` (or a wrong `paths.components` path/type, or a thrown `init()`)
+makes `build` roll back and resolve to `null` by default. Guard the result, or pass Error Boundary
+options (`fallback`, `onError`, or `throwOnError: true` which throws a structured `SliceBuildError`).
 
-```javascript title="Guard the result"
-const node = await slice.build('UserCard', props);
-if (node) container.appendChild(node);   // null = not registered → run `npm run component:list`
+```javascript title="Guard the result or use an Error Boundary"
+const node = await slice.build('UserCard', props, {
+  fallback: (err) => {
+    const el = document.createElement('p');
+    el.textContent = `Could not load card (${err.phase})`;
+    return el;
+  }
+});
+if (node) container.appendChild(node);
 ```
 
 ## A computed name in `slice.build()` isn't bundled
@@ -2383,6 +2390,13 @@ const id = Number(params.id);   // it's a string — convert if you need a numbe
 Refreshing a built component with `slice.setComponentProps(comp, { a })` updates `a` and **leaves
 the rest as-is** — omitted props are not reset to their defaults. To reset one, pass its value
 explicitly. (Defaults only apply at build.)
+
+## `ContextManager.setState()` replaces — use `patch()` to merge
+`slice.context.setState('cart', { discount: 0.1 })` **replaces** the whole state object and drops
+other keys. Use `slice.context.patch('cart', { discount: 0.1 })` (or a functional updater
+`(prev) => ({ ...prev, discount: 0.1 })`). For persisted contexts (`persist: true`), stored state
+also replaces `initialState` verbatim by default — pass `merge: true` (or `pick`/`omit`) when you
+want missing `initialState` defaults shallow-merged on hydration.
 
 :::related
 - [Component Anatomy](/Documentation/Component-Anatomy) - The lifecycle order these gotchas come from.
@@ -3843,7 +3857,7 @@ button that navigates to About.
 
 ## Step 1 — Edit the Home section
 Open `src/Components/AppComponents/HomeSection/HomeSection.html` and change the heading and text.
-Save; the dev server reloads. The markup lives in `.html`; behavior lives in `.js`.
+Save; `.html`/`.js` edits reload automatically, and `.css` edits hot-swap in place without losing UI state. The markup lives in `.html`; behavior lives in `.js`.
 
 ## Step 2 — Add a new section component
 ```bash title="Scaffold a component"
@@ -3891,30 +3905,32 @@ customElements.define('slice-contact-section', ContactSection);
 ```
 
 ## Step 4 — Add the route
-Add the path in `src/routes.js`. Every section URL maps to `AppShell`:
+Add the section as a child route of `AppShell` in `src/routes.js` (the index child uses `path: ''`):
 
 ```javascript title="src/routes.js"
 const routes = [
-  { path: '/',        component: 'AppShell', metadata: { title: 'Home' } },
-  { path: '/about',   component: 'AppShell', metadata: { title: 'About' } },
-  { path: '/contact', component: 'AppShell', metadata: { title: 'Contact' } },
-  { path: '/404',     component: 'NotFound', metadata: { title: 'Not Found' } }
+  {
+    path: '/',
+    component: 'AppShell',
+    children: [
+      { path: '',         component: 'HomeSection',    metadata: { title: 'Home' } },
+      { path: '/about',   component: 'AboutSection',   metadata: { title: 'About' } },
+      { path: '/contact', component: 'ContactSection', metadata: { title: 'Contact' } }
+    ]
+  },
+  { path: '/404', component: 'NotFound', metadata: { title: 'Not Found' } }
 ];
 
 export default routes;
 ```
 
 ## Step 5 — Wire it into the shell
-In `AppShell.js`, add the section to the `MultiRoute` and a navbar item:
+In `AppShell.js`, point `MultiRoute` at `parentPath: '/'` so it reads the `children` directly from `src/routes.js` (zero duplicated route tables), and add a navbar item:
 
 ```javascript title="AppShell.js (inside init)"
 const content = await slice.build('MultiRoute', {
   sliceId: 'app-content',
-  routes: [
-    { path: '/',        component: 'HomeSection' },
-    { path: '/about',   component: 'AboutSection' },
-    { path: '/contact', component: 'ContactSection' }
-  ]
+  parentPath: '/'
 });
 ```
 
@@ -4059,8 +4075,7 @@ regardless of this flag:
 }
 ```
 
-Open it with the shortcut (`alt+shift+k` by default). The panel computes only while open —
-zero overhead otherwise.
+Open it with the shortcut (`alt+shift+k` by default) or from the unified **DevDock** (`alt+shift+d`), which also surfaces a live orphan count badge in development. The panel computes only while open — zero overhead otherwise.
 
 ## What it flags (and what it ignores)
 A component is a **candidate leak** when all of the following hold:
@@ -4088,11 +4103,13 @@ individual orphans look ambiguous.
 - **active** — current `activeComponents.size`.
 - **trend** — `stable` or `growing ▲`.
 
-## Programmatic API
-| Method | Signature | Notes |
+## Programmatic API & Automated Test Gates
+| Method / Helper | Signature | Notes |
 | --- | --- | --- |
-| `findOrphans` | `()` | Returns the current candidate leaks (read-only) |
-| `registerLeakExclusion` | `(predicate)` | Mark your own cached-but-detached instances as intentional |
+| `slice.controller.findOrphans` | `()` | Returns the current candidate leaks (read-only). |
+| `slice.controller.registerLeakExclusion` | `(predicate)` | Mark your own cached-but-detached instances as intentional. |
+| `slice.inspect().components.orphans` | snapshot field | JSON-serializable orphan summary exposed to DevDock, MCP (`slice_inspect_runtime`), and tests. |
+| `assertNoMemoryLeaks` / `env.assertNoOrphans` | `slicejs-web-framework/testing` & `/testing/env` | Automated leak gates for Playwright E2E/integration tests and Node integration tests (see [Testing](/Documentation/Testing)). |
 
 ```javascript title="Exclude an app-specific cache from leak detection"
 // Your own pool/cache keeps instances off-DOM on purpose.
@@ -6151,9 +6168,10 @@ Only reach for a global class when you genuinely `document.body.appendChild(...)
 
 ## Related
 
-- [Themes](/Documentation/Themes) — the CSS variable tokens (`--primary-color`,
-  `--font-primary-color`, …) your scoped component styles should use instead of hard-coded
-  colors, so components follow the active theme.
+- [Themes](/Documentation/Themes) — use the three-tier `--slice-*` design tokens (`--slice-brand`,
+  `--slice-surface-0`, `--slice-text-primary`, plus legacy aliases) and `[data-slice-theme="Dark"]`
+  selectors instead of hard-coded colors. During `slice dev`, edits to component, global, and theme
+  CSS hot-swap in place without reloading the page.
 
 === markdown/project-architecture/refreshing-component-data.md ===
 # Refreshing Component Data
@@ -7017,14 +7035,17 @@ self.addEventListener('fetch', (event) => {
 ```
 
 List in `PRECACHE` the assets you want available offline. In production your code
-ships as bundles under `/bundles/` (hashed only when you build with
-`--hash-filenames`), so add the ones your first screen needs and bump `CACHE`
-whenever you deploy new assets.
+ships as Native ESM bundles (`slice-bundle.*` and shared split `slice-chunk.*`) under `/bundles/`
+(content-hashed with `Cache-Control: public, max-age=31536000, immutable` when you build with
+`--hash-filenames`), so add the ones your first screen needs and bump `CACHE` whenever you deploy
+new assets.
 
 The `fetch` handler in the example is cache-first for everything except
 navigations. If you keep stable bundle filenames, that means an open tab can keep
 serving the old bundle until the worker updates. Either bump `CACHE` on every
-deploy (as above), or use `--hash-filenames` so a new build produces new URLs.
+deploy (as above), or use `--hash-filenames` so a new build produces new URLs. If your site enforces
+a strict `script-src 'self'` CSP, place the registration snippet below in an external file (e.g.
+`/App/sw-register.js`) instead of an inline `<script>` tag.
 
 ## 4. Link it in the page
 Add the manifest and theme color to `App/index.html`:

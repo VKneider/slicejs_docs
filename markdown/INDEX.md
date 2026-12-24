@@ -1,56 +1,25 @@
 # Markdown Documentation Index
 
+All framework documentation pages live under `markdown/` (`getting-started/`, `project-architecture/`, and top-level guides). See [`AGENTS.md`](../AGENTS.md) and [`parser/MARKDOWN-CONTRACT.md`](../parser/MARKDOWN-CONTRACT.md) for the authoritative contract.
+
 ## Authoring Checklist
 
-When adding a new documentation page, use this quick checklist:
+When adding a new documentation page:
 
-1. Create markdown file under `markdown/` with front matter.
-2. Run parser from workspace root:
-   - `node slicejs_docs/parser/index.js`
-3. Verify generated component folder exists in `src/Components/AppComponents/`.
-4. Register page manually in:
-   - `src/Components/AppComponents/DocumentationPage/documentationRoutes.js`
-   - `src/routes.js`
-   - `src/Components/components.js`
-5. Confirm page appears in TreeView and opens without 404.
+1. Create the Markdown file under `markdown/` with required front matter (`title`, `route`, `navLabel`, `section`, `group`, `order`, `description` ≤ 160 chars, `component`, `tags`). Keep callouts (`:::tip`, `:::warning`, `:::note`) to at most 3 per page.
+2. Add the child route to `src/routes.js` and update the page count in `parser/tests/routes.test.js` (respecting the IA budget: 7 sections, ≤ 12 pages/section, ≤ 60 total).
+3. Run the generator and registries:
+   - `pnpm docs:generate` (generates page components, `docsIndex.js`, `documentationRoutes.js`, `seo.json`, `sitemap.xml`)
+   - `npx slice docs generate` (registers the new component in `src/Components/components.js`, `AGENTS.md` inventories, and types)
+   - `pnpm docs:llm` (rebuilds `llm.txt`)
+4. Generate and verify OG cards: `pnpm og:generate && pnpm og:check`.
+5. Run `pnpm test` and `pnpm build` before committing.
 
-:::warning
-`docsIndex.js` is generated from markdown metadata, but TreeView and router wiring are still manual.
-:::
+## Hand-authored pages (`generate: false`)
 
-## Generated from markdown
+Most pages are generated directly from `markdown/`. Only a small set stays hand-authored (marked `generate: false` in front matter) and must be updated alongside their `.md` source:
 
-- EventManagerDocumentation
-  - Source: markdown/example.md
-- MultiRouteDocumentation
-  - Source: markdown/components/multi-route.md
-
-## Markdown candidates
-
-- ContextManagerDocumentation
-  - Source: src/Components/AppComponents/ContextManagerDocumentation/ContextManagerDocumentation.js
-  - Reason: Details-based FAQ can map to :::details blocks
-- RouterGuardsDocumentation
-  - Source: src/Components/AppComponents/RouterGuardsDocumentation/RouterGuardsDocumentation.js
-  - Reason: Details-based FAQ can map to :::details blocks
-- RoutingDocumentation
-  - Source: src/Components/AppComponents/RoutingDocumentation/RoutingDocumentation.js
-  - Reason: Details-based FAQ can map to :::details blocks
-- ServiceDocumentation
-  - Source: src/Components/AppComponents/ServiceDocumentation/ServiceDocumentation.js
-  - Reason: Details-based FAQ can map to :::details blocks
-- StructuralDocumentation
-  - Source: src/Components/AppComponents/StructuralDocumentation/StructuralDocumentation.js
-  - Reason: Details-based FAQ can map to :::details blocks
-- TheBuildMethod
-  - Source: src/Components/AppComponents/TheBuildMethod/TheBuildMethod.js
-  - Reason: Details-based FAQ can map to :::details blocks
-- VisualDocumentation
-  - Source: src/Components/AppComponents/VisualDocumentation/VisualDocumentation.js
-  - Reason: Details-based FAQ can map to :::details blocks
-
-## Requires custom blocks
-
-- RoutingDocumentation
-  - Source: src/Components/AppComponents/RoutingDocumentation/RoutingDocumentation.js
-  - Reason: Interactive MultiRoute demo likely needs :::component or :::html block
+- `Documentation` (`markdown/documentation-overview.md`)
+- `ThemesDocumentation` (`markdown/themes.md`)
+- `VisualDocumentation` (`markdown/getting-started/visual-components.md`)
+- `WhatIsSlice` (`markdown/what-is-slice.md`)

@@ -18,7 +18,7 @@
 <h2 id="enable">Enable</h2>
 <p>The Leak Inspector lives under the <code>debugger</code> config and is <strong>always off in production</strong>, regardless of this flag:</p>
 <div class="code-block" data-block-id="doc-block-2"></div>
-<p>Open it with the shortcut (<code>alt+shift+k</code> by default). The panel computes only while open — zero overhead otherwise.</p>
+<p>Open it with the shortcut (<code>alt+shift+k</code> by default) or from the unified <strong>DevDock</strong> (<code>alt+shift+d</code>), which also surfaces a live orphan count badge in development. The panel computes only while open — zero overhead otherwise.</p>
 <h2 id="what-it-flags-and-what-it-ignores">What it flags (and what it ignores)</h2>
 <p>A component is a <strong>candidate leak</strong> when all of the following hold:</p>
 <ul><li>it is registered in <code>slice.controller.activeComponents</code>, and</li><li>it is an <code>HTMLElement</code> <strong>detached</strong> from the live DOM (<code>isConnected === false</code>), and</li><li>it is <strong>not intentionally cached</strong>.</li></ul>
@@ -27,7 +27,7 @@
 <p>The panel also tracks <code>activeComponents.size</code> over time and shows a <strong>trend</strong> marker — a count that only ever grows across navigations is the signal of an accumulation leak even when individual orphans look ambiguous.</p>
 <h2 id="the-panel">The panel</h2>
 <ul><li><strong>orphans</strong> — each candidate with its component name, <code>sliceId</code>, why it was flagged, and the <code>parentComponent</code> retain chain. A per-row <strong>destroy</strong> action calls <code>destroyComponent</code> so you can confirm a suspect frees cleanly.</li><li><strong>active</strong> — current <code>activeComponents.size</code>.</li><li><strong>trend</strong> — <code>stable</code> or <code>growing ▲</code>.</li></ul>
-<h2 id="programmatic-api">Programmatic API</h2>
+<h2 id="programmatic-api-automated-test-gates">Programmatic API &amp; Automated Test Gates</h2>
 <div class="table-block" data-block-id="doc-block-4"></div>
 <div class="code-block" data-block-id="doc-block-5"></div>
 <h2 id="fixing-a-leak">Fixing a leak</h2>
