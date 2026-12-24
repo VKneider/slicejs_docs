@@ -109,7 +109,18 @@ that esbuild resolves the whole graph. That is what `slice build` is for.
 tooling once with `slice setup lint --with-types`.
 :::
 
-## 4. Documentation is part of the loop
+## 4. Test your app (Testing Trophy)
+
+Slice prioritizes **Integration** and **E2E** tests alongside fast **Unit** tests:
+
+- **Unit (`node:test` / Vitest):** test pure `src/lib/` utilities and DOM-free `Service/` classes directly via ESM imports.
+- **Fast Node Integration (`slicejs-web-framework/testing/env`):** use `createSliceTestEnv({ projectRoot })` to mount Visual components, singleton Services, `ContextManager`, `EventManager`, and `Translator` together from disk without starting a browser (`dom: 'auto'` uses `happy-dom` → `jsdom` → built-in zero-dependency `'lite'` shim), asserting zero leaks (`assertNoOrphans()`) and zero runtime errors (`assertNoErrors()`).
+- **Real-Browser Component Integration (`slicejs-web-framework/testing/playwright`):** use `createSlicePlaywrightTest(baseTest, { projectRoot })` for an isolated `mount()` fixture in Chromium with automatic leak and runtime-error teardown checks.
+- **Full-App E2E (`slicejs-web-framework/testing` + Playwright):** drive critical user journeys (including production `slice build` / `slice start`) with `waitForSliceApp(page)`, `waitForRoute(page, path)`, `assertNoMemoryLeaks(page)`, and `assertNoRuntimeErrors(page)` — never `waitForTimeout` sleeps.
+
+See [API Reference](/Documentation/API-Reference) for the full testing helper signatures.
+
+## 5. Documentation is part of the loop
 
 ```bash
 slice docs generate          # AGENTS inventory + declarations + docs/events/
@@ -122,7 +133,7 @@ slice docs check             # CI drift gate
 scaffolded project. Update the Markdown and the component `README.md` when behavior changes; see
 [Documentation & AGENTS.md](/Documentation/Documentation-System).
 
-## 5. Build and serve
+## 6. Build and serve
 
 ```bash
 slice build     # bundles + dist/

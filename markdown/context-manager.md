@@ -66,9 +66,9 @@ panel is designed to stay in sync without it.
 | `persist` | `boolean` | `false` | Saves state to browser storage (`localStorage` or `sessionStorage`). |
 | `storage` | `'local' \| 'session'` | `'local'` | Choose `localStorage` (persistent) or `sessionStorage` (tab-scoped). |
 | `storageKey` | `string` | `slice_context_<name>` | Override persistence key. |
-| `merge` | `boolean` | `true` | Shallow-merges persisted plain objects onto `initialState` so new schema fields keep their defaults after deploys. Set `false` to replace verbatim. |
+| `merge` | `boolean` | `false` (auto `true` with `pick`/`omit`) | When `true`, shallow-merges persisted plain objects onto `initialState` so new schema fields keep their defaults after deploys. Defaults to `false` to preserve verbatim replacement for persisted records. |
 | `version` | `number` | `undefined` | Schema version stored alongside persisted state. When stored version differs and `migrate` is omitted, falls back cleanly to `initialState`. |
-| `migrate` | `(persisted, fromVersion) => next` | `undefined` | Upgrades older persisted payloads to the current schema before merging onto `initialState`. |
+| `migrate` | `(persisted, fromVersion) => next` | `undefined` | Upgrades older persisted payloads to the current schema on hydration. |
 | `pick` | `string[]` | `undefined` | Persist only the listed top-level keys. |
 | `omit` | `string[]` | `undefined` | Exclude the listed top-level keys from persistence (e.g. `isLoading`, temporary errors). |
 | `syncTabs` | `boolean` | `false` | Subscribes to `window` `storage` events (for `storage: 'local'`) to keep state synchronized across open tabs; cleaned up on `destroy()`. |

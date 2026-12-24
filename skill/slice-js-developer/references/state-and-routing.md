@@ -104,7 +104,7 @@ Subscribe **only in `init()`** — never in setters or the constructor.
 
 | Method | Signature | Notes |
 | --- | --- | --- |
-| `create` | `(name, initialState?, opts?)` | `opts: { persist?, storage?: 'local'\|'session', storageKey?, merge?: true, version?, migrate?, pick?, omit?, syncTabs? }` |
+| `create` | `(name, initialState?, opts?)` | `opts: { persist?, storage?: 'local'\|'session', storageKey?, merge?: boolean, version?, migrate?, pick?, omit?, syncTabs? }` (`merge` defaults to `false`, auto-`true` with `pick`/`omit`) |
 | `getState` | `(name)` | snapshot |
 | `setState` | `(name, objectOrUpdater)` | **REPLACES** the whole state (`context.state = next`). A partial object **drops the other fields** — use `(prev) => ({ ...prev, … })` to merge |
 | `patch` | `(name, partial)` | first-level **merge** (keeps the other fields) — the ergonomic "update one field" case |

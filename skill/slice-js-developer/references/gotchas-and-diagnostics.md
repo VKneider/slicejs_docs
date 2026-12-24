@@ -212,7 +212,7 @@ Common lifecycle bugs map: `Cannot read 'querySelector' of null` → query ran b
 
 ## Testing & official app-ready contract (Testing Trophy)
 
-Slice follows the **Testing Trophy** — prioritizing **Integration** and **E2E** tests alongside lightweight **Unit** tests and static checks (`slice doctor && slice lint && slice typecheck`):
+For complete copy-pasteable snippets, layer decision matrix, and the anti-flake checklist, read **`references/testing.md`**. Slice follows the **Testing Trophy** — prioritizing **Integration** and **E2E** tests alongside lightweight **Unit** tests and static checks (`slice doctor && slice lint && slice typecheck`):
 
 1. **Unit tests (`node:test` / Vitest, ~1 ms):** keep domain logic, mappers, validators, and DOM-free `Service/` classes as plain ESM and import them directly.
 2. **Integration tests — Mode A: Fast Node Fake-DOM (`slicejs-web-framework/testing/env`):**

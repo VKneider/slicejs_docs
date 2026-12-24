@@ -20,6 +20,7 @@
     "references/documentation.md",
     "references/gotchas-and-diagnostics.md",
     "references/state-and-routing.md",
+    "references/testing.md",
     "references/translator.md",
     "references/visual-catalog.md",
     "scripts/_lib.mjs",
