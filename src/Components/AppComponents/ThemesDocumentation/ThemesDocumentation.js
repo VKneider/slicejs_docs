@@ -50,25 +50,26 @@ const themeToggleButton = await slice.build('Button', {
       const cssVarsExample = await slice.build('CodeVisualizer', {
          language: 'css',
          value: `:root {
-  /* Tier 1 — System tokens */
-  --slice-brand: #0066ff;
-  --slice-surface-0: #ffffff;
-  --slice-surface-1: #f8fafc;
-  --slice-border-default: #e2e8f0;
-  --slice-text-primary: #0f172a;
-  --slice-text-secondary: #475569;
+  /* Tier 1 — Required color tokens */
+  --primary-color: #2563eb;
+  --primary-color-rgb: 37, 99, 235;
+  --primary-background-color: #ffffff;
+  --secondary-background-color: #f8fafc;
+  --font-primary-color: #0f172a;
+  --font-secondary-color: #475569;
+
+  /* Tier 1 — System structural tokens (--slice-*) */
+  --slice-surface: var(--primary-background-color);
+  --slice-surface-raised: var(--secondary-background-color);
+  --slice-border-color: rgba(var(--primary-color-rgb), 0.16);
+  --slice-radius-md: 8px;
   --slice-density: 1;
+  --slice-control-height-md: calc(2.5rem * var(--slice-density));
 
   /* Tier 2 — Family tokens */
-  --slice-field-height: 2.5rem;
-  --slice-field-radius: 0.5rem;
-  --slice-action-radius: 0.5rem;
-  --slice-overlay-bg: rgba(15, 23, 42, 0.5);
-
-  /* Legacy compatibility tokens */
-  --primary-color: var(--slice-brand);
-  --primary-background-color: var(--slice-surface-0);
-  --font-primary-color: var(--slice-text-primary);
+  --slice-field-shadow: none;
+  --slice-action-border-color: transparent;
+  --slice-action-shadow: none;
 }`
       });
       this.querySelector('.css-vars-example').appendChild(cssVarsExample);
@@ -76,19 +77,31 @@ const themeToggleButton = await slice.build('Button', {
       const customThemeExample = await slice.build('CodeVisualizer', {
          language: 'css',
          value: `/* src/public/Themes/MyCustomTheme.css */
+/* Base structural tokens live in sliceStyles.css; override colors and any --slice-* token here. */
 :root {
-  --slice-brand: #9333ea;
-  --slice-surface-0: #fefbff;
-  --slice-surface-1: #f5f0ff;
-  --slice-border-default: #e9d5ff;
-  --slice-text-primary: #1a0b2e;
-  --slice-text-secondary: #6b46c1;
+  --primary-color: #9333ea;
+  --primary-color-rgb: 147, 51, 234;
+  --primary-background-color: #fefbff;
+  --primary-color-contrast: #ffffff;
+  --primary-color-shade: #7c3aed;
 
-  --primary-color: var(--slice-brand);
-  --primary-background-color: var(--slice-surface-0);
   --secondary-color: #10b981;
-  --font-primary-color: var(--slice-text-primary);
-  --font-secondary-color: var(--slice-text-secondary);
+  --secondary-background-color: #f5f0ff;
+  --secondary-color-contrast: #ffffff;
+  --tertiary-background-color: #ede9fe;
+
+  --font-primary-color: #1a0b2e;
+  --font-secondary-color: #6b46c1;
+
+  --success-color: #059669;
+  --warning-color: #f59e0b;
+  --danger-color: #dc2626;
+  --medium-color: #94a3b8;
+  --disabled-color: #e2e8f0;
+
+  /* Optional structural skin overrides */
+  --slice-surface-raised: #ffffff;
+  --slice-radius-md: 10px;
 }`
       });
       this.querySelector('.custom-theme-example').appendChild(customThemeExample);

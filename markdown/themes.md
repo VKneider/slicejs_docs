@@ -32,7 +32,7 @@ Slice.js organizes theme variables into three layers:
 
 ## Theme Structure
 
-Themes live in `src/public/Themes/` as one CSS file per theme (`Light.css`, `Dark.css`, `Slice.css`). Each file exports its tokens under `:root`, plus optional responsive `@media` overrides for coarse touch pointers, compact viewports, and reduced motion. The theme name passed to `slice.setTheme()` matches the file name without `.css`.
+Themes live in `src/public/Themes/` as one CSS file per theme (`Light.css`, `Dark.css`, `Slice.css`). Base structural `--slice-*` defaults, `[data-slice-density]`, touch ergonomics, and reduced-motion rules also live in `src/public/Styles/sliceStyles.css` (loaded first by `StylesManager`), so even a minimal custom theme defining only the 15 required color variables inherits the full geometry and accessibility rhythm out of the box. The active theme is injected after `sliceStyles.css` and can override any token. The theme name passed to `slice.setTheme()` matches the file name without `.css`.
 
 ## Required Theme Color Variables (15)
 

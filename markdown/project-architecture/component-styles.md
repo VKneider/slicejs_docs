@@ -27,10 +27,10 @@ Root every selector at the component's custom-element tag, never a bare class. T
 whatever the component registers with `customElements.define('slice-...')`.
 
 ```css title="MyCard.css"
-/* ❌ leaks: every .card-title anywhere on the page is restyled */
+/* Avoid (leaks): every .card-title anywhere on the page is restyled */
 .card-title { font-size: 1.25rem; }
 
-/* ✅ encapsulated: only inside <slice-my-card> */
+/* Recommended (encapsulated): only inside <slice-my-card> */
 slice-my-card .card-title { font-size: 1.25rem; }
 ```
 
@@ -84,8 +84,8 @@ override it (`slice-my-card { display: flex }` in your app styles). Declaring a 
 waiting to happen — prefix every keyframe.
 
 ```css
-/* ❌ */ @keyframes spin { ... }
-/* ✅ */ @keyframes slice_my_card_spin { ... }
+/* Avoid */ @keyframes spin { ... }
+/* Recommended */ @keyframes slice_my_card_spin { ... }
 ```
 
 ## The one exception: elements you move to the body
@@ -117,7 +117,8 @@ Only reach for a global class when you genuinely `document.body.appendChild(...)
 
 ## Related
 
-- [Themes](/Documentation/Themes) — use the three-tier `--slice-*` design tokens (`--slice-brand`,
-  `--slice-surface-0`, `--slice-text-primary`, plus legacy aliases) and `[data-slice-theme="Dark"]`
-  selectors instead of hard-coded colors. During `slice dev`, edits to component, global, and theme
-  CSS hot-swap in place without reloading the page.
+- [Themes](/Documentation/Themes) — use the three-tier `--slice-*` design tokens (`--primary-color`,
+  `--slice-surface`, `--slice-surface-raised`, `--font-primary-color`, `--slice-border-color`,
+  `--slice-radius-md`) and `[data-slice-theme="Dark"]` selectors instead of hard-coded colors.
+  During `slice dev`, edits to component, global, and theme CSS hot-swap in place without reloading
+  the page.

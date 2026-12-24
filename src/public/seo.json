@@ -12,8 +12,8 @@
   },
   "routes": {
     "/": {
-      "title": "Slice.js Web Framework",
-      "description": "Build web apps one slice at a time. Official documentation for Slice.js, a lightweight web framework built on native Web Components. No build step required.",
+      "title": "Slice.js — Native Web Components Framework",
+      "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs. Build your web app one slice at a time.",
       "robots": {
         "index": true,
         "follow": true
@@ -27,7 +27,7 @@
           "@type": "WebSite",
           "name": "Slice.js",
           "url": "https://slicejs.com",
-          "description": "Build web apps one slice at a time. Official documentation for Slice.js, a lightweight web framework built on native Web Components. No build step required."
+          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs. Build your web app one slice at a time."
         }
       ]
     },
@@ -40,13 +40,13 @@
           "@type": "WebSite",
           "name": "Slice.js",
           "url": "https://slicejs.com",
-          "description": "Build web apps one slice at a time. Official documentation for Slice.js, a lightweight web framework built on native Web Components. No build step required."
+          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs. Build your web app one slice at a time."
         }
       ]
     },
     "/Documentation": {
       "title": "Documentation | Slice.js",
-      "description": "The documentation landing page for Slice.js.",
+      "description": "The documentation hub for Slice.js — guides, SRP architecture, reusable components, CLI, and MCP.",
       "robots": {
         "index": true,
         "follow": true
@@ -55,7 +55,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-11-18",
+        "lastmod": "2026-12-24",
         "priority": "0.9",
         "changefreq": "monthly"
       },
@@ -63,7 +63,7 @@
         {
           "@type": "TechArticle",
           "headline": "Documentation | Slice.js",
-          "description": "The documentation landing page for Slice.js.",
+          "description": "The documentation hub for Slice.js — guides, SRP architecture, reusable components, CLI, and MCP.",
           "url": "https://slicejs.com/Documentation",
           "author": {
             "@type": "Organization",
@@ -73,7 +73,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-11-18"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -279,7 +279,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-11-18",
+        "lastmod": "2026-12-24",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -297,7 +297,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-11-18"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -769,7 +769,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-11-18",
+        "lastmod": "2026-12-24",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -787,7 +787,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-11-18"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -881,7 +881,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-11-18",
+        "lastmod": "2026-12-24",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -899,7 +899,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-11-18"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -1347,7 +1347,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-11-18",
+        "lastmod": "2026-12-24",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -1365,7 +1365,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-11-18"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -1459,7 +1459,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-11-18",
+        "lastmod": "2026-12-24",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -1477,7 +1477,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-11-18"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -2862,7 +2862,7 @@
           "@type": "WebSite",
           "name": "Slice.js",
           "url": "https://slicejs.com",
-          "description": "Build web apps one slice at a time. Official documentation for Slice.js, a lightweight web framework built on native Web Components. No build step required."
+          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs. Build your web app one slice at a time."
         }
       ]
     }
