@@ -24,8 +24,18 @@ Call `slice.router.start()` after registering guards to ensure they are active b
 ## Guard API
 | Method | Signature | Can block | Notes |
 | --- | --- | --- | --- |
-| `beforeEach` | `(to, from, next) => void` | yes | Call `next()` to continue or redirect. |
-| `afterEach` | `(to, from) => void` | no | Runs after navigation completes. |
+| `beforeEach` | `(to, from, next) => void \| boolean \| string \| { path, replace? }` | yes | Composable array (runs in registration order). Returns unsubscribe function; accepts `{ component }` for auto-cleanup. |
+| `beforeLeave` | `(to, from, next) => void \| boolean \| string \| { path, replace? }` | yes | Runs before leaving the current route on `navigate()` and `popstate` (e.g., unsaved forms). Returns unsubscribe; accepts `{ component }`. |
+| `afterEach` | `(to, from) => void` | no | Composable array running after navigation completes. Returns unsubscribe; accepts `{ component }`. |
+
+```javascript title="Unsaved changes guard with automatic cleanup"
+const off = slice.router.beforeLeave(
+  () => (this.hasUnsavedChanges ? false : true),
+  { component: this }
+);
+```
+
+Navigation rendering coalesces deterministically via microtasks (`queueMicrotask`), preserves/restores scroll positions across `popstate` (`sliceConfig.router.scrollBehavior: 'auto' | 'none'`), and supports optional View Transitions (`sliceConfig.router.viewTransitions: true`, respecting `prefers-reduced-motion`). Use `await slice.router.whenIdle()` and `await window.__SLICE_APP_READY__` (or `slicejs-web-framework/testing`) in E2E tests instead of fixed sleeps.
 
 :::compare left="beforeEach — gate" right="afterEach — observer" leftTone="accent" rightTone="info"
 Can cancel, redirect or continue. Use it for auth, feature flags and canonical paths. Every path through the guard must call `next()`.

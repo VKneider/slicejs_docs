@@ -47,8 +47,8 @@ slice build
 ```text
 dist/
   App/                 # shell: index.html, index.js, style.css
-  bundles/             # runtime bundles + bundle.config.json
-  Slice/Slice.js       # self-contained runtime
+  bundles/             # native ESM bundles (slice-bundle.*.<hash>.js), split chunks (slice-chunk.*.<hash>.js) & bundle.config.json
+  Slice/Slice.js       # self-contained runtime (strict CSP: zero new Function)
   public/              # Themes, Styles, images, PWA, SEO
   locales/             # translator dictionaries (when enabled)
   routes.js
@@ -56,6 +56,8 @@ dist/
   slice-env.json
   slice-env.generated.js
 ```
+
+Both `slice start` and static export presets (`vercel`, `nginx`) serve content-hashed `slice-bundle.*.<hash>.js` and `slice-chunk.*.<hash>.js` files with `Cache-Control: public, max-age=31536000, immutable`, while keeping `bundle.config.json` and `slice-env.*` set to `no-store`.
 
 `slice export` flattens `dist/public/*` to the root, creates `index.html` and
 `404.html`, prerenders routes when SEO is configured, copies the env pair, and
@@ -186,7 +188,7 @@ redirects; merge those rules into the generated file or move them out of
 | `--check` | off | Validate an existing export; write nothing. |
 | `--dry-run` | off | Report what would be written. |
 | `--sourcemap` | off | Delegated to build; maps are filtered from the export. |
-| `--hash-filenames` | off | Delegated to build. |
+| `--hash-filenames` / `--no-hash-filenames` | on | Delegated to build (content-hashed immutable bundles by default). |
 | `--compress` | off | Delegated to build. `.br`/`.gz` siblings are copied; the host must be configured to serve them (`brotli_static`/`gzip_static`, etc.). |
 | `--no-minify` | off | Debug only; readable bundles are still source. |
 | `--no-obfuscate` | off | Delegated to build. |

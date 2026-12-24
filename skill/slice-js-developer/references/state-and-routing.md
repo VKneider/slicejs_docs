@@ -33,13 +33,14 @@ Both are optional structural components enabled in `sliceConfig.json`; when disa
 
 | Method | Signature | Notes |
 | --- | --- | --- |
-| `emit` | `(eventName, data?)` | fire (payload optional) |
+| `emit` | `(eventName, ...args)` | fire (multiple args supported; dev-validates payload types against `register()` schema; listener exceptions forward to `slice.onError` with `phase: 'event'`) |
 | `subscribe` | `(eventName, cb, opts?)` → subId | listen |
 | `subscribeOnce` | `(eventName, cb, opts?)` → subId | auto-removes after first emit |
 | `unsubscribe` | `(eventName, subId)` → bool | manual |
-| `bind` | `(component)` → `{subscribe, subscribeOnce, emit, register}` | **component-scoped, auto-cleanup** |
+| `waitFor` | `(eventName, { timeout?, filter?, component? })` → Promise | await next matching emit (auto-cleans on timeout or component destroy) |
+| `bind` | `(component)` → `{subscribe, subscribeOnce, unsubscribe, waitFor, emit, register}` | **component-scoped, auto-cleanup** (forwards all `emit(...args)`) |
 | `cleanupComponent` | `(sliceId)` | remove all subs for a component (called on destroy) |
-| `register` | `(catalog)` or `(namespace, catalog)` | declare events (opt-in registry, 3.4.4+) |
+| `register` | `(catalog)` or `(namespace, catalog)` | declare events (opt-in registry, 3.4.4+; pre-seeds `router:beforeChange`, `router:change`, `theme:change`) |
 | `loadGraph` | `(manifest)` | load the generated static emit/listen graph |
 
 ### Use `bind(this)` 99% of the time
@@ -103,13 +104,15 @@ Subscribe **only in `init()`** — never in setters or the constructor.
 
 | Method | Signature | Notes |
 | --- | --- | --- |
-| `create` | `(name, initialState?, opts?)` | `opts: { persist?, storageKey? }` |
+| `create` | `(name, initialState?, opts?)` | `opts: { persist?, storage?: 'local'\|'session', storageKey?, merge?: true, version?, migrate?, pick?, omit?, syncTabs? }` |
 | `getState` | `(name)` | snapshot |
 | `setState` | `(name, objectOrUpdater)` | **REPLACES** the whole state (`context.state = next`). A partial object **drops the other fields** — use `(prev) => ({ ...prev, … })` to merge |
 | `patch` | `(name, partial)` | first-level **merge** (keeps the other fields) — the ergonomic "update one field" case |
-| `watch` | `(name, component, cb, selector?)` → subId | reactive, **auto-cleanup by sliceId** |
-| `use` | `(name)` → handle | handle bound to one context: `get/set/patch/watch/bind/has/destroy` without repeating the name. `bind` = `watch` + an immediate call with the current value (render-now-and-on-change in one line) |
-| `has` / `destroy` / `list` | | |
+| `reset` | `(name)` → bool | restores a fresh clone of `initialState` and notifies watchers |
+| `batch` | `(fn)` → T | coalesces multiple `setState`/`patch`/`reset` calls so watchers run once per context (nesting-safe) |
+| `watch` | `(name, component, cb, selector?)` → subId | reactive, **auto-cleanup by sliceId** (single-eval selector via `lastSelectedValue`) |
+| `use` | `(name)` → handle | handle bound to one context: `get/set/patch/reset/watch/bind/has/destroy` without repeating the name. `bind` = `watch` + an immediate call with the current value |
+| `has` / `destroy` / `list` | | `destroy()` also cleans up `syncTabs` listeners and watchers |
 
 `patch`, `use`, and `use().bind` are recent additions; on older framework versions use `setState((prev)=>…)` + `watch` + an explicit initial render.
 
@@ -200,20 +203,29 @@ await slice.router.navigate('/login', { replace: true });   // no history entry
 await slice.router.navigate(`/search?q=${encodeURIComponent(term)}&page=${page}`);
 ```
 
-### Guards — register **before** `slice.router.start()`
+### Guards & deterministic navigation — register **before** `slice.router.start()`
 
 ```javascript
-slice.router.beforeEach(async (to, from, next) => {
+const stopAuth = slice.router.beforeEach((to, from) => {
   if (to.metadata?.private && !slice.context.getState('auth').isLoggedIn)
-    return next({ path: '/login' });   // redirect
-  if (to.metadata?.role === 'admin' && !isAdmin()) return next(false); // cancel
-  next();                              // proceed
+    return { path: '/login' };         // redirect (return value OR next())
+  if (to.metadata?.role === 'admin' && !isAdmin()) return false; // cancel
 });
+
+// Component-scoped leave guard — auto-unsubscribed on destroy!
+slice.router.beforeLeave((to, from) => {
+  if (this.hasUnsavedChanges) return false;
+}, { component: this });
+
 slice.router.afterEach((to) => { document.title = to.metadata?.title ?? 'My App'; });
 await slice.router.start();
 ```
 
-`next()` control: `next()` proceed · `next(false)` cancel · `next({path})` / `next('/x')` redirect · `next({path, replace:true})` redirect+replace. `afterEach` is side-effects only (analytics, title, scroll). The router emits **`router:beforeChange`** right before rendering (so an App Shell can sync layout classes without a 1-frame jump) and **`router:change`** after rendering (`{ to, from }`); both are auto-declared in `EventManager`.
+- **Composable arrays:** `beforeEach`, `beforeLeave`, and `afterEach` stack in registration order (no overwriting) and return an `unsubscribe()` function. Pass `{ component: this }` as the 2nd arg for automatic cleanup in `Controller.destroyComponent()`.
+- **Return-value OR `next()` style:** guards can return `false` (cancel), `'/path'` or `{ path, replace }` (redirect), `undefined`/`true` (proceed), or use the classic 3-arg `(to, from, next)` callback.
+- **Deterministic coalescing & `whenIdle()`:** rapid `navigate()` calls coalesce per microtask and cancel superseded renders; `await slice.router.whenIdle()` waits until all in-flight navigations settle.
+- **Scroll restoration & view transitions:** configures `scrollBehavior` (`'auto'` default restores scroll on Back/Forward and scrolls top on push) and opt-in `viewTransitions: true`. `slice.router.getChildRoutes(parentPath)` exposes child route tables for `MultiRoute`.
+- The router emits **`router:beforeChange`** right before rendering (so an App Shell can sync layout classes without a 1-frame jump) and **`router:change`** after rendering (`{ to, from }`); both are auto-declared in `EventManager`.
 
 ### `Route` vs `MultiRoute` containers (Visual components)
 

@@ -9,7 +9,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
 
   async init() {
     this.markdownPath = "getting-started/routing-guards.md";
-    this.markdownContent = "---\ntitle: Route Guards\nroute: /Documentation/Routing/Guards\nnavLabel: Route Guards\nsection: State & Routing\ngroup: ''\norder: 20\ndescription: Block, redirect or observe navigation with beforeEach and afterEach.\ncomponent: RouterGuardsDocumentation\ntags: [routing, guards, auth, redirects]\n---\n\n# Route Guards\n\n## Overview\nRoute guards let you intercept navigation before and after a route change. Use them for auth,\nfeature flags, redirects, analytics, and scroll or title updates.\n\nGuards run on every navigation, including the initial page load and browser Back/Forward (`popstate`)\nnavigation. Cancelling a `popstate` navigation with `next(false)` restores the previous URL, and\nredirecting replaces history while still firing `router:beforeChange`, `afterEach`, and `router:change`.\nCall `slice.router.start()` after registering guards to ensure they are active before the first navigation.\n\n## Guard API\n| Method | Signature | Can block | Notes |\n| --- | --- | --- | --- |\n| `beforeEach` | `(to, from, next) => void` | yes | Call `next()` to continue or redirect. |\n| `afterEach` | `(to, from) => void` | no | Runs after navigation completes. |\n\n:::compare left=\"beforeEach — gate\" right=\"afterEach — observer\" leftTone=\"accent\" rightTone=\"info\"\nCan cancel, redirect or continue. Use it for auth, feature flags and canonical paths. Every path through the guard must call `next()`.\n---\nCannot block; the navigation already happened. Use it for titles, scroll position, analytics and other post-navigation effects.\n:::\n\n### `next()` behavior\n| Call | Result | Notes |\n| --- | --- | --- |\n| `next()` | continue | Normal navigation. |\n| `next(false)` | cancel | Navigation is cancelled. |\n| `next('/login')` | redirect | Redirect to path (pushState). |\n| `next({ path: '/login', replace: true })` | redirect | Redirect with history replace. |\n\n## Guard context\n`to` and `from` are **Route Info** objects (`path`, `component`, `params`, `query`, `metadata`).\nFor nested routes, `to.metadata` reflects the matched child route, and `to.query` is parsed from the\ntarget URL before history is updated. See [Routing → Route Info Object](/Documentation/Routing) for the field reference.\n\n## beforeEach\n```javascript title=\"Block or redirect\"\nslice.router.beforeEach(async (to, from, next) => {\n  if (to.metadata?.private && !isAuthenticated()) {\n    return next({ path: '/login' });\n  }\n  return next();\n});\n```\n\n## afterEach\n```javascript title=\"Post-navigation logic\"\nslice.router.afterEach((to, from) => {\n  document.title = to.metadata?.title || 'My App';\n  window.scrollTo(0, 0);\n});\n```\n\n## Patterns\n```javascript title=\"Feature flag guard\"\nslice.router.beforeEach((to, from, next) => {\n  if (to.metadata?.flag && !featureEnabled(to.metadata.flag)) {\n    return next('/404');\n  }\n  return next();\n});\n```\n\n```javascript title=\"Guard with replace\"\nslice.router.beforeEach((to, from, next) => {\n  if (to.path === '/old-path') {\n    return next({ path: '/new-path', replace: true });\n  }\n  return next();\n});\n```\n\n:::details title=\"Can a guard be async?\"\nYes: `beforeEach` may be `async`, but it must still call `next()` (or return a redirect). Keep the\nguard fast — it runs on every navigation. Put a one-time session check in a Service and reuse the\nresult instead of fetching it again on each route change.\n:::\n\n:::warning\nGuards can create redirect loops. The router detects them and stops after 10 redirects, but the real\nfix is to make the redirect target reachable without running the same guard again (for example,\nexclude `/login` from the auth redirect).\n:::\n\n:::related\n- [Routing](/Documentation/Routing) - Route Info, `router:change` and navigation.\n- [App Shell + MultiRoute](/Documentation/Architecture/App-Shell-MultiRoute) - Where guards live in an app shell.\n- [SEO and Share Cards](/Documentation/Architecture/SEO) - Per-route titles and metadata.\n- [Events](/Documentation/Structural/EventManager) - `router:change` for post-navigation effects.\n:::\n";
+    this.markdownContent = "---\ntitle: Route Guards\nroute: /Documentation/Routing/Guards\nnavLabel: Route Guards\nsection: State & Routing\ngroup: ''\norder: 20\ndescription: Block, redirect or observe navigation with beforeEach and afterEach.\ncomponent: RouterGuardsDocumentation\ntags: [routing, guards, auth, redirects]\n---\n\n# Route Guards\n\n## Overview\nRoute guards let you intercept navigation before and after a route change. Use them for auth,\nfeature flags, redirects, analytics, and scroll or title updates.\n\nGuards run on every navigation, including the initial page load and browser Back/Forward (`popstate`)\nnavigation. Cancelling a `popstate` navigation with `next(false)` restores the previous URL, and\nredirecting replaces history while still firing `router:beforeChange`, `afterEach`, and `router:change`.\nCall `slice.router.start()` after registering guards to ensure they are active before the first navigation.\n\n## Guard API\n| Method | Signature | Can block | Notes |\n| --- | --- | --- | --- |\n| `beforeEach` | `(to, from, next) => void \\| boolean \\| string \\| { path, replace? }` | yes | Composable array (runs in registration order). Returns unsubscribe function; accepts `{ component }` for auto-cleanup. |\n| `beforeLeave` | `(to, from, next) => void \\| boolean \\| string \\| { path, replace? }` | yes | Runs before leaving the current route on `navigate()` and `popstate` (e.g., unsaved forms). Returns unsubscribe; accepts `{ component }`. |\n| `afterEach` | `(to, from) => void` | no | Composable array running after navigation completes. Returns unsubscribe; accepts `{ component }`. |\n\n```javascript title=\"Unsaved changes guard with automatic cleanup\"\nconst off = slice.router.beforeLeave(\n  () => (this.hasUnsavedChanges ? false : true),\n  { component: this }\n);\n```\n\nNavigation rendering coalesces deterministically via microtasks (`queueMicrotask`), preserves/restores scroll positions across `popstate` (`sliceConfig.router.scrollBehavior: 'auto' | 'none'`), and supports optional View Transitions (`sliceConfig.router.viewTransitions: true`, respecting `prefers-reduced-motion`). Use `await slice.router.whenIdle()` and `await window.__SLICE_APP_READY__` (or `slicejs-web-framework/testing`) in E2E tests instead of fixed sleeps.\n\n:::compare left=\"beforeEach — gate\" right=\"afterEach — observer\" leftTone=\"accent\" rightTone=\"info\"\nCan cancel, redirect or continue. Use it for auth, feature flags and canonical paths. Every path through the guard must call `next()`.\n---\nCannot block; the navigation already happened. Use it for titles, scroll position, analytics and other post-navigation effects.\n:::\n\n### `next()` behavior\n| Call | Result | Notes |\n| --- | --- | --- |\n| `next()` | continue | Normal navigation. |\n| `next(false)` | cancel | Navigation is cancelled. |\n| `next('/login')` | redirect | Redirect to path (pushState). |\n| `next({ path: '/login', replace: true })` | redirect | Redirect with history replace. |\n\n## Guard context\n`to` and `from` are **Route Info** objects (`path`, `component`, `params`, `query`, `metadata`).\nFor nested routes, `to.metadata` reflects the matched child route, and `to.query` is parsed from the\ntarget URL before history is updated. See [Routing → Route Info Object](/Documentation/Routing) for the field reference.\n\n## beforeEach\n```javascript title=\"Block or redirect\"\nslice.router.beforeEach(async (to, from, next) => {\n  if (to.metadata?.private && !isAuthenticated()) {\n    return next({ path: '/login' });\n  }\n  return next();\n});\n```\n\n## afterEach\n```javascript title=\"Post-navigation logic\"\nslice.router.afterEach((to, from) => {\n  document.title = to.metadata?.title || 'My App';\n  window.scrollTo(0, 0);\n});\n```\n\n## Patterns\n```javascript title=\"Feature flag guard\"\nslice.router.beforeEach((to, from, next) => {\n  if (to.metadata?.flag && !featureEnabled(to.metadata.flag)) {\n    return next('/404');\n  }\n  return next();\n});\n```\n\n```javascript title=\"Guard with replace\"\nslice.router.beforeEach((to, from, next) => {\n  if (to.path === '/old-path') {\n    return next({ path: '/new-path', replace: true });\n  }\n  return next();\n});\n```\n\n:::details title=\"Can a guard be async?\"\nYes: `beforeEach` may be `async`, but it must still call `next()` (or return a redirect). Keep the\nguard fast — it runs on every navigation. Put a one-time session check in a Service and reuse the\nresult instead of fetching it again on each route change.\n:::\n\n:::warning\nGuards can create redirect loops. The router detects them and stops after 10 redirects, but the real\nfix is to make the redirect target reachable without running the same guard again (for example,\nexclude `/login` from the auth redirect).\n:::\n\n:::related\n- [Routing](/Documentation/Routing) - Route Info, `router:change` and navigation.\n- [App Shell + MultiRoute](/Documentation/Architecture/App-Shell-MultiRoute) - Where guards live in an app shell.\n- [SEO and Share Cards](/Documentation/Architecture/SEO) - Per-route titles and metadata.\n- [Events](/Documentation/Structural/EventManager) - `router:change` for post-navigation effects.\n:::\n";
     this.setupRouterLinks();
     if (true) {
       await this.setupCopyButton();
@@ -30,7 +30,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          if (container) {
             const table = await slice.build('Table', {
                headers: ["Method","Signature","Can block","Notes"],
-               rows: [[{"html":"<code>beforeEach</code>"},{"html":"<code>(to, from, next) =&gt; void</code>"},{"html":"yes"},{"html":"Call <code>next()</code> to continue or redirect."}],[{"html":"<code>afterEach</code>"},{"html":"<code>(to, from) =&gt; void</code>"},{"html":"no"},{"html":"Runs after navigation completes."}]]
+               rows: [[{"html":"<code>beforeEach</code>"},{"html":"<code>(to, from, next) =&gt; void | boolean | string | { path, replace? }</code>"},{"html":"yes"},{"html":"Composable array (runs in registration order). Returns unsubscribe function; accepts <code>{ component }</code> for auto-cleanup."}],[{"html":"<code>beforeLeave</code>"},{"html":"<code>(to, from, next) =&gt; void | boolean | string | { path, replace? }</code>"},{"html":"yes"},{"html":"Runs before leaving the current route on <code>navigate()</code> and <code>popstate</code> (e.g., unsaved forms). Returns unsubscribe; accepts <code>{ component }</code>."}],[{"html":"<code>afterEach</code>"},{"html":"<code>(to, from) =&gt; void</code>"},{"html":"no"},{"html":"Composable array running after navigation completes. Returns unsubscribe; accepts <code>{ component }</code>."}]]
             });
             if (table) {
                container.appendChild(table);
@@ -39,6 +39,22 @@ export default class RouterGuardsDocumentation extends HTMLElement {
       }
       {
          const container = this.querySelector('[data-block-id="doc-block-3"]');
+         if (container) {
+            const code = await slice.build('CodeVisualizer', {
+               value: "const off = slice.router.beforeLeave(\n  () => (this.hasUnsavedChanges ? false : true),\n  { component: this }\n);",
+               language: "javascript"
+            });
+            if ("Unsaved changes guard with automatic cleanup") {
+               const label = document.createElement('div');
+               label.classList.add('code-block-title');
+               label.textContent = "Unsaved changes guard with automatic cleanup";
+               container.appendChild(label);
+            }
+            container.appendChild(code);
+         }
+      }
+      {
+         const container = this.querySelector('[data-block-id="doc-block-4"]');
          if (container) {
             const grid = await slice.build('Grid', { columns: 2, rows: 1, gap: '14px' });
             const buildSide = async (side) => {
@@ -65,7 +81,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          }
       }
       {
-         const container = this.querySelector('[data-block-id="doc-block-4"]');
+         const container = this.querySelector('[data-block-id="doc-block-5"]');
          if (container) {
             const table = await slice.build('Table', {
                headers: ["Call","Result","Notes"],
@@ -77,7 +93,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          }
       }
       {
-         const container = this.querySelector('[data-block-id="doc-block-5"]');
+         const container = this.querySelector('[data-block-id="doc-block-6"]');
          if (container) {
             const code = await slice.build('CodeVisualizer', {
                value: "slice.router.beforeEach(async (to, from, next) => {\n  if (to.metadata?.private && !isAuthenticated()) {\n    return next({ path: '/login' });\n  }\n  return next();\n});",
@@ -93,7 +109,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          }
       }
       {
-         const container = this.querySelector('[data-block-id="doc-block-6"]');
+         const container = this.querySelector('[data-block-id="doc-block-7"]');
          if (container) {
             const code = await slice.build('CodeVisualizer', {
                value: "slice.router.afterEach((to, from) => {\n  document.title = to.metadata?.title || 'My App';\n  window.scrollTo(0, 0);\n});",
@@ -109,7 +125,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          }
       }
       {
-         const container = this.querySelector('[data-block-id="doc-block-7"]');
+         const container = this.querySelector('[data-block-id="doc-block-8"]');
          if (container) {
             const code = await slice.build('CodeVisualizer', {
                value: "slice.router.beforeEach((to, from, next) => {\n  if (to.metadata?.flag && !featureEnabled(to.metadata.flag)) {\n    return next('/404');\n  }\n  return next();\n});",
@@ -125,7 +141,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          }
       }
       {
-         const container = this.querySelector('[data-block-id="doc-block-8"]');
+         const container = this.querySelector('[data-block-id="doc-block-9"]');
          if (container) {
             const code = await slice.build('CodeVisualizer', {
                value: "slice.router.beforeEach((to, from, next) => {\n  if (to.path === '/old-path') {\n    return next({ path: '/new-path', replace: true });\n  }\n  return next();\n});",
@@ -141,7 +157,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          }
       }
       {
-         const container = this.querySelector('[data-block-id="doc-block-9"]');
+         const container = this.querySelector('[data-block-id="doc-block-10"]');
          if (container) {
             const details = await slice.build('Details', { title: "Can a guard be async?" });
             const body = document.createElement('div');
@@ -156,7 +172,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          }
       }
       {
-         const container = this.querySelector('[data-block-id="doc-block-10"]');
+         const container = this.querySelector('[data-block-id="doc-block-11"]');
          if (container) {
             const body = document.createElement('div');
             body.className = 'doc-callout-body';
@@ -171,7 +187,7 @@ export default class RouterGuardsDocumentation extends HTMLElement {
          }
       }
       {
-         const container = this.querySelector('[data-block-id="doc-block-11"]');
+         const container = this.querySelector('[data-block-id="doc-block-12"]');
          if (container) {
             const items = [{"title":"Routing","path":"/Documentation/Routing","text":"Route Info, router:change and navigation."},{"title":"App Shell + MultiRoute","path":"/Documentation/Architecture/App-Shell-MultiRoute","text":"Where guards live in an app shell."},{"title":"SEO and Share Cards","path":"/Documentation/Architecture/SEO","text":"Per-route titles and metadata."},{"title":"Events","path":"/Documentation/Structural/EventManager","text":"router:change for post-navigation effects."}];
             const grid = await slice.build('Grid', {

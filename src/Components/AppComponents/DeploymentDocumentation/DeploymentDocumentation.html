@@ -22,6 +22,7 @@
 <div class="code-block" data-block-id="doc-block-4"></div>
 <p><code>dist/</code> is the Express/serverless layout:</p>
 <div class="code-block" data-block-id="doc-block-5"></div>
+<p>Both <code>slice start</code> and static export presets (<code>vercel</code>, <code>nginx</code>) serve content-hashed <code>slice-bundle.*.&lt;hash&gt;.js</code> and <code>slice-chunk.*.&lt;hash&gt;.js</code> files with <code>Cache-Control: public, max-age=31536000, immutable</code>, while keeping <code>bundle.config.json</code> and <code>slice-env.*</code> set to <code>no-store</code>.</p>
 <p><code>slice export</code> flattens <code>dist/public/*</code> to the root, creates <code>index.html</code> and <code>404.html</code>, prerenders routes when SEO is configured, copies the env pair, and writes host rules. <code>dist-static/</code> is the folder you upload.</p>
 <p>Why not a single <code>dist</code>? <code>dist/</code> must keep the shape Express serves (<code>App/</code> at <code>/App</code>, <code>public/</code> at <code>/</code>, explicit root files). A static host needs a different shape (<code>public/*</code> at <code>/</code>, root <code>index.html</code>, <code>404.html</code>). Keeping the artifacts separate makes the upload boundary explicit and avoids breaking <code>slice start</code>. See <a href="#static-export">Static export</a> below.</p>
 <p>New projects get <code>dist-static/</code> in <code>.gitignore</code>. If your project predates the export command, add it yourself.</p>

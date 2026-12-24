@@ -1,9 +1,17 @@
 slice-js-developer
-version: 1.47.0
+version: 1.49.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.49.0
+  Document Native ESM esbuild production bundler (default, splitting: true, slice-chunk.* immutable caching, strict CSP zero new Function, --include-devtools), Error Boundaries (SliceBuildError, fallback/onError/onChildError/errorComponent), composable deterministic Router guards (beforeLeave, { component } auto-cleanup, whenIdle, scrollBehavior, viewTransitions, getChildRoutes), Dev server SSE live reload / CSS hot-swap / Shadow-DOM Error Overlay, early <head> anti-FOUC theme boot, Logger v2 (meta, scope/child, time/timeEnd, addTransport/removeTransport, redacted exportLogs, LogViewer meta + Copy JSON), Structural hardening (ContextManager batch/reset/single-eval selector/safe persistence merge/version/migrate/session/pick/omit/syncTabs; EventManager bind multi-arg emit/unsubscribe/waitFor/dev payload validation/onError forwarding/theme:change; ThemeManager hex+rgb+hsl color-scheme + live prefers-color-scheme watcher), slice.inspect(), unified DevDock (<slice-dev-dock>, Alt+Shift+D), localhost-only /@slice-inspect SSE bridge + slice_inspect_runtime MCP tool, and official app-ready / testing contract (slicejs-web-framework/testing: waitForSliceApp, waitForRoute, assertNoMemoryLeaks, assertNoRuntimeErrors, mountInHarness).
+  - SKILL.md, references/core-model.md, references/state-and-routing.md, references/config-theming-cli.md, references/gotchas-and-diagnostics.md, ../manifest.json.
+
+1.48.0
+  Document the three-tier responsive Token Design System (Tier 1 System `--slice-*` + 15 legacy color tokens, Tier 2 Family `--slice-field/action/overlay-*`, Tier 3 Component hooks with standalone fallbacks, `@media (pointer: coarse)` touch/iOS-16px ergonomics, and `--slice-density` scaling).
+  - references/config-theming-cli.md: updated Theming section with the 3-tier token contract and zero-fork skinning guidance.
 
 1.47.0
   Document component lockfile (`slice-components.lock.json`), per-component registry manifest/changelog, and smart `slice sync --check` / `--diff` / `-y` / `--force`.

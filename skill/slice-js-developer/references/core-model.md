@@ -20,11 +20,22 @@ Rule of thumb: if the user sees it → Visual. A class with no DOM → Service. 
 
 ## What `slice.build()` actually does (source-verified)
 
-`slice.build(componentName, props)` is the **only** way to instantiate a component. Signature:
+`slice.build(componentName, props, options?)` is the **only** way to instantiate a component. Signature:
 
 ```typescript
-slice.build(componentName: string, props?: object): Promise<HTMLElement | Object | null>
+slice.build(
+  componentName: string,
+  props?: object,
+  options?: {
+    fallback?: string | ((err: SliceBuildError) => HTMLElement | Promise<HTMLElement>);
+    onError?: (err: SliceBuildError) => void;
+    throwOnError?: boolean;
+    boundary?: HTMLElement;
+  }
+): Promise<HTMLElement | Object | null>
 ```
+
+**Error Boundaries & build rollback:** when a component fails during load, constructor, `init()`, or `update()`, Slice constructs a typed `SliceBuildError` (`{ componentName, phase, props, cause, boundary }`), rolls back any partial `activeComponents` registration, notifies `slice.onError(cb)` global listeners, and walks up ancestor `onChildError(err, ctx)` handlers (or renders the per-call `fallback` / route `errorComponent` with `retry()`). By default `slice.build` still resolves to `null` (backward-compatible) unless `fallback` returns an element or `throwOnError: true` is passed.
 
 Internally (`Slice/Slice.js`):
 

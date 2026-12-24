@@ -13,10 +13,25 @@ tags: [devtools, debugger, events, context, diagnostics]
 # DevTools
 
 ## Overview
-Slice ships four runtime panels for inspecting a live app — a **component inspector**, an
-**events** panel, a **context** panel, and a **translator** panel. They are built with Slice's own
-primitives (custom elements, the lifecycle, and setters), so they double as a reference for what the
-framework can do.
+Slice ships a unified **DevDock** (`<slice-dev-dock>`) and six runtime panels for inspecting a live app — a **component inspector**, **events**, **context**, **translator**, **leak inspector**, and **log viewer**. They are built with Slice's own primitives (custom elements, the lifecycle, and setters), and are strictly dev-only (never mounted in production).
+
+## Unified DevDock (`<slice-dev-dock>`)
+In development mode, whenever any DevTools panel is enabled, Slice automatically mounts a compact floating **DevDock** pill in the corner (`bottom-right` by default) showing the active route plus live error and leak counts. Click the pill — or press **`Alt+Shift+D`** — to toggle any enabled panel with one click or copy a redacted `slice.inspect()` JSON snapshot straight to the clipboard.
+
+```json title="sliceConfig.json (optional customization)"
+"debugger": {
+  "dock": {
+    "enabled": true,
+    "shortcut": "alt+shift+d",
+    "position": "bottom-right"
+  }
+}
+```
+
+Set `"dock": { "enabled": false }` to opt out of the floating pill while keeping keyboard shortcuts active.
+
+## Live Runtime Inspection Bridge (`/@slice-inspect`)
+In development mode (`slice dev`), the dev server exposes a **localhost-only** `GET /@slice-inspect` endpoint over the active `/@slice-hmr` SSE connection. Calling it (directly or via the `slice_inspect_runtime` tool in `slicejs-mcp`) requests a redacted `slice.inspect()` snapshot from the connected browser tab (`route`, `theme`, `locale`, active components, `orphans`, redacted `contexts`, `recentErrors`, and optional `includeTree=1`, `includeLogs=1`, `includeEvents=1`). In production builds, `/@slice-inspect` returns HTTP `404`.
 
 ## The component inspector
 Enable it in `sliceConfig.json`, then click a component (right-click by default) to open the panel:

@@ -64,6 +64,7 @@ client; VS Code uses its own MCP settings file.
 | `get_llm_full_context` | Fetches the complete documentation bundle. Expensive; use deliberately. |
 | `slice_framework_*` | Namespace-aware access to framework documentation. |
 | `slice_components_*` | Namespace-aware access to Slice.js Components documentation. |
+| `slice_inspect_runtime` | Inspects a live local `slice dev` app over `/@slice-inspect` and returns a redacted `slice.inspect()` snapshot (route, theme, locale, active components, orphans, contexts, errors, optional tree/logs/events). |
 
 The MCP exposes two catalogs:
 
@@ -122,6 +123,21 @@ slice_components_get_doc(doc_id)
 
 `slice_components_get_doc` returns the authored Markdown and metadata such as the component,
 catalog version, source path, and revision. The MCP does not execute `:::script` examples.
+
+## Live runtime inspection (`slice_inspect_runtime`)
+When a Slice.js app is running locally in development mode (`slice dev`) with a browser tab open, `slice_inspect_runtime` queries `http://127.0.0.1:<port>/@slice-inspect` over the active SSE bridge and returns a redacted `slice.inspect()` snapshot.
+
+| Parameter | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `port` | number | `3001` | Local dev server port (`1..65535`). |
+| `host` | `'127.0.0.1' \| 'localhost'` | `'127.0.0.1'` | Strictly restricted to loopback hosts. |
+| `includeTree` | boolean | `false` | Include live mounted component hierarchy. |
+| `includeLogs` | boolean | `false` | Include recent redacted `slice.logger` entries. |
+| `includeEvents` | boolean | `false` | Include recent recorded EventManager emits. |
+| `logLimit` | number | `50` | Maximum log entries (`1..500`). |
+| `timeoutMs` | number | `3000` | Wait timeout for the connected tab (`200..10000`). |
+
+Secrets (`token`, `password`, `secret`, `apiKey`, `authorization`, `cookie`, etc.) are always redacted by the browser before responding, and `/@slice-inspect` returns `404` in production builds.
 
 ## Architecture
 

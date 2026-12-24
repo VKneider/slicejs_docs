@@ -55,11 +55,12 @@ Theme switching only works if components reference `var(--token)`. Hardcoded hex
 `cart:updated`, `auth:expired`, `toast:show` — not `change`/`update`/`notify`. Avoids collisions with your own and framework events; greppable; shows cleanly in the events panel.
 
 ### 10. `slice.logger` instead of `console.log`
-Respects config level filters, stays quiet in production, tagged + searchable (`getLogsByComponent('UserCard')`). `console.log` always prints.
+Respects config level filters, stays quiet in production, supports structured `meta`, component scoping (`scope(this)`), timers (`time`/`timeEnd`), pluggable transports (`addTransport`), and redacted exports (`exportLogs`). `console.log` always prints.
 
 ```javascript
-slice.logger.logInfo('UserCard', `User ${user.id} loaded`);
-slice.logger.logError('UserCard', 'Failed to load user', err);
+const log = slice.logger.scope(this);
+log.info('User loaded', { userId: user.id });
+log.error('Failed to load user', err, { attempt: 2 });
 ```
 
 ### 11. `slice.build()` already calls `init()` — don't call it twice
@@ -155,24 +156,29 @@ that have the scaffold. Never hand-edit `components.js`, `docs/events/*` or `*.g
 
 ---
 
-## Logger (`slice.logger`)
+## Logger (`slice.logger`) & Runtime Introspection (`slice.inspect()`)
 
-In-memory buffer routed to the console by `sliceConfig.json` level filters. No-op when `logger.enabled: false`.
+In-memory buffer routed to the console and custom transports by level filters. No-op when `logger.enabled: false`.
 
 | Method | Notes |
 | --- | --- |
-| `logInfo(idOrClass, msg)` / `logWarning(...)` / `logError(idOrClass, msg, error?)` | first arg is the component identifier (class name or sliceId) |
-| `getLogs()` / `clearLogs()` | full buffer |
-| `getLogsByLogType('error'|'warning'|'info')` | |
-| `getLogsByComponent(sliceId)` / `getLogsByComponentCategory(cat)` | |
+| `info` / `warn` / `error` / `debug` `(id, msg, errorOrMeta?, meta?)` | Structured `meta` + optional `Error`; `logInfo`/`logWarning`/`logError` remain as deprecated aliases |
+| `scope(this)` / `child(id)` | Returns a bound logger (`info`/`warn`/`error`/`debug`/`time`/`timeEnd`) |
+| `time(id, label)` / `timeEnd(id, label, meta?)` | Measures elapsed ms and logs `durationMs` at `debug` level (`time()` returns an `end(meta?)` closure) |
+| `addTransport(fn \| { name?, minLevel?, write })` / `removeTransport(name)` | Pluggable log sinks (e.g. Sentry/telemetry/test sinks) with failure isolation |
+| `exportLogs({ format?, level?, component?, category?, limit? })` | Exports redacted `'json'` or `'text'` logs (redacts `token`, `password`, `secret`, `apiKey`, `authorization`, `cookie`, etc.) |
+| `getLogs()` / `clearLogs()` / `getLogsByLogType` / `getLogsByComponent` / `getLogsByComponentCategory` | Buffer queries (every entry records `route` and classifies framework managers under `Structural`) |
+| `slice.inspect(options?)` | Read-only, JSON-serializable runtime snapshot (`ready`, `route`, `theme`, `locale`, `components` incl. `orphans`, redacted `contexts`, `recentErrors`, optional `includeTree`/`includeLogs`/`includeEvents`) |
 
-The buffer is always built even when console output is filtered (capped at 1,000 entries in memory, oldest dropped first), so `getLogs()` works in production for post-mortems. `showLogs.console` accepts both `warning` and `warn`, and `clearLogs()` updates live `LogViewer` subscribers.
+The buffer is always built even when console output is filtered (capped at 1,000 entries in memory, oldest dropped first), so `getLogs()`, `exportLogs()`, and `slice.inspect()` work for post-mortems and agentic debugging. `showLogs.console` accepts both `warning` and `warn`, `LogViewer` renders expandable `meta` JSON and a **Copy JSON** button, and `clearLogs()` updates live `LogViewer` subscribers.
 
 ---
 
 ## Debugger & debug panels
 
-All six runtime panels (Component Inspector, Events, Context, Leak Inspector, Translator, LogViewer) are **automatically skipped in production builds** (`slice.isProduction()`), support focus-to-front stacking above app overlays, follow Light/Dark/custom themes via `color-mix`, and use `event.code` shortcuts so `Alt+Shift+*` works across macOS and non-Latin keyboard layouts.
+All runtime panels (Component Inspector, Events, Context, Leak Inspector, Translator, LogViewer, and the unified **DevDock** `<slice-dev-dock>`) are **automatically skipped in production builds** (`slice.isProduction()`), support focus-to-front stacking above app overlays, follow Light/Dark/custom themes via `color-mix`, and use `event.code` shortcuts so `Alt+Shift+*` works across macOS and non-Latin keyboard layouts.
+
+**Unified DevDock** (`alt+shift+d`, config `debugger.dock: { enabled, shortcut, position }`): auto-mounted in dev whenever any panel is enabled (set `debugger.dock.enabled: false` to opt out). Displays a compact pill with active route + live error/orphan counts, one-click toggles for every enabled panel, and a **Copy Inspect JSON** button exporting redacted `slice.inspect()`. In dev mode, the server also exposes a localhost-only `GET /@slice-inspect` SSE bridge (consumed by `slice_inspect_runtime` in `slicejs-mcp`; returns `404` in production).
 
 **Component inspector** (`debugger: { enabled: true, click: "right" }`): click a component to open a draggable, minimizable panel.
 - **Props tab** — all `static props` with current values, **editable** (edit → setter fires → UI updates live). String/number/boolean inline; array/object/function open a full-viewport modal editor (syntax-validated without executing user code on keystroke). Fastest way to test "does my setter update the UI?".
@@ -204,13 +210,17 @@ Common lifecycle bugs map: `Cannot read 'querySelector' of null` → query ran b
 
 ---
 
-## Testing (no official harness)
+## Testing & official app-ready contract (`slicejs-web-framework/testing`)
 
-Slice has **no official test harness** — the scaffold's `test` script is a stub and the framework ships no test utilities. Don't invent a framework testing API; instead design for testability and use standard tools:
+Slice ships an official readiness + testing contract so browser E2E tests never need `waitForTimeout` sleeps or brittle selectors:
 
-- **Keep logic in Services (rule #1).** A Service is plain JS (no `HTMLElement`, no lifecycle, no DOM), so its methods **unit-test in isolation** with any runner (Vitest/Jest/node:test) — as long as they don't reach into `slice.*`. If a Service calls a few `slice` APIs, stub a minimal `global.slice = { logger: {...}, context: {...} }` for the test. The more behavior lives in Services, the more of the app is testable without a browser.
-- **Visual components need a real DOM + the `slice` global.** They only work after `slice.attachTemplate`/`slice.build`, which assume the framework is bootstrapped in a page. The reliable path is **browser / E2E**: run `slice dev` and drive it with Playwright (or similar) — assert rendered output, clicks, navigation. jsdom can work for trivial cases but you must bootstrap the `slice` global yourself, which is brittle.
-- **Pure helpers** (formatters, reducers, the provider/adapter objects behind a Service) are ordinary modules — unit-test them directly.
-- Adding a test runner is a **dependency change** → needs the user's confirmation and the package-manager workflow (`pnpm add -D vitest`), never a manual `package.json` edit.
-
-Rule of thumb: push logic down into Services/helpers (unit-testable), keep Visual components thin (E2E-testable), and don't fake a harness the framework doesn't provide.
+- **App-ready lifecycle:** `window.__SLICE_APP_READY__` (Promise), `slice.isAppReady` (boolean), `slice.appReadyError`, `slice.whenReady()`, and `slice.router.whenIdle()` settle only after initial route rendering and `init()` complete.
+- **`slicejs-web-framework/testing` helpers:**
+  - `waitForSliceApp(page, { timeout, allowError })` — awaits `window.__SLICE_APP_READY__` + `slice.router.whenIdle()` in Playwright/browser tests and surfaces `appReadyError` automatically.
+  - `waitForRoute(page, expectedPath, { timeout })` — awaits a deterministic route match (string or RegExp) + `slice.router.whenIdle()`.
+  - `assertNoMemoryLeaks(page, { allowOrphans })` — inspects `slice.inspect().components.orphans` and fails if any detached Slice component leaked.
+  - `assertNoRuntimeErrors(page, { allowReadyError })` — fails if `slice.inspect().recentErrors` or `appReadyError` is non-empty.
+  - `mountInHarness(componentName, props, { container, providers })` — boots singleton Providers once and mounts/cleans up an isolated component in a harness page.
+- **Keep logic in Services (rule #1):** Services are plain JS (no `HTMLElement`, no DOM), so unit-test them directly with `node:test`/Vitest. Drive Visual components, routing, bundling, and static exports in a real browser with Playwright using `waitForSliceApp(page)`.
+- **Early `<head>` anti-FOUC theme boot:** default `src/App/index.html` pre-loads the persisted theme synchronously in `<head>` (sanitized with `/^[A-Za-z0-9_-]+$/`) and `ThemeManager` cleans up the boot `<link>` after hydration so there is no light/dark flash on reload.
+- Adding a test runner is a **dependency change** → needs the user's confirmation and the package-manager workflow (`pnpm add -D @playwright/test`), never a manual `package.json` edit.

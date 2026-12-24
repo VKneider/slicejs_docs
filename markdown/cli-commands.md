@@ -119,15 +119,18 @@ The CLI is designed to work cleanly for both humans and automated coding agents:
 | `--no-minify` | Disable minification (on by default). |
 | `--no-obfuscate` | Disable obfuscation (on by default). |
 | `--sourcemap` | Emit a `.map` next to each minified bundle (off by default so source isn't shipped unless asked). |
-| `--hash-filenames` | Add a content hash to bundle filenames (`slice-bundle.home.a1b2c3d4.js`) for immutable CDN caching. Off by default (stable names). |
+| `--hash-filenames` / `--no-hash-filenames` | Add a content hash to bundle filenames (`slice-bundle.home.a1b2c3d4.js`) for `Cache-Control: immutable` CDN caching (**on by default**). Pass `--no-hash-filenames` for stable unhashed names. |
 | `--compress` | Precompress `dist/` assets to `.gz` and max-quality `.br` (brotli). Off by default (brotli max is slow — use it for release builds). |
+| `--include-devtools` | Opt back into bundling the dev-only Structural DevTools panels into `slice-bundle.framework.js` (excluded from production by default). |
 | `--json` | Emit a unified machine-readable JSON build report (`{ ok, command, summary, findings, nextSteps, data }`). Cannot be combined with `--preview` or `--serve`. |
 | `--preview` | Start a preview server after building. |
 
-### Source maps, hashed filenames & precompression
+### Native ESM bundler, source maps, hashed filenames & precompression
+- **Native ESM code splitting:** `slice build` compiles all route, critical, shared, and framework (`slice-bundle.framework.<8-hex>.js`) entries with `esbuild` (`format: 'esm'`, `splitting: true`, `keepNames: true`), emitting browser-native ES modules (`slice-bundle.<key>.<8-hex>.js`) and automatic shared chunks (`slice-chunk.<name>.<hash>.js`) with symbol-level tree-shaking and zero `new Function` / inline-script glue (strict CSP `script-src 'self'` compatible).
 - **`--sourcemap`** maps each minified bundle back to its readable pre-minified form, so production stack traces are debuggable. Off by default (source isn't shipped unless you opt in).
-- **`--hash-filenames`** names bundles by content hash for `Cache-Control: immutable` CDN caching. The runtime loads every bundle by the filename recorded in the bundle config, so hashing "just works" with no other change.
-- **`--compress`** writes a `.gz` and a brotli `.br` beside every text asset in `dist/`. `slice start` serves the precompressed variant per the client's `Accept-Encoding` (brotli preferred), instead of compressing on every request — a ~900&nbsp;KB bundle ships as ~100&nbsp;KB over the wire.
+- **`--hash-filenames`** (enabled by default; opt out with `--no-hash-filenames`) names bundles by content hash (`slice-bundle.<key>.<8-hex>.js`, alongside `slice-chunk.<name>.<hash>.js`) so `slice start` and static hosts (`vercel`, `nginx`) can serve them with `Cache-Control: public, max-age=31536000, immutable` while keeping `bundle.config.json` `no-store`. The runtime loads every bundle by the filename recorded in `bundle.config.json`, so hashing works automatically with no extra configuration.
+- **`--compress`** writes a `.gz` and a brotli `.br` beside every text asset in `dist/` (including `slice-bundle.*` and `slice-chunk.*`). `slice start` serves the precompressed variant per the client's `Accept-Encoding` (brotli preferred), instead of compressing on every request.
+- **`--include-devtools`** opts back into bundling the dev-only Structural DevTools panels (`Debugger`, `EventManagerDebugger`, `ContextManagerDebugger`, `TranslatorDebugger`, `LeakInspector`, `LogViewer`) into `slice-bundle.framework.js`. They are excluded from production builds by default because `Slice.js` only mounts them in development mode.
 
 ### Reproducible builds
 Set `SOURCE_DATE_EPOCH` (integer seconds since the Unix epoch) so the timestamps embedded in the bundle metadata/config are deterministic and a clean rebuild is byte-identical:
@@ -373,7 +376,7 @@ npm run build
 | `--serve` | `boolean` | `false` | Start preview server without building. |
 | `--skip-clean` | `boolean` | `false` | Skip cleaning dist before build. |
 | `--sourcemap` | `boolean` | `false` | Emit `.map` files next to minified bundles. `slice export` filters them out; never publish them. |
-| `--hash-filenames` | `boolean` | `false` | Add a content hash to bundle filenames for immutable CDN caching. |
+| `--hash-filenames` / `--no-hash-filenames` | `boolean` | `true` | Add a content hash to bundle filenames for immutable CDN caching (enabled by default). |
 | `--compress` | `boolean` | `false` | Precompress dist assets to `.gz` and `.br`. `slice export` does not publish the precompressed siblings. |
 | `--allow-unoptimized` | `boolean` | `false` | Succeed even if some files could not be minified; they ship as-is. |
 | `--no-validate` | `boolean` | `false` | Skip component prop validation before building. |
@@ -420,7 +423,7 @@ generates the host rules. `Components/` is pruned by default so component source
 | `--check` | `false` | Validate an existing export; write nothing. |
 | `--dry-run` | `false` | Report what would be written. |
 | `--sourcemap` | `false` | Delegated to build, but maps are filtered from the export. |
-| `--hash-filenames` | `false` | Delegated to build. |
+| `--hash-filenames` / `--no-hash-filenames` | `true` | Delegated to build (enabled by default). |
 | `--compress` | `false` | Delegated to build. `.br`/`.gz` siblings are copied; the host must be configured to serve them (`brotli_static`/`gzip_static`, etc.). |
 | `--no-minify` | `false` | Delegated to build; debug only. |
 | `--no-obfuscate` | `false` | Delegated to build. |

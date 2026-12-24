@@ -41,9 +41,13 @@ been running for months.
 slice dev
 ```
 
-`slice dev` serves the app from `src/` with hot reload. Changes to `.js`, `.html` and `.css` reload
-the page; changes to `sliceConfig.json` may need a restart. Before watching, it regenerates the
-project documentation (AGENTS inventory, declarations and `docs/events/`).
+`slice dev` serves the app from `src/` with full-project live reload and CSS hot-swap (pass `--no-hmr` to disable):
+- **Component, global, theme, and App CSS** hot-swap in place via SSE (`/@slice-hmr`) without reloading the page or losing UI state.
+- **`.js`, `.html`, `routes.js`, `locales/*.json`, and `sliceConfig.json`** trigger an automatic browser reload (and adding/removing component files automatically resyncs `src/Components/components.js`).
+- **`api/**/*`** restarts the Node server and automatically reconnects/reloads the browser once back up.
+- **In-browser Error Overlay** displays dev syntax, dependency, and component build errors in an isolated Shadow-DOM overlay (dismissible with `Esc`, auto-clears on next save). All `/@slice-hmr*` endpoints are strictly disabled (404) in production mode.
+
+Before watching, `slice dev` regenerates the project documentation (AGENTS inventory, declarations and `docs/events/`).
 
 - **Port:** `server.port` in `sliceConfig.json`, or `slice dev -p 4000`. The default is `3000`;
   if it is taken, the CLI falls back to the next free port.

@@ -7,7 +7,10 @@ The public `slice.*` surface in one page. Each section links to its full guide. 
 ## Components & props
 | Method | Signature | Purpose |
 | --- | --- | --- |
-| `slice.build` | `build(name, props?) → Promise<instance>` | Build and register a component; resolves to `null` if the name isn't registered. `props.singleton: true` get-or-creates a Service. |
+| `slice.build` | `build(name, props?, options?) → Promise<instance>` | Build and register a component; resolves to `null` on error unless `options.fallback` or `options.throwOnError: true` is passed. `props.singleton: true` get-or-creates a Service. |
+| `slice.onError` | `onError((info) => …) → () => void` | Subscribe to structured build/update/event failures (`{ error, phase, componentName, sliceId, route }`). Returns an unsubscribe function. |
+| `slice.whenReady` | `whenReady() → Promise<Slice>` | Resolves once both the Slice runtime and initial route have mounted (also exposed as `window.__SLICE_APP_READY__` and `slice.isAppReady`). |
+| `slice.inspect` | `inspect(options?) → SliceInspectSnapshot` | Read-only, JSON-serializable runtime snapshot (`ready`, `route`, `theme`, `locale`, `components` incl. `orphans`, redacted `contexts`, `recentErrors`, optional `tree`/`recentLogs`/`recentEvents`). |
 | `slice.getComponent` | `getComponent(sliceId) → instance` | Get a registered instance by `sliceId` (`undefined` if none). |
 | `slice.setComponentProps` | `setComponentProps(component, props) → void` | Apply props. Auto-detects **build** (applies defaults + validates) vs **refresh** (patch in place, no defaults). |
 | `slice.isComponentAlive` | `isComponentAlive(component) → boolean` | `true` while it's the live registered instance; `false` once destroyed or replaced. |
@@ -33,8 +36,11 @@ Destroying runs `beforeDestroy()` and cleans the registry — see [Common Gotcha
 | --- | --- | --- |
 | `slice.router.navigate` | `navigate(path, options?) → Promise<void>` | Navigate; `options.replace: true` uses history replace. |
 | `slice.router.start` | `start() → Promise<void>` | Start the router and load the first route (auto-starts otherwise). |
-| `slice.router.beforeEach` | `beforeEach((to, from, next) => …) → void` | Guard before each navigation; `next()` continues, `next(false)` cancels, `next('/path')` redirects. |
-| `slice.router.afterEach` | `afterEach((to, from) => …) → void` | Runs after navigation (cannot block). |
+| `slice.router.whenIdle` | `whenIdle() → Promise<void>` | Resolves once all in-flight navigations and microtask renders settle. |
+| `slice.router.beforeEach` | `beforeEach((to, from, next) => …, options?) → () => void` | Composable guard before each navigation; supports `next(...)` or returning `false`/`'/path'`/`{ path, replace }`. Pass `{ component }` for auto-cleanup. |
+| `slice.router.beforeLeave` | `beforeLeave((to, from, next) => …, options?) → () => void` | Composable guard before leaving the current route (e.g., unsaved forms). Cancels `navigate()` and `popstate`. |
+| `slice.router.afterEach` | `afterEach((to, from) => …, options?) → () => void` | Composable observer after navigation (cannot block). |
+| `slice.router.getChildRoutes` | `getChildRoutes(parentPath) → Route[]` | Read normalized child routes from `routes.js` for App Shell / `MultiRoute`. |
 
 Route params use `${param}` (not `:param`); each captures **one** segment and arrives as a string.
 See [Routing](/Documentation/Routing) and [Route Guards](/Documentation/Routing/Guards).
@@ -62,12 +68,14 @@ See [Translating an app](/Documentation/Translator).
 ## Context (shared state)
 | Method | Signature | Purpose |
 | --- | --- | --- |
-| `slice.context.create` | `create(name, initialState?, options?) → boolean` | Create a context; `options.persist: true` saves to localStorage. |
+| `slice.context.create` | `create(name, initialState?, options?) → boolean` | Create a context; supports `persist`, `storage` (`'local' \| 'session'`), `merge`, `version`/`migrate`, `pick`/`omit`, `syncTabs`. |
 | `slice.context.getState` | `getState(name) → state` | Read the whole state. |
 | `slice.context.setState` | `setState(name, updater) → void` | Replace state, or pass `(prev) => next`. |
 | `slice.context.patch` | `patch(name, partial) → void` | Shallow-merge a partial (keeps the rest). |
+| `slice.context.reset` | `reset(name) → boolean` | Restore `initialState` and notify watchers. |
+| `slice.context.batch` | `batch(fn) → T` | Coalesce multiple updates so watchers fire once per context. |
 | `slice.context.watch` | `watch(name, component, cb, selector?) → id` | React to changes; auto-cleaned on destroy. `selector` narrows what re-runs the callback. |
-| `slice.context.use` | `use(name) → { get, set, patch, watch, bind, has, destroy }` | Bound API for one context. `.bind()` watches **and** fires once with the current value. |
+| `slice.context.use` | `use(name) → { get, set, patch, reset, watch, bind, has, destroy }` | Bound API for one context. `.bind()` watches **and** fires once with the current value. |
 
 See [ContextManager](/Documentation/Structural/ContextManager) and
 [Context vs Events](/Documentation/Structural/Context-vs-Events).
@@ -79,20 +87,34 @@ See [ContextManager](/Documentation/Structural/ContextManager) and
 | `slice.events.subscribeOnce` | `subscribeOnce(event, cb, options?) → id` | Fire once, then auto-unsubscribe. |
 | `slice.events.unsubscribe` | `unsubscribe(event, id) → boolean` | Remove a subscription by id. |
 | `slice.events.emit` | `emit(event, ...args) → void` | Fire an event to all subscribers. |
-| `slice.events.bind` | `bind(component) → { subscribe, subscribeOnce, emit }` | Component-bound API; subscriptions auto-clean on destroy. |
+| `slice.events.waitFor` | `waitFor(event, options?) → Promise<any>` | Await the next matching emit (`{ timeout?, filter?, component? }`). |
+| `slice.events.bind` | `bind(component) → { subscribe, subscribeOnce, unsubscribe, waitFor, emit, register }` | Component-bound API; subscriptions auto-clean on destroy. |
 
 See [EventManager](/Documentation/Structural/EventManager).
 
 ## Logger
 | Method | Signature | Purpose |
 | --- | --- | --- |
-| `slice.logger.error` | `error(sliceId, message, error?) → void` | Log an error. |
-| `slice.logger.warn` | `warn(sliceId, message, error?) → void` | Log a warning. |
-| `slice.logger.info` | `info(sliceId, message, error?) → void` | Log info. |
-| `slice.logger.debug` | `debug(sliceId, message, error?) → void` | Log debug detail. |
+| `slice.logger.error` | `error(sliceId, message, errorOrMeta?, meta?) → Log \| null` | Log an error with optional `Error` and/or structured `meta`. |
+| `slice.logger.warn` | `warn(sliceId, message, errorOrMeta?, meta?) → Log \| null` | Log a warning with optional `Error` and/or `meta`. |
+| `slice.logger.info` | `info(sliceId, message, errorOrMeta?, meta?) → Log \| null` | Log info with optional `meta`. |
+| `slice.logger.debug` | `debug(sliceId, message, errorOrMeta?, meta?) → Log \| null` | Log debug detail with optional `meta`. |
+| `slice.logger.scope` | `scope(componentOrId) → ScopedLogger` | Component-bound logger (`error`/`warn`/`info`/`debug`/`time`/`timeEnd`). Alias: `child()`. |
+| `slice.logger.time` | `time(sliceId, label) → (meta?) => number \| null` | Start a named timer; returns `end(meta?)` (or call `timeEnd(sliceId, label, meta?)`). |
+| `slice.logger.addTransport` | `addTransport(fn \| { name?, minLevel?, write }) → () => boolean` | Register a custom log sink (remove via returned function or `removeTransport(name)`). |
+| `slice.logger.exportLogs` | `exportLogs(options?) → string` | Export redacted `'json'` or `'text'` logs filtered by level/component/category/limit. |
 
 The old `logError` / `logWarning` / `logInfo` names still work but are **deprecated** — prefer
 `error` / `warn` / `info`. See [Logger](/Documentation/Structural/Logger).
+
+## Testing helpers (`slicejs-web-framework/testing`)
+| Helper | Signature | Purpose |
+| --- | --- | --- |
+| `waitForSliceApp` | `waitForSliceApp(page, options?) → Promise<void>` | Await `window.__SLICE_APP_READY__` and `slice.router.whenIdle()` in Playwright tests. |
+| `waitForRoute` | `waitForRoute(page, expectedPath, options?) → Promise<void>` | Await deterministic route match (string or RegExp) + router idle. |
+| `assertNoMemoryLeaks` | `assertNoMemoryLeaks(page, options?) → Promise<void>` | Fail the test if `slice.inspect().components.orphans` is non-empty. |
+| `assertNoRuntimeErrors` | `assertNoRuntimeErrors(page, options?) → Promise<void>` | Fail the test if `slice.inspect().recentErrors` or `appReadyError` is non-empty. |
+| `mountInHarness` | `mountInHarness(componentName, props?, options?) → Promise<Harness>` | Boot singleton Providers and mount an isolated component with `cleanup()`. |
 
 ## Environment & theme
 | Method | Signature | Purpose |
@@ -219,15 +241,18 @@ The CLI is designed to work cleanly for both humans and automated coding agents:
 | `--no-minify` | Disable minification (on by default). |
 | `--no-obfuscate` | Disable obfuscation (on by default). |
 | `--sourcemap` | Emit a `.map` next to each minified bundle (off by default so source isn't shipped unless asked). |
-| `--hash-filenames` | Add a content hash to bundle filenames (`slice-bundle.home.a1b2c3d4.js`) for immutable CDN caching. Off by default (stable names). |
+| `--hash-filenames` / `--no-hash-filenames` | Add a content hash to bundle filenames (`slice-bundle.home.a1b2c3d4.js`) for `Cache-Control: immutable` CDN caching (**on by default**). Pass `--no-hash-filenames` for stable unhashed names. |
 | `--compress` | Precompress `dist/` assets to `.gz` and max-quality `.br` (brotli). Off by default (brotli max is slow — use it for release builds). |
+| `--include-devtools` | Opt back into bundling the dev-only Structural DevTools panels into `slice-bundle.framework.js` (excluded from production by default). |
 | `--json` | Emit a unified machine-readable JSON build report (`{ ok, command, summary, findings, nextSteps, data }`). Cannot be combined with `--preview` or `--serve`. |
 | `--preview` | Start a preview server after building. |
 
-### Source maps, hashed filenames & precompression
+### Native ESM bundler, source maps, hashed filenames & precompression
+- **Native ESM code splitting:** `slice build` compiles all route, critical, shared, and framework (`slice-bundle.framework.<8-hex>.js`) entries with `esbuild` (`format: 'esm'`, `splitting: true`, `keepNames: true`), emitting browser-native ES modules (`slice-bundle.<key>.<8-hex>.js`) and automatic shared chunks (`slice-chunk.<name>.<hash>.js`) with symbol-level tree-shaking and zero `new Function` / inline-script glue (strict CSP `script-src 'self'` compatible).
 - **`--sourcemap`** maps each minified bundle back to its readable pre-minified form, so production stack traces are debuggable. Off by default (source isn't shipped unless you opt in).
-- **`--hash-filenames`** names bundles by content hash for `Cache-Control: immutable` CDN caching. The runtime loads every bundle by the filename recorded in the bundle config, so hashing "just works" with no other change.
-- **`--compress`** writes a `.gz` and a brotli `.br` beside every text asset in `dist/`. `slice start` serves the precompressed variant per the client's `Accept-Encoding` (brotli preferred), instead of compressing on every request — a ~900&nbsp;KB bundle ships as ~100&nbsp;KB over the wire.
+- **`--hash-filenames`** (enabled by default; opt out with `--no-hash-filenames`) names bundles by content hash (`slice-bundle.<key>.<8-hex>.js`, alongside `slice-chunk.<name>.<hash>.js`) so `slice start` and static hosts (`vercel`, `nginx`) can serve them with `Cache-Control: public, max-age=31536000, immutable` while keeping `bundle.config.json` `no-store`. The runtime loads every bundle by the filename recorded in `bundle.config.json`, so hashing works automatically with no extra configuration.
+- **`--compress`** writes a `.gz` and a brotli `.br` beside every text asset in `dist/` (including `slice-bundle.*` and `slice-chunk.*`). `slice start` serves the precompressed variant per the client's `Accept-Encoding` (brotli preferred), instead of compressing on every request.
+- **`--include-devtools`** opts back into bundling the dev-only Structural DevTools panels (`Debugger`, `EventManagerDebugger`, `ContextManagerDebugger`, `TranslatorDebugger`, `LeakInspector`, `LogViewer`) into `slice-bundle.framework.js`. They are excluded from production builds by default because `Slice.js` only mounts them in development mode.
 
 ### Reproducible builds
 Set `SOURCE_DATE_EPOCH` (integer seconds since the Unix epoch) so the timestamps embedded in the bundle metadata/config are deterministic and a clean rebuild is byte-identical:
@@ -473,7 +498,7 @@ npm run build
 | `--serve` | `boolean` | `false` | Start preview server without building. |
 | `--skip-clean` | `boolean` | `false` | Skip cleaning dist before build. |
 | `--sourcemap` | `boolean` | `false` | Emit `.map` files next to minified bundles. `slice export` filters them out; never publish them. |
-| `--hash-filenames` | `boolean` | `false` | Add a content hash to bundle filenames for immutable CDN caching. |
+| `--hash-filenames` / `--no-hash-filenames` | `boolean` | `true` | Add a content hash to bundle filenames for immutable CDN caching (enabled by default). |
 | `--compress` | `boolean` | `false` | Precompress dist assets to `.gz` and `.br`. `slice export` does not publish the precompressed siblings. |
 | `--allow-unoptimized` | `boolean` | `false` | Succeed even if some files could not be minified; they ship as-is. |
 | `--no-validate` | `boolean` | `false` | Skip component prop validation before building. |
@@ -520,7 +545,7 @@ generates the host rules. `Components/` is pruned by default so component source
 | `--check` | `false` | Validate an existing export; write nothing. |
 | `--dry-run` | `false` | Report what would be written. |
 | `--sourcemap` | `false` | Delegated to build, but maps are filtered from the export. |
-| `--hash-filenames` | `false` | Delegated to build. |
+| `--hash-filenames` / `--no-hash-filenames` | `true` | Delegated to build (enabled by default). |
 | `--compress` | `false` | Delegated to build. `.br`/`.gz` siblings are copied; the host must be configured to serve them (`brotli_static`/`gzip_static`, etc.). |
 | `--no-minify` | `false` | Delegated to build; debug only. |
 | `--no-obfuscate` | `false` | Delegated to build. |
@@ -975,21 +1000,30 @@ panel is designed to stay in sync without it.
 ## Core API
 | Method | Signature | Returns | Notes |
 | --- | --- | --- | --- |
-| `create` | `(name, initialState = {}, options = {})` | `boolean` | Options include `persist`, `storageKey`. |
-| `getState` | `(name)` | `any | null` | Returns current state or `null` if missing. |
+| `create` | `(name, initialState = {}, options = {})` | `boolean` | Options include `persist`, `storage`, `storageKey`, `merge`, `version`, `migrate`, `pick`, `omit`, `syncTabs`. |
+| `getState` | `(name)` | `any \| null` | Returns current state or `null` if missing. |
 | `setState` | `(name, updater)` | `void` | **Replaces** the whole state. Pass the full next state, or `(prev) => newState`. |
 | `patch` | `(name, partial)` | `void` | First-level **merge** — keeps the other fields (the "update one field" case). |
-| `watch` | `(name, component, callback, selector?)` | `string | null` | Auto-cleanup via component sliceId. |
+| `reset` | `(name)` | `boolean` | Restores the context to a fresh clone of its `initialState` and notifies watchers. |
+| `batch` | `(fn)` | `T` | Coalesces multiple `setState`/`patch`/`reset` calls inside `fn()` so watchers fire at most once per context (supports nesting). |
+| `watch` | `(name, component, callback, selector?)` | `string \| null` | Auto-cleanup via component `sliceId`. Selectors evaluate once per state change against `lastSelectedValue`. |
 | `has` | `(name)` | `boolean` | Check if a context exists. |
-| `destroy` | `(name)` | `boolean` | Removes a context and persisted storage. |
+| `destroy` | `(name)` | `boolean` | Removes a context, persisted storage, watchers, and any `syncTabs` listener. |
 | `list` | `()` | `string[]` | Returns all context names. |
-| `use` | `(name)` | `handle` | Handle bound to one context: `get/set/patch/watch/bind/has/destroy` without repeating the name. |
+| `use` | `(name)` | `handle` | Handle bound to one context: `get/set/patch/reset/watch/bind/has/destroy` without repeating the name. |
 
 ## Context Options
 | Option | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `persist` | `boolean` | `false` | Saves state to `localStorage`. |
+| `persist` | `boolean` | `false` | Saves state to browser storage (`localStorage` or `sessionStorage`). |
+| `storage` | `'local' \| 'session'` | `'local'` | Choose `localStorage` (persistent) or `sessionStorage` (tab-scoped). |
 | `storageKey` | `string` | `slice_context_<name>` | Override persistence key. |
+| `merge` | `boolean` | `true` | Shallow-merges persisted plain objects onto `initialState` so new schema fields keep their defaults after deploys. Set `false` to replace verbatim. |
+| `version` | `number` | `undefined` | Schema version stored alongside persisted state. When stored version differs and `migrate` is omitted, falls back cleanly to `initialState`. |
+| `migrate` | `(persisted, fromVersion) => next` | `undefined` | Upgrades older persisted payloads to the current schema before merging onto `initialState`. |
+| `pick` | `string[]` | `undefined` | Persist only the listed top-level keys. |
+| `omit` | `string[]` | `undefined` | Exclude the listed top-level keys from persistence (e.g. `isLoading`, temporary errors). |
+| `syncTabs` | `boolean` | `false` | Subscribes to `window` `storage` events (for `storage: 'local'`) to keep state synchronized across open tabs; cleaned up on `destroy()`. |
 
 ## Create and Read
 ```javascript title="Create a context"
@@ -1042,14 +1076,33 @@ slice.context.watch(
 ```
 
 ## Persistence
-Persist a context to `localStorage` for session survival.
+Persist a context to `localStorage` (default) or `sessionStorage`, with automatic default-field merging (`merge: true`), schema migrations (`version` + `migrate`), key filtering (`pick` / `omit`), and optional cross-tab sync (`syncTabs: true`).
 
-```javascript title="Persistent context"
+```javascript title="Persistent context with migration, omit & cross-tab sync"
 slice.context.create(
   'preferences',
-  { theme: 'light', locale: 'en' },
-  { persist: true, storageKey: 'app:preferences' }
+  { theme: 'light', locale: 'en', sidebarOpen: true, isSaving: false },
+  {
+    persist: true,
+    storageKey: 'app:preferences',
+    version: 2,
+    migrate: (old, fromVersion) => (fromVersion < 2 ? { ...old, sidebarOpen: true } : old),
+    omit: ['isSaving'],
+    syncTabs: true,
+  }
 );
+```
+
+## Batching & Reset
+Use `batch()` when updating multiple fields or contexts together so watchers fire at most once per context, and `reset()` to restore the original `initialState`.
+
+```javascript title="Batch updates and reset"
+slice.context.batch(() => {
+  slice.context.patch('wizard', { step: 2 });
+  slice.context.patch('wizard', { step: 3, dirty: true });
+}); // watchers run once with { step: 3, dirty: true }
+
+slice.context.reset('wizard'); // restores initialState
 ```
 
 ## Functional Updates
@@ -1517,10 +1570,12 @@ Slice emits a few events itself; subscribe to them like any other:
 
 | Event | Fired by | Payload |
 | --- | --- | --- |
+| `router:beforeChange` | Router — before rendering the next route | `{ to, from }` route objects — see [Routing](/Documentation/Routing) |
 | `router:change` | Router — once per navigation, after the new route renders | `{ to, from }` route objects — see [Routing](/Documentation/Routing) |
-| `context:<name>` | ContextManager — on every `setState` for that context | the context's new state — see [ContextManager](/Documentation/Structural/ContextManager) |
+| `theme:change` | ThemeManager — whenever a theme is applied | `{ theme, previous }` — see [Themes](/Documentation/Themes) |
+| `context:<name>` | ContextManager — on every `setState`/`patch`/`reset` for that context | the context's new state — see [ContextManager](/Documentation/Structural/ContextManager) |
 
-Both are **auto-declared** in the [Event Registry](/Documentation/Structural/EventRegistry) — you
+All of these are **auto-declared** in the [Event Registry](/Documentation/Structural/EventRegistry) — you
 don't `register()` them, and subscribing works out of the box.
 
 :::details title="What happens when events are disabled?"
@@ -1540,14 +1595,17 @@ With `events.enabled: false`, `slice.events` is a no-op:
 | `subscribe` | `(eventName, callback, options?)` | Auto-cleanup if `options.component` set |
 | `subscribeOnce` | `(eventName, callback, options?)` | Auto-unsubscribe after first emit |
 | `unsubscribe` | `(eventName, subscriptionId)` | Returns boolean |
-| `emit` | `(eventName, data?)` | Emits to all subscribers |
-| `bind` | `(component)` | Returns component-bound API |
+| `emit` | `(eventName, ...args)` | Emits all arguments to all subscribers; validates payload shape in dev when declared in `register()` |
+| `waitFor` | `(eventName, options?)` | Returns a `Promise` resolving on the next matching emit (`{ timeout?, filter?, component? }`) |
+| `bind` | `(component)` | Returns component-bound API (`subscribe`, `subscribeOnce`, `unsubscribe`, `waitFor`, `emit`, `register`) |
 | `register` | `(catalog)` or `(namespace, catalog)` | Declare events — see [Event Registry](/Documentation/Structural/EventRegistry) |
 | `hasSubscribers` | `(eventName)` | Diagnostics only |
 | `subscriberCount` | `(eventName)` | Diagnostics only |
 | `clear` | `()` | Clears all subscriptions |
 | `startRecording` | `()` | Activate emit history + counters (called by debugger on open) |
 | `stopRecording` | `()` | Deactivate emit recording (called by debugger on close) |
+
+Exceptions thrown inside event listeners are isolated (so remaining subscribers still run), logged via `slice.logger.error()`, and forwarded to `slice.onError()` with `phase: 'event'`.
 
 ## Usage Patterns
 
@@ -1914,7 +1972,7 @@ Slice resolves the package with esbuild — the same resolver in development and
 
 ### How it works
 - **`slice dev`**: no app bundling. Bare specifiers in your served modules are rewritten to a virtual `/@slice-modules/<package>` URL, and each package is pre-bundled on demand and cached (on disk under `node_modules/.slice-deps`, keyed by version). Your components still load as native ES modules.
-- **`slice build` / `slice start`**: each package is bundled once and registered in the production bundle. A package used by two or more route bundles is extracted into a single shared `slice-bundle.vendor-shared.js` (no duplication).
+- **`slice build` / `slice start`**: packages are compiled natively by `esbuild` with symbol-level tree-shaking. Packages or helpers shared by two or more routes are automatically split into dedicated ESM chunks (`slice-chunk.<name>.<hash>.js`) with zero duplication and lazy-loaded only by the routes that import them.
 
 Because dev and build share the same esbuild resolver, a package that works in `slice dev` works the same way after `slice build`. There is no separate dev-only shim to keep in sync.
 
@@ -2181,10 +2239,31 @@ await grid.setItem(card3);
 this.appendChild(grid);
 ```
 
-## Error Cases
-- Missing or non-string component name
-- Component not listed in `components.js`
+## Error Cases & Error Boundaries
+- Missing or non-string component name (`phase: 'load'`)
+- Component not listed in `components.js` or resource fetch failure (`phase: 'load'`)
+- Duplicate `sliceId` (`phase: 'register'`)
+- Uncaught exception in `constructor()` (`phase: 'construct'`) or `init()` (`phase: 'init'`, with automatic rollback cleanup)
 - Structural components cannot be built
+
+Pass an optional 3rd `options` object to `slice.build(name, props, options)` to handle build failures cleanly:
+
+```javascript title="Fallback UI & structured errors"
+const widget = await slice.build('AnalyticsChart', { id: 'rev' }, {
+  fallback: (err, info) => {
+    const el = document.createElement('div');
+    el.textContent = `Could not load ${info.componentName}`;
+    return el;
+  },
+  onError: (err, info) => console.warn(info.phase, err.message),
+  boundary: this // optional ancestor implementing onChildError(error, info)
+});
+
+// Or opt into throwing a structured SliceBuildError:
+const strict = await slice.build('PaymentService', { singleton: true }, { throwOnError: true });
+```
+
+Subscribe globally with `const off = slice.onError((info) => telemetry.capture(info))`, and configure route-level or global error views via `errorComponent` on a route or in `sliceConfig.router.errorComponent`.
 
 ## Build vs refresh
 
@@ -2658,8 +2737,8 @@ slice build
 ```text
 dist/
   App/                 # shell: index.html, index.js, style.css
-  bundles/             # runtime bundles + bundle.config.json
-  Slice/Slice.js       # self-contained runtime
+  bundles/             # native ESM bundles (slice-bundle.*.<hash>.js), split chunks (slice-chunk.*.<hash>.js) & bundle.config.json
+  Slice/Slice.js       # self-contained runtime (strict CSP: zero new Function)
   public/              # Themes, Styles, images, PWA, SEO
   locales/             # translator dictionaries (when enabled)
   routes.js
@@ -2667,6 +2746,8 @@ dist/
   slice-env.json
   slice-env.generated.js
 ```
+
+Both `slice start` and static export presets (`vercel`, `nginx`) serve content-hashed `slice-bundle.*.<hash>.js` and `slice-chunk.*.<hash>.js` files with `Cache-Control: public, max-age=31536000, immutable`, while keeping `bundle.config.json` and `slice-env.*` set to `no-store`.
 
 `slice export` flattens `dist/public/*` to the root, creates `index.html` and
 `404.html`, prerenders routes when SEO is configured, copies the env pair, and
@@ -2797,7 +2878,7 @@ redirects; merge those rules into the generated file or move them out of
 | `--check` | off | Validate an existing export; write nothing. |
 | `--dry-run` | off | Report what would be written. |
 | `--sourcemap` | off | Delegated to build; maps are filtered from the export. |
-| `--hash-filenames` | off | Delegated to build. |
+| `--hash-filenames` / `--no-hash-filenames` | on | Delegated to build (content-hashed immutable bundles by default). |
 | `--compress` | off | Delegated to build. `.br`/`.gz` siblings are copied; the host must be configured to serve them (`brotli_static`/`gzip_static`, etc.). |
 | `--no-minify` | off | Debug only; readable bundles are still source. |
 | `--no-obfuscate` | off | Delegated to build. |
@@ -3118,9 +3199,13 @@ been running for months.
 slice dev
 ```
 
-`slice dev` serves the app from `src/` with hot reload. Changes to `.js`, `.html` and `.css` reload
-the page; changes to `sliceConfig.json` may need a restart. Before watching, it regenerates the
-project documentation (AGENTS inventory, declarations and `docs/events/`).
+`slice dev` serves the app from `src/` with full-project live reload and CSS hot-swap (pass `--no-hmr` to disable):
+- **Component, global, theme, and App CSS** hot-swap in place via SSE (`/@slice-hmr`) without reloading the page or losing UI state.
+- **`.js`, `.html`, `routes.js`, `locales/*.json`, and `sliceConfig.json`** trigger an automatic browser reload (and adding/removing component files automatically resyncs `src/Components/components.js`).
+- **`api/**/*`** restarts the Node server and automatically reconnects/reloads the browser once back up.
+- **In-browser Error Overlay** displays dev syntax, dependency, and component build errors in an isolated Shadow-DOM overlay (dismissible with `Esc`, auto-clears on next save). All `/@slice-hmr*` endpoints are strictly disabled (404) in production mode.
+
+Before watching, `slice dev` regenerates the project documentation (AGENTS inventory, declarations and `docs/events/`).
 
 - **Port:** `server.port` in `sliceConfig.json`, or `slice dev -p 4000`. The default is `3000`;
   if it is taken, the CLI falls back to the next free port.
@@ -3238,10 +3323,25 @@ For a static host, `slice export` packages the build for `dist-static/` (experim
 # DevTools
 
 ## Overview
-Slice ships four runtime panels for inspecting a live app — a **component inspector**, an
-**events** panel, a **context** panel, and a **translator** panel. They are built with Slice's own
-primitives (custom elements, the lifecycle, and setters), so they double as a reference for what the
-framework can do.
+Slice ships a unified **DevDock** (`<slice-dev-dock>`) and six runtime panels for inspecting a live app — a **component inspector**, **events**, **context**, **translator**, **leak inspector**, and **log viewer**. They are built with Slice's own primitives (custom elements, the lifecycle, and setters), and are strictly dev-only (never mounted in production).
+
+## Unified DevDock (`<slice-dev-dock>`)
+In development mode, whenever any DevTools panel is enabled, Slice automatically mounts a compact floating **DevDock** pill in the corner (`bottom-right` by default) showing the active route plus live error and leak counts. Click the pill — or press **`Alt+Shift+D`** — to toggle any enabled panel with one click or copy a redacted `slice.inspect()` JSON snapshot straight to the clipboard.
+
+```json title="sliceConfig.json (optional customization)"
+"debugger": {
+  "dock": {
+    "enabled": true,
+    "shortcut": "alt+shift+d",
+    "position": "bottom-right"
+  }
+}
+```
+
+Set `"dock": { "enabled": false }` to opt out of the floating pill while keeping keyboard shortcuts active.
+
+## Live Runtime Inspection Bridge (`/@slice-inspect`)
+In development mode (`slice dev`), the dev server exposes a **localhost-only** `GET /@slice-inspect` endpoint over the active `/@slice-hmr` SSE connection. Calling it (directly or via the `slice_inspect_runtime` tool in `slicejs-mcp`) requests a redacted `slice.inspect()` snapshot from the connected browser tab (`route`, `theme`, `locale`, active components, `orphans`, redacted `contexts`, `recentErrors`, and optional `includeTree=1`, `includeLogs=1`, `includeEvents=1`). In production builds, `/@slice-inspect` returns HTTP `404`.
 
 ## The component inspector
 Enable it in `sliceConfig.json`, then click a component (right-click by default) to open the panel:
@@ -4501,8 +4601,18 @@ Call `slice.router.start()` after registering guards to ensure they are active b
 ## Guard API
 | Method | Signature | Can block | Notes |
 | --- | --- | --- | --- |
-| `beforeEach` | `(to, from, next) => void` | yes | Call `next()` to continue or redirect. |
-| `afterEach` | `(to, from) => void` | no | Runs after navigation completes. |
+| `beforeEach` | `(to, from, next) => void \| boolean \| string \| { path, replace? }` | yes | Composable array (runs in registration order). Returns unsubscribe function; accepts `{ component }` for auto-cleanup. |
+| `beforeLeave` | `(to, from, next) => void \| boolean \| string \| { path, replace? }` | yes | Runs before leaving the current route on `navigate()` and `popstate` (e.g., unsaved forms). Returns unsubscribe; accepts `{ component }`. |
+| `afterEach` | `(to, from) => void` | no | Composable array running after navigation completes. Returns unsubscribe; accepts `{ component }`. |
+
+```javascript title="Unsaved changes guard with automatic cleanup"
+const off = slice.router.beforeLeave(
+  () => (this.hasUnsavedChanges ? false : true),
+  { component: this }
+);
+```
+
+Navigation rendering coalesces deterministically via microtasks (`queueMicrotask`), preserves/restores scroll positions across `popstate` (`sliceConfig.router.scrollBehavior: 'auto' | 'none'`), and supports optional View Transitions (`sliceConfig.router.viewTransitions: true`, respecting `prefers-reduced-motion`). Use `await slice.router.whenIdle()` and `await window.__SLICE_APP_READY__` (or `slicejs-web-framework/testing`) in E2E tests instead of fixed sleeps.
 
 :::compare left="beforeEach — gate" right="afterEach — observer" leftTone="accent" rightTone="info"
 Can cancel, redirect or continue. Use it for auth, feature flags and canonical paths. Every path through the guard must call `next()`.
@@ -5458,8 +5568,7 @@ SLICE_NO_LOCAL_DELEGATION=1 slice version
 # Logger
 
 ## Overview
-Logger collects logs and routes them to configured outputs (e.g. console). It supports filtering
-by level and basic querying over the in-memory log list.
+Logger collects structured logs and routes them to configured outputs (console, custom transports, and the optional `LogViewer` panel). It supports structured `meta` payloads, component-scoped loggers (`scope`/`child`), timing helpers (`time`/`timeEnd`), pluggable transports (`addTransport`), and redacted JSON/text log exports (`exportLogs`).
 
 ## Enable
 ```json title="sliceConfig.json"
@@ -5488,45 +5597,64 @@ You can enable the LogViewer debug panel with a keyboard shortcut.
 }
 ```
 
-The panel shows a live, scrollable feed of all logs with level/component filtering, a search input, selectable text/stack traces, and separate minimize/close buttons. It is built with the same `--si-*` tokens as the other debugger panels, is dev-only (skipped automatically when `slice.isProduction()` is true), and only subscribes to live logs while open (rAF-batched while preserving expanded error stacks and reading scroll position).
+The panel shows a live, scrollable feed of all logs with level/component filtering, a search input (matching message, component, route, and `meta`), expandable structured `meta` JSON blocks, selectable text/stack traces, a **Copy JSON** button (calling `slice.logger.exportLogs({ format: 'json' })` with automatic secret redaction), and separate minimize/close buttons. It is built with the same `--si-*` tokens as the other debugger panels, is dev-only (skipped automatically when `slice.isProduction()` is true), and only subscribes to live logs while open (rAF-batched while preserving expanded error stacks and reading scroll position).
 
 ## API Reference
 | Method | Signature | Notes |
 | --- | --- | --- |
-| `error` | `(sliceId, message, error?)` | Log an error (+ optional error object). |
-| `warn` | `(sliceId, message, error?)` | Log a warning. |
-| `info` | `(sliceId, message, error?)` | Log info. |
-| `debug` | `(sliceId, message, error?)` | Log debug detail. |
-| `getLogs` | `()` | Returns all log entries. |
+| `error` | `(sliceId, message, errorOrMeta?, meta?)` | Log an error with optional `Error`, structured `meta`, or both. |
+| `warn` | `(sliceId, message, errorOrMeta?, meta?)` | Log a warning with optional `Error` and/or structured `meta`. |
+| `info` | `(sliceId, message, errorOrMeta?, meta?)` | Log info with optional structured `meta`. |
+| `debug` | `(sliceId, message, errorOrMeta?, meta?)` | Log debug detail with optional structured `meta`. |
+| `scope` / `child` | `(componentOrId)` | Returns a bound logger (`error`, `warn`, `info`, `debug`, `time`, `timeEnd`) that fills in `sliceId` automatically. |
+| `time` / `timeEnd` | `(sliceId, label)` / `(sliceId, label, meta?)` | Measures elapsed time in ms (`time()` also returns an `end(meta?)` closure) and logs `durationMs` at `debug` level. |
+| `addTransport` | `(fn \| { name?, minLevel?, write })` | Register a custom log sink (e.g. Sentry, remote collector, test sink). Returns an unsubscribe function. Transport errors are isolated. |
+| `removeTransport` | `(name)` | Remove a registered transport by name. |
+| `exportLogs` | `({ format?, level?, component?, category?, limit? })` | Export buffered logs as `'json'` (default) or `'text'`. Automatically redacts sensitive keys (`token`, `password`, `secret`, `apiKey`, `authorization`, `cookie`, etc.). |
+| `getLogs` | `()` | Returns all log entries (each includes `timestamp`, `logType`, `componentCategory`, `componentSliceId`, `message`, `error`, `meta`, `route`). |
 | `clearLogs` | `()` | Clears stored logs. |
 | `getLogsByLogType` | `(type)` | Filter by type: `error`, `warn`, `info`, `debug`. |
-| `getLogsByComponentCategory` | `(category)` | Filter by component category. |
-| `getLogsByComponent` | `(sliceId)` | Filter by component sliceId. |
+| `getLogsByComponentCategory` | `(category)` | Filter by component category (`Structural`, `Visual`, `Service`, `AppComponents`, etc.). |
+| `getLogsByComponent` | `(sliceId)` | Filter by component `sliceId`. |
 | `onLog` / `offLog` | `(callback)` | Subscribe / unsubscribe to logs in real time. |
 
 The names `logError` / `logWarning` / `logInfo` still work but are **deprecated** — prefer
 `error` / `warn` / `info`.
 
 ## Usage
-```javascript title="Log from a component"
-export default class Navbar extends HTMLElement {
+```javascript title="Scoped logger, structured meta & timing"
+export default class CheckoutPage extends HTMLElement {
   async init() {
-    slice.logger.info('Navbar', 'Navbar initialized');
+    const log = slice.logger.scope(this);
+    const end = log.time('load-cart');
+    log.info('Cart loaded', { items: 3, currency: 'USD' });
+    end({ cacheHit: true });
   }
 }
 ```
 
-```javascript title="Log with error"
+```javascript title="Log with Error + structured meta"
 try {
   await doWork();
 } catch (error) {
-  slice.logger.error('MyService', 'Work failed', error);
+  slice.logger.error('MyService', 'Work failed', error, { retryAttempt: 2 });
 }
+```
+
+```javascript title="Custom transport & redacted export"
+const stopTransport = slice.logger.addTransport({
+  name: 'telemetry',
+  minLevel: 'warn',
+  write: (entry) => sendToTelemetry(entry),
+});
+
+const redactedJson = slice.logger.exportLogs({ format: 'json', level: ['warn', 'error'] });
 ```
 
 ## Notes
 - Logging is disabled when `logger.enabled` is false.
 - Log outputs depend on `logger.showLogs` configuration (`console.warning` and `console.warn` are both accepted).
+- Every log entry captures the current `route` (`slice.path`) and classifies framework managers (`Router`, `ContextManager`, `EventManager`, `ThemeManager`, etc.) under the `Structural` category.
 - The in-memory buffer is capped at 1,000 entries (oldest dropped first), and `clearLogs()` notifies active `LogViewer` listeners immediately.
 
 === markdown/project-architecture/app-shell-multiroute.md ===
@@ -7122,6 +7250,7 @@ client; VS Code uses its own MCP settings file.
 | `get_llm_full_context` | Fetches the complete documentation bundle. Expensive; use deliberately. |
 | `slice_framework_*` | Namespace-aware access to framework documentation. |
 | `slice_components_*` | Namespace-aware access to Slice.js Components documentation. |
+| `slice_inspect_runtime` | Inspects a live local `slice dev` app over `/@slice-inspect` and returns a redacted `slice.inspect()` snapshot (route, theme, locale, active components, orphans, contexts, errors, optional tree/logs/events). |
 
 The MCP exposes two catalogs:
 
@@ -7181,6 +7310,21 @@ slice_components_get_doc(doc_id)
 `slice_components_get_doc` returns the authored Markdown and metadata such as the component,
 catalog version, source path, and revision. The MCP does not execute `:::script` examples.
 
+## Live runtime inspection (`slice_inspect_runtime`)
+When a Slice.js app is running locally in development mode (`slice dev`) with a browser tab open, `slice_inspect_runtime` queries `http://127.0.0.1:<port>/@slice-inspect` over the active SSE bridge and returns a redacted `slice.inspect()` snapshot.
+
+| Parameter | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `port` | number | `3001` | Local dev server port (`1..65535`). |
+| `host` | `'127.0.0.1' \| 'localhost'` | `'127.0.0.1'` | Strictly restricted to loopback hosts. |
+| `includeTree` | boolean | `false` | Include live mounted component hierarchy. |
+| `includeLogs` | boolean | `false` | Include recent redacted `slice.logger` entries. |
+| `includeEvents` | boolean | `false` | Include recent recorded EventManager emits. |
+| `logLimit` | number | `50` | Maximum log entries (`1..500`). |
+| `timeoutMs` | number | `3000` | Wait timeout for the connected tab (`200..10000`). |
+
+Secrets (`token`, `password`, `secret`, `apiKey`, `authorization`, `cookie`, etc.) are always redacted by the browser before responding, and `/@slice-inspect` returns `404` in production builds.
+
 ## Architecture
 
 - **Framework source**: documentation fetched from https://github.com/VKneider/slicejs_docs
@@ -7211,21 +7355,30 @@ The server fetches documentation from GitHub on demand. It needs network access,
 :::
 
 === markdown/themes.md ===
-# Themes in Slice.js
+# Themes & Design Tokens in Slice.js
 
-Slice.js themes are CSS-variable driven. A theme is a plain CSS file that defines color, contrast, and surface tokens under `:root`, which the UI reuses consistently. Slice.js ships with two canonical themes: **LIGHT** and **DARK**.
+Slice.js themes are CSS-variable driven. A theme is a plain CSS file under `src/public/Themes/` that defines color, surface, geometry, elevation, density, typography, focus, motion, and layering tokens under `:root`. Slice.js ships with canonical starter themes (`Light`, `Dark`, and `Slice`).
 
-## Why Themes
+## Why Themes & Tokens
 
-- Keep visual decisions centralized in one file
-- Switch look and feel without touching components
-- Use the same UI components across multiple visual identities
+- Keep color, surface, border, radius, shadow, and density decisions centralized in one CSS file
+- Switch look and feel at runtime without touching components
+- Guarantee exact height and rhythm parity across sibling controls (`Button`, `Input`, `Select`, `DatePicker`, `DropDown`, `Tabs`)
+- Skin entire applications (from clean modern to sharp enterprise or neo-brutalist styles) without forking installed component CSS
+
+## Three-Tier Token Architecture
+
+Slice.js organizes theme variables into three layers:
+
+1. **Tier 1 — System tokens (`:root`):** the 15 required color tokens plus semantic `--slice-*` structural tokens (surfaces, borders, 5-step radii, 4-step elevation shadows, responsive control heights, typography, focus rings, motion durations, and `z-index` layers).
+2. **Tier 2 — Family tokens (`:root`):** shared visual defaults per control family — form fields (`--slice-field-*`), action controls (`--slice-action-*`), and surfaces/overlays (`--slice-overlay-*`) — so an app can style inputs differently from action buttons and modals globally.
+3. **Tier 3 — Component hooks (`slice-<name>` host):** component-scoped `--slice-<name>-*` properties that inherit from Tier 2 and Tier 1 with literal fallbacks, keeping standalone `slice get` installs self-contained.
 
 ## Theme Structure
 
-Themes live in `src/public/Themes/` as one CSS file per theme (`Light.css`, `Dark.css`). Each file exports its tokens under `:root`. The theme name used in code matches the CSS file name (without extension).
+Themes live in `src/public/Themes/` as one CSS file per theme (`Light.css`, `Dark.css`, `Slice.css`). Each file exports its tokens under `:root`, plus optional responsive `@media` overrides for coarse touch pointers, compact viewports, and reduced motion. The theme name passed to `slice.setTheme()` matches the file name without `.css`.
 
-## Required Theme Variables
+## Required Theme Color Variables (15)
 
 Every theme MUST define these 15 variables. The Theme Creator reads them, and Visual components rely on them being present.
 
@@ -7240,100 +7393,85 @@ Every theme MUST define these 15 variables. The Theme Creator reads them, and Vi
 | `--secondary-color-contrast` | Readable color on top of the secondary color |
 | `--tertiary-background-color` | Tertiary surface background |
 | `--font-primary-color` | Default body text color |
-| `--font-secondary-color` | Muted / heading text color |
+| `--font-secondary-color` | Muted / secondary text color |
 | `--success-color` | Success state color |
 | `--warning-color` | Warning state color |
 | `--danger-color` | Error / danger state color |
 | `--medium-color` | Neutral mid-tone color |
 | `--disabled-color` | Disabled / inactive color |
 
-Optional but recommended extras include `--primary-color-rgb`, `--secondary-color-rgb`, `--success-contrast`, `--warning-contrast`, `--danger-contrast`, `--medium-contrast`, and `--accent-color`. The `*-rgb` tokens let you derive translucent borders with `rgba(var(--primary-color-rgb), 0.2)`.
+Recommended color companions: `--primary-color-rgb`, `--secondary-color-rgb` (raw `R, G, B` triplets for `rgba(var(--primary-color-rgb), 0.16)`), `--info-color`, `--*-contrast` (`success`, `warning`, `danger`, `info`, `medium`), and `--*-color-readable` (`primary`, `success`, `warning`, `danger`, `info` for ≥ 4.5:1 text contrast on soft tinted backgrounds).
 
-## LIGHT Theme
+## Tier 1 Structural & Responsive Tokens (`--slice-*`)
 
-The default light theme. Values below come from `src/public/Themes/Light.css`.
+All structural tokens are optional for backward compatibility (components always carry literal fallbacks), and are included out of the box in `slice init` starter themes:
 
-```css title="src/public/Themes/Light.css"
-:root {
-  /* Typography */
-  --font-primary-color: #1A0B2E;
-  --font-secondary-color: #6B46C1;
+| Group | Tokens | Defaults (desktop / fine pointer) |
+|-------|--------|-----------------------------------|
+| **Surfaces** | `--slice-surface`, `--slice-surface-raised`, `--slice-surface-subtle`, `--slice-scrim` | Mapped to background tokens + translucent backdrop |
+| **Borders** | `--slice-border-width`, `--slice-border-color`, `--slice-border-color-strong`, `--slice-border-color-subtle`, `--slice-border-raised` | `var(--slice-border, 1px)` and theme-tinted alphas |
+| **Radii** | `--slice-radius-xs`, `sm`, `md`, `lg`, `xl`, `full` | `4px` / `6px` / `var(--border-radius-slice, 8px)` / `12px` / `16px` / `9999px` |
+| **Elevation** | `--slice-shadow-xs`, `sm`, `md`, `lg` | Subtle to top-level overlay shadows |
+| **Control rhythm** | `--slice-density`, `--slice-control-height-sm\|md\|lg`, `--slice-control-px-sm\|md\|lg`, `--slice-control-gap-sm\|md\|lg`, `--slice-control-font-sm\|md\|lg`, `--slice-field-font-min`, `--slice-touch-target` | `density: 1`, heights `2rem / 2.5rem / 3rem` (`32 / 40 / 48px`), `field-font-min: 0px` |
+| **Container rhythm** | `--slice-gutter`, `--slice-surface-pad-sm\|md\|lg` | `clamp(0.75rem, 2vw, 1.5rem)`, `0.75rem / 1rem / 1.5rem` |
+| **Typography** | `--slice-font-sans`, `--slice-font-display`, `--slice-font-mono`, `--slice-text-xs\|sm\|md\|lg`, `--slice-text-heading`, `--slice-font-weight-medium\|semibold\|bold` | `system-ui` / `monospace`, weights `500 / 600 / 700` |
+| **Focus & states** | `--slice-focus-ring-color`, `--slice-focus-ring-width`, `--slice-focus-ring-offset`, `--slice-focus-shadow`, `--slice-disabled-opacity` | `2px` ring, `2px` offset, `3px` tinted glow, `0.55` disabled |
+| **Motion** | `--slice-duration-fast`, `base`, `slow`, `--slice-ease-standard` | `120ms` / `200ms` / `300ms` |
+| **Z-index** | `--slice-z-sticky`, `fixed`, `dropdown`, `modal`, `tooltip`, `toast` | `100` / `200` / `1000` / `2000` / `3000` / `4000` |
 
-  /* Primary */
-  --primary-color: #9333EA;
-  --primary-color-rgb: 147, 51, 234;
-  --primary-background-color: #FEFBFF;
-  --primary-color-contrast: #FFFFFF;
-  --primary-color-shade: #7C3AED;
+### Built-In Responsiveness & Accessibility
 
-  /* Secondary */
-  --secondary-color: #0891B2;
-  --secondary-color-rgb: 8, 145, 178;
-  --secondary-background-color: #F0F9FF;
-  --secondary-color-contrast: #FFFFFF;
+Starter themes ship three media blocks on `:root` so components adapt automatically without repeating media queries:
 
-  /* Tertiary */
-  --tertiary-background-color: #F0F4FF;
+- **`@media (pointer: coarse)` (touch devices):** scales `--slice-control-height-sm|md|lg` to `40 / 44 / 52px` (meeting Apple HIG 44pt, Material 3, and WCAG 2.2 AAA), sets `--slice-touch-target: 2.75rem` (`44px`), and raises `--slice-field-font-min: 1rem` (`16px`) to prevent forced iOS Safari auto-zoom on inputs.
+- **`@media (max-width: 640px)`:** tightens `--slice-gutter` and `--slice-surface-pad-md|lg` to preserve mobile screen space.
+- **`@media (prefers-reduced-motion: reduce)`:** collapses `--slice-duration-fast|base|slow` to `0.01ms`.
 
-  /* States */
-  --success-color: #059669;
-  --success-contrast: #FFFFFF;
-  --warning-color: #D97706;
-  --warning-contrast: #FFFFFF;
-  --danger-color: #DC2626;
-  --danger-contrast: #FFFFFF;
+### Global & Subtree Density
 
-  /* Neutral */
-  --medium-color: #6B7280;
-  --medium-contrast: #FFFFFF;
-  --disabled-color: #D1D5DB;
+Adjust density across an entire app on `:root` (`--slice-density: 0.875`), or scope it to any subtree using the `data-slice-density` attribute (`compact`, `comfortable`, or a custom `--slice-density` multiplier):
 
-  /* Accent */
-  --accent-color: #06B6D4;
-}
+```html title="Compact density on a dense dashboard section"
+<section data-slice-density="compact">
+  <!-- Controls inside resolve to sm 28px, md 35px, lg 42px (and still scale up on touch) -->
+</section>
 ```
 
-## DARK Theme
+## Tier 2 Family Tokens (Skinning Without Forks)
 
-The default dark theme. Values below come from `src/public/Themes/Dark.css`.
+Family tokens let a theme give form fields, action controls, and floating overlays distinct visual treatments:
 
-```css title="src/public/Themes/Dark.css"
+```css title="src/public/Themes/StickerBook.css (example custom skin)"
 :root {
-  /* Typography */
-  --font-primary-color: #f1e7ff;
-  --font-secondary-color: #c4b5fd;
+  /* Core palette + fonts */
+  --primary-color: #ff6b4a;
+  --primary-background-color: #fff8ef;
+  --font-primary-color: #1a1a2e;
+  --slice-font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --slice-font-display: "Fredoka", sans-serif;
 
-  /* Primary */
-  --primary-color: #a855f7;
-  --primary-color-rgb: 168, 85, 247;
-  --primary-background-color: #1a1028;
-  --primary-color-contrast: #ffffff;
-  --primary-color-shade: #2e2040;
+  /* Hard ink borders & offset shadows instead of soft blurred glows */
+  --slice-surface-raised: #ffffff;
+  --slice-border-width: 2px;
+  --slice-border-color: #e7e1d2;
+  --slice-radius-md: 10px;
+  --slice-radius-lg: 14px;
+  --slice-radius-xl: 18px;
+  --slice-shadow-sm: 3px 3px 0 var(--font-primary-color);
+  --slice-shadow-md: 4px 4px 0 var(--font-primary-color);
+  --slice-shadow-lg: 6px 6px 0 var(--font-primary-color);
+  --slice-focus-shadow: none;
 
-  /* Secondary */
-  --secondary-color: #34d399;
-  --secondary-color-rgb: 52, 211, 153;
-  --secondary-background-color: #1f1432;
-  --secondary-color-contrast: #052e23;
-
-  /* Tertiary */
-  --tertiary-background-color: #26183a;
-
-  /* States */
-  --success-color: #10b981;
-  --success-contrast: #03281f;
-  --warning-color: #f59e0b;
-  --warning-contrast: #2b1800;
-  --danger-color: #ef4444;
-  --danger-contrast: #2d0a0a;
-
-  /* Neutral */
-  --medium-color: #9ca3af;
-  --medium-contrast: #111827;
-  --disabled-color: #4b5563;
-
-  /* Accent */
-  --accent-color: #22d3ee;
+  /* Family roles */
+  --slice-field-border-focus: var(--primary-color);
+  --slice-action-border-color: var(--font-primary-color);
+  --slice-action-shadow: var(--slice-shadow-sm);
+  --slice-action-shadow-hover: var(--slice-shadow-md);
+  --slice-action-shadow-active: 1px 1px 0 var(--font-primary-color);
+  --slice-action-hover-transform: translate(-1px, -1px);
+  --slice-action-active-transform: translate(2px, 2px);
+  --slice-action-ripple-display: none;
+  --slice-overlay-border-color: var(--font-primary-color);
 }
 ```
 
@@ -7351,10 +7489,9 @@ await slice.setTheme('Light');
 
 ## Per-Theme CSS Marker
 
-When a theme is applied, the StylesManager sets a `data-slice-theme` attribute on the root element (`<html>`) with the active theme name. This lets CSS react to the theme directly — no JavaScript theme detection needed.
+When a theme is applied, the StylesManager sets a `data-slice-theme` attribute on `<html>` with the active theme name. This lets CSS react per theme without JavaScript:
 
 ```css title="Vary something per theme"
-/* A white logo SVG that must flip on the light theme */
 [data-slice-theme="Light"] .brand-logo { filter: invert(1); }
 [data-slice-theme="Dark"]  .brand-logo { filter: none; }
 ```
@@ -7365,34 +7502,40 @@ slice.theme;                                                // same value
 ```
 
 :::tip
-Prefer theme **CSS variables** (`var(--token)`) for colors — they already swap automatically. Reach for the `data-slice-theme` marker only for things variables can't express per theme (a filter, a background image, a one-off layout tweak).
+Prefer theme **CSS variables** (`var(--token)`) for colors, surfaces, borders, radii, shadows, and density — they swap automatically. Use `data-slice-theme` only for things variables cannot express (a filter, a background image, a one-off layout tweak).
 :::
 
-## Using Theme Tokens in Components
+## Using Tokens in Components
 
-Use the CSS variables inside component styles so components stay themeable across LIGHT and DARK:
+Consume Tier 1 / Tier 2 tokens through component-scoped Tier 3 hooks with literal fallbacks so components work standalone even when an app does not define structural tokens:
 
-```css title="Theme tokens in a component"
-.card {
-  background: var(--secondary-background-color);
+```css title="Three-tier token consumption in a component"
+slice-my-card {
+  --slice-my-card-bg: var(--slice-surface-raised, var(--primary-background-color));
+  --slice-my-card-border: var(--slice-border-color, color-mix(in srgb, var(--font-primary-color) 16%, transparent));
+  --slice-my-card-radius: var(--slice-radius-lg, 12px);
+  --slice-my-card-shadow: var(--slice-shadow-sm, 0 2px 8px rgb(0 0 0 / 0.08));
+  display: block;
+}
+
+slice-my-card .card {
+  background: var(--slice-my-card-bg);
   color: var(--font-primary-color);
-  border: 1px solid rgba(var(--primary-color-rgb), 0.2);
+  border: var(--slice-border-width, 1px) solid var(--slice-my-card-border);
+  border-radius: var(--slice-my-card-radius);
+  box-shadow: var(--slice-my-card-shadow);
 }
 ```
 
 ## Guidelines
 
-- Prefer the accent tokens (`--primary-color`, `--secondary-color`) and derive borders via opacity using the `*-rgb` variants
-- Keep contrast strong for text and interactive states by pairing each color with its `*-contrast` token
-- Use the background tokens (`--primary-background-color`, `--secondary-background-color`, `--tertiary-background-color`) for surface hierarchy instead of custom hex colors
-- Define all 15 required variables in every theme so the Theme Creator and Visual components behave consistently
-
-## Troubleshooting
-
-If a component looks off, check that your background and font tokens are present and readable in the active theme.
+- Define all 15 required color tokens in every theme so `ThemeCreator` and all Visual components stay readable
+- Use `--primary-color-rgb` / `--secondary-color-rgb` as raw `R, G, B` triplets (`147, 51, 234`), or prefer `color-mix(in srgb, var(--token) X%, transparent)`
+- Keep structural customizations in `:root` (Tier 1 / Tier 2) or host hooks (Tier 3) instead of overriding internal component classes with `!important`
+- Always provide literal fallbacks on `--slice-*` tokens inside reusable components so `slice get` remains zero-dependency
 
 :::warning
-Avoid hard-coded hex values in component CSS when a theme token exists. Hard-coded colors will not adapt when switching between LIGHT and DARK.
+Avoid hard-coded hex values, shadows, or arbitrary `z-index` numbers in component CSS when a canonical token exists. Hard-coded values will not adapt when switching between Light, Dark, or custom brand themes.
 :::
 
 === markdown/translator.md ===

@@ -62,10 +62,12 @@ Slice emits a few events itself; subscribe to them like any other:
 
 | Event | Fired by | Payload |
 | --- | --- | --- |
+| `router:beforeChange` | Router — before rendering the next route | `{ to, from }` route objects — see [Routing](/Documentation/Routing) |
 | `router:change` | Router — once per navigation, after the new route renders | `{ to, from }` route objects — see [Routing](/Documentation/Routing) |
-| `context:<name>` | ContextManager — on every `setState` for that context | the context's new state — see [ContextManager](/Documentation/Structural/ContextManager) |
+| `theme:change` | ThemeManager — whenever a theme is applied | `{ theme, previous }` — see [Themes](/Documentation/Themes) |
+| `context:<name>` | ContextManager — on every `setState`/`patch`/`reset` for that context | the context's new state — see [ContextManager](/Documentation/Structural/ContextManager) |
 
-Both are **auto-declared** in the [Event Registry](/Documentation/Structural/EventRegistry) — you
+All of these are **auto-declared** in the [Event Registry](/Documentation/Structural/EventRegistry) — you
 don't `register()` them, and subscribing works out of the box.
 
 :::details title="What happens when events are disabled?"
@@ -85,14 +87,17 @@ With `events.enabled: false`, `slice.events` is a no-op:
 | `subscribe` | `(eventName, callback, options?)` | Auto-cleanup if `options.component` set |
 | `subscribeOnce` | `(eventName, callback, options?)` | Auto-unsubscribe after first emit |
 | `unsubscribe` | `(eventName, subscriptionId)` | Returns boolean |
-| `emit` | `(eventName, data?)` | Emits to all subscribers |
-| `bind` | `(component)` | Returns component-bound API |
+| `emit` | `(eventName, ...args)` | Emits all arguments to all subscribers; validates payload shape in dev when declared in `register()` |
+| `waitFor` | `(eventName, options?)` | Returns a `Promise` resolving on the next matching emit (`{ timeout?, filter?, component? }`) |
+| `bind` | `(component)` | Returns component-bound API (`subscribe`, `subscribeOnce`, `unsubscribe`, `waitFor`, `emit`, `register`) |
 | `register` | `(catalog)` or `(namespace, catalog)` | Declare events — see [Event Registry](/Documentation/Structural/EventRegistry) |
 | `hasSubscribers` | `(eventName)` | Diagnostics only |
 | `subscriberCount` | `(eventName)` | Diagnostics only |
 | `clear` | `()` | Clears all subscriptions |
 | `startRecording` | `()` | Activate emit history + counters (called by debugger on open) |
 | `stopRecording` | `()` | Deactivate emit recording (called by debugger on close) |
+
+Exceptions thrown inside event listeners are isolated (so remaining subscribers still run), logged via `slice.logger.error()`, and forwarded to `slice.onError()` with `phase: 'event'`.
 
 ## Usage Patterns
 

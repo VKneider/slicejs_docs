@@ -46,10 +46,14 @@
 <p>Components:</p>
 <div class="code-block" data-block-id="doc-block-10"></div>
 <p><code>slice_components_get_doc</code> returns the authored Markdown and metadata such as the component, catalog version, source path, and revision. The MCP does not execute <code>:::script</code> examples.</p>
+<h2 id="live-runtime-inspection-sliceinspectruntime">Live runtime inspection (<code>slice_inspect_runtime</code>)</h2>
+<p>When a Slice.js app is running locally in development mode (<code>slice dev</code>) with a browser tab open, <code>slice_inspect_runtime</code> queries <code>http://127.0.0.1:&lt;port&gt;/@slice-inspect</code> over the active SSE bridge and returns a redacted <code>slice.inspect()</code> snapshot.</p>
+<div class="table-block" data-block-id="doc-block-11"></div>
+<p>Secrets (<code>token</code>, <code>password</code>, <code>secret</code>, <code>apiKey</code>, <code>authorization</code>, <code>cookie</code>, etc.) are always redacted by the browser before responding, and <code>/@slice-inspect</code> returns <code>404</code> in production builds.</p>
 <h2 id="architecture">Architecture</h2>
 <ul><li><strong>Framework source</strong>: documentation fetched from https://github.com/VKneider/slicejs_docs</li><li><strong>Components source</strong>: Markdown and manifest fetched from https://github.com/VKneider/slicejs-components</li><li><strong>Caching</strong>: session cache to minimize API requests and improve performance</li><li><strong>Initialization</strong>: lazy loading of the document structure on first tool use</li><li><strong>Rate limiting</strong>: designed to stay within GitHub API limits (60 req/hour)</li></ul>
 <h2 id="guidelines">Guidelines</h2>
-<div class="table-block" data-block-id="doc-block-11"></div>
-<div class="callout-block" data-block-id="doc-block-12"></div>
-<div class="related-block" data-block-id="doc-block-13"></div>
+<div class="table-block" data-block-id="doc-block-12"></div>
+<div class="callout-block" data-block-id="doc-block-13"></div>
+<div class="related-block" data-block-id="doc-block-14"></div>
 </div>

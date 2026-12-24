@@ -398,13 +398,13 @@ const docsIndex = [
   {
     title: 'Themes',
     route: '/Documentation/Themes',
-    description: 'Configure and switch Slice.js themes using CSS variables.',
+    description: 'Configure and switch Slice.js themes using CSS variables and the three-tier Token Design System.',
     section: 'Configuration',
     group: '',
     order: 30,
     navLabel: 'Themes',
     component: 'ThemesDocumentation',
-    tags: ['themes', 'styles', 'configuration']
+    tags: ['themes', 'styles', 'tokens', 'design-system', 'configuration']
   },
   {
     title: 'Translating an app',

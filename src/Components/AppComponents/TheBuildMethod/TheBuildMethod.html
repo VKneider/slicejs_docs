@@ -2,7 +2,7 @@
 
 <div class="doc-page-meta">
   <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
-  <span class="doc-reading-time">2 min read</span>
+  <span class="doc-reading-time">3 min read</span>
 </div>
 
 <div class="doc-title-bar">
@@ -31,11 +31,14 @@
 <div class="callout-block" data-block-id="doc-block-7"></div>
 <h2 id="nested-components">Nested Components</h2>
 <div class="code-block" data-block-id="doc-block-8"></div>
-<h2 id="error-cases">Error Cases</h2>
-<ul><li>Missing or non-string component name</li><li>Component not listed in <code>components.js</code></li><li>Structural components cannot be built</li></ul>
+<h2 id="error-cases-error-boundaries">Error Cases &amp; Error Boundaries</h2>
+<ul><li>Missing or non-string component name (<code>phase: 'load'</code>)</li><li>Component not listed in <code>components.js</code> or resource fetch failure (<code>phase: 'load'</code>)</li><li>Duplicate <code>sliceId</code> (<code>phase: 'register'</code>)</li><li>Uncaught exception in <code>constructor()</code> (<code>phase: 'construct'</code>) or <code>init()</code> (<code>phase: 'init'</code>, with automatic rollback cleanup)</li><li>Structural components cannot be built</li></ul>
+<p>Pass an optional 3rd <code>options</code> object to <code>slice.build(name, props, options)</code> to handle build failures cleanly:</p>
+<div class="code-block" data-block-id="doc-block-9"></div>
+<p>Subscribe globally with <code>const off = slice.onError((info) =&gt; telemetry.capture(info))</code>, and configure route-level or global error views via <code>errorComponent</code> on a route or in <code>sliceConfig.router.errorComponent</code>.</p>
 <h2 id="build-vs-refresh">Build vs refresh</h2>
-<div class="compare-block" data-block-id="doc-block-9"></div>
+<div class="compare-block" data-block-id="doc-block-10"></div>
 <p>Both paths preserve what matters: build creates identity, refresh keeps state, focus and children. For a variable-length list, <a href="https://components.slicejs.com/docs/services/dom-service" target="_blank" rel="noopener noreferrer"><code>DomService.reconcile</code></a> decides per item which of the two to do.</p>
-<div class="details-block" data-block-id="doc-block-10"></div>
-<div class="related-block" data-block-id="doc-block-11"></div>
+<div class="details-block" data-block-id="doc-block-11"></div>
+<div class="related-block" data-block-id="doc-block-12"></div>
 </div>

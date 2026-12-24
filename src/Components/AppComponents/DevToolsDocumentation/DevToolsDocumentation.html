@@ -2,7 +2,7 @@
 
 <div class="doc-page-meta">
   <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
-  <span class="doc-reading-time">3 min read</span>
+  <span class="doc-reading-time">4 min read</span>
 </div>
 
 <div class="doc-title-bar">
@@ -13,32 +13,38 @@
 </div>
 <p class="doc-lede">The component inspector and the events and context panels, and how live editing works.</p>
 <h2 id="overview">Overview</h2>
-<p>Slice ships four runtime panels for inspecting a live app — a <strong>component inspector</strong>, an <strong>events</strong> panel, a <strong>context</strong> panel, and a <strong>translator</strong> panel. They are built with Slice's own primitives (custom elements, the lifecycle, and setters), so they double as a reference for what the framework can do.</p>
+<p>Slice ships a unified <strong>DevDock</strong> (<code>&lt;slice-dev-dock&gt;</code>) and six runtime panels for inspecting a live app — a <strong>component inspector</strong>, <strong>events</strong>, <strong>context</strong>, <strong>translator</strong>, <strong>leak inspector</strong>, and <strong>log viewer</strong>. They are built with Slice's own primitives (custom elements, the lifecycle, and setters), and are strictly dev-only (never mounted in production).</p>
+<h2 id="unified-devdock-slice-dev-dock">Unified DevDock (<code>&lt;slice-dev-dock&gt;</code>)</h2>
+<p>In development mode, whenever any DevTools panel is enabled, Slice automatically mounts a compact floating <strong>DevDock</strong> pill in the corner (<code>bottom-right</code> by default) showing the active route plus live error and leak counts. Click the pill — or press <strong><code>Alt+Shift+D</code></strong> — to toggle any enabled panel with one click or copy a redacted <code>slice.inspect()</code> JSON snapshot straight to the clipboard.</p>
+<div class="code-block" data-block-id="doc-block-2"></div>
+<p>Set <code>"dock": { "enabled": false }</code> to opt out of the floating pill while keeping keyboard shortcuts active.</p>
+<h2 id="live-runtime-inspection-bridge-slice-inspect">Live Runtime Inspection Bridge (<code>/@slice-inspect</code>)</h2>
+<p>In development mode (<code>slice dev</code>), the dev server exposes a <strong>localhost-only</strong> <code>GET /@slice-inspect</code> endpoint over the active <code>/@slice-hmr</code> SSE connection. Calling it (directly or via the <code>slice_inspect_runtime</code> tool in <code>slicejs-mcp</code>) requests a redacted <code>slice.inspect()</code> snapshot from the connected browser tab (<code>route</code>, <code>theme</code>, <code>locale</code>, active components, <code>orphans</code>, redacted <code>contexts</code>, <code>recentErrors</code>, and optional <code>includeTree=1</code>, <code>includeLogs=1</code>, <code>includeEvents=1</code>). In production builds, <code>/@slice-inspect</code> returns HTTP <code>404</code>.</p>
 <h2 id="the-component-inspector">The component inspector</h2>
 <p>Enable it in <code>sliceConfig.json</code>, then click a component (right-click by default) to open the panel:</p>
-<div class="code-block" data-block-id="doc-block-2"></div>
+<div class="code-block" data-block-id="doc-block-3"></div>
 <ul><li><strong>Props tab</strong> — every <code>static props</code> entry with its current value. Values are <strong>editable</strong>: change one and the UI updates instantly.</li><li><strong>Info tab</strong> — <code>sliceId</code>, class name, category, and connection status.</li></ul>
 <h3 id="how-live-editing-works">How live editing works</h3>
 <p>The inspector reads the component's <code>static props</code>, and when you edit a field it simply assigns the new value back to the component:</p>
-<div class="code-block" data-block-id="doc-block-3"></div>
+<div class="code-block" data-block-id="doc-block-4"></div>
 <p>Because Slice applies every prop through its <strong>setter</strong> (see Static Props), that single assignment fires the setter — which updates the DOM. There is no special data-binding layer: editing in the inspector is the exact same code path as a prop changing anywhere else in your app. This is why a component with well-written setters is instantly inspectable and tweakable.</p>
 <h2 id="events-and-context-panels">Events and context panels</h2>
 <p>Enable them (and their keyboard shortcuts) in <code>sliceConfig.json</code>:</p>
-<div class="code-block" data-block-id="doc-block-4"></div>
+<div class="code-block" data-block-id="doc-block-5"></div>
 <h2 id="translator-panel">Translator panel</h2>
 <p>With <code>slice.translator</code> enabled, the same pattern opens a panel for translations:</p>
-<div class="code-block" data-block-id="doc-block-5"></div>
+<div class="code-block" data-block-id="doc-block-6"></div>
 <p>It shows the active locale, a switcher, the <strong>keys on this page that are missing</strong> in the active locale (and those answered by the fallback), and a <strong>keys</strong> switch that calls <code>slice.translator.setShowKeys(true)</code> — every mark on the page shows its key instead of its text. Use it to find hardcoded strings and keys that never made it to a dictionary.</p>
 <ul><li><strong>Events</strong> (<code>alt+shift+e</code>) — three tabs: <strong>Subscribers</strong> (every event with live subscriber details, an emit counter ⚡, and the emitters that fired it), <strong>Registry</strong> (the declared catalog grouped by namespace with payload shapes and the static emit/listen graph — see <a href="/Documentation/Structural/EventRegistry" data-route>Event Registry</a>), and <strong>History</strong> (reverse-chronological feed of all <code>emit()</code> calls with their origin and relative timestamps). Use it for "my listener isn't firing", "it fires twice", or "who emitted what and when".</li><li><strong>Context</strong> (<code>alt+shift+c</code>) — every context, its key count, and a live JSON preview of its state. Updates <strong>in real time</strong> on every <code>setState</code>, <code>patch</code>, <code>create</code>, and <code>destroy</code> (<code>context:__destroyed</code>) and auto-discovers newly created contexts. Use it for "my watcher isn't firing" or "persisted state didn't survive a refresh".</li></ul>
-<div class="callout-block" data-block-id="doc-block-6"></div>
+<div class="callout-block" data-block-id="doc-block-7"></div>
 <h2 id="leak-inspector">Leak Inspector</h2>
 <p>A fourth dev-only panel surfaces components left <strong>registered but detached from the DOM</strong> — the silent leak from clearing <code>slice.build</code>'d children without <code>destroyComponent</code>. Enable it under <code>debugger</code> and open it with its shortcut:</p>
-<div class="code-block" data-block-id="doc-block-7"></div>
+<div class="code-block" data-block-id="doc-block-8"></div>
 <p>It lists each orphan with its retain chain and a per-row destroy probe, and flags a <code>growing ▲</code> trend when <code>activeComponents</code> accumulates across navigations. Cached <code>Route</code>/<code>MultiRoute</code> views are excluded. Full details in <a href="/Documentation/LeakInspector" data-route>Leak Inspector</a>.</p>
 <h2 id="built-with-slice-try-it-yourself">Built with Slice — try it yourself</h2>
 <p>The inspector's "edit a prop, see it update" trick is small enough to build yourself. The <code>MiniInspector</code> component (in the visual library) does exactly that in ~80 lines:</p>
-<div class="code-block" data-block-id="doc-block-8"></div>
+<div class="code-block" data-block-id="doc-block-9"></div>
 <p><code>MiniInspector</code> reads <code>target.constructor.props</code>, builds an input per prop, and writes <code>target[prop] = value</code> on change. Read its source to see the pattern, then read the built-in DevTools (<code>Slice/Components/Structural/Debugger</code>, <code>.../EventManager/EventManagerDebugger</code>, <code>.../ContextManager/ContextManagerDebugger</code>) to see the full version.</p>
 <h2 id="gotchas">Gotchas</h2>
-<div class="callout-block" data-block-id="doc-block-9"></div>
+<div class="callout-block" data-block-id="doc-block-10"></div>
 </div>

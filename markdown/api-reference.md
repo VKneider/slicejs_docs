@@ -18,7 +18,10 @@ The public `slice.*` surface in one page. Each section links to its full guide. 
 ## Components & props
 | Method | Signature | Purpose |
 | --- | --- | --- |
-| `slice.build` | `build(name, props?) → Promise<instance>` | Build and register a component; resolves to `null` if the name isn't registered. `props.singleton: true` get-or-creates a Service. |
+| `slice.build` | `build(name, props?, options?) → Promise<instance>` | Build and register a component; resolves to `null` on error unless `options.fallback` or `options.throwOnError: true` is passed. `props.singleton: true` get-or-creates a Service. |
+| `slice.onError` | `onError((info) => …) → () => void` | Subscribe to structured build/update/event failures (`{ error, phase, componentName, sliceId, route }`). Returns an unsubscribe function. |
+| `slice.whenReady` | `whenReady() → Promise<Slice>` | Resolves once both the Slice runtime and initial route have mounted (also exposed as `window.__SLICE_APP_READY__` and `slice.isAppReady`). |
+| `slice.inspect` | `inspect(options?) → SliceInspectSnapshot` | Read-only, JSON-serializable runtime snapshot (`ready`, `route`, `theme`, `locale`, `components` incl. `orphans`, redacted `contexts`, `recentErrors`, optional `tree`/`recentLogs`/`recentEvents`). |
 | `slice.getComponent` | `getComponent(sliceId) → instance` | Get a registered instance by `sliceId` (`undefined` if none). |
 | `slice.setComponentProps` | `setComponentProps(component, props) → void` | Apply props. Auto-detects **build** (applies defaults + validates) vs **refresh** (patch in place, no defaults). |
 | `slice.isComponentAlive` | `isComponentAlive(component) → boolean` | `true` while it's the live registered instance; `false` once destroyed or replaced. |
@@ -44,8 +47,11 @@ Destroying runs `beforeDestroy()` and cleans the registry — see [Common Gotcha
 | --- | --- | --- |
 | `slice.router.navigate` | `navigate(path, options?) → Promise<void>` | Navigate; `options.replace: true` uses history replace. |
 | `slice.router.start` | `start() → Promise<void>` | Start the router and load the first route (auto-starts otherwise). |
-| `slice.router.beforeEach` | `beforeEach((to, from, next) => …) → void` | Guard before each navigation; `next()` continues, `next(false)` cancels, `next('/path')` redirects. |
-| `slice.router.afterEach` | `afterEach((to, from) => …) → void` | Runs after navigation (cannot block). |
+| `slice.router.whenIdle` | `whenIdle() → Promise<void>` | Resolves once all in-flight navigations and microtask renders settle. |
+| `slice.router.beforeEach` | `beforeEach((to, from, next) => …, options?) → () => void` | Composable guard before each navigation; supports `next(...)` or returning `false`/`'/path'`/`{ path, replace }`. Pass `{ component }` for auto-cleanup. |
+| `slice.router.beforeLeave` | `beforeLeave((to, from, next) => …, options?) → () => void` | Composable guard before leaving the current route (e.g., unsaved forms). Cancels `navigate()` and `popstate`. |
+| `slice.router.afterEach` | `afterEach((to, from) => …, options?) → () => void` | Composable observer after navigation (cannot block). |
+| `slice.router.getChildRoutes` | `getChildRoutes(parentPath) → Route[]` | Read normalized child routes from `routes.js` for App Shell / `MultiRoute`. |
 
 Route params use `${param}` (not `:param`); each captures **one** segment and arrives as a string.
 See [Routing](/Documentation/Routing) and [Route Guards](/Documentation/Routing/Guards).
@@ -73,12 +79,14 @@ See [Translating an app](/Documentation/Translator).
 ## Context (shared state)
 | Method | Signature | Purpose |
 | --- | --- | --- |
-| `slice.context.create` | `create(name, initialState?, options?) → boolean` | Create a context; `options.persist: true` saves to localStorage. |
+| `slice.context.create` | `create(name, initialState?, options?) → boolean` | Create a context; supports `persist`, `storage` (`'local' \| 'session'`), `merge`, `version`/`migrate`, `pick`/`omit`, `syncTabs`. |
 | `slice.context.getState` | `getState(name) → state` | Read the whole state. |
 | `slice.context.setState` | `setState(name, updater) → void` | Replace state, or pass `(prev) => next`. |
 | `slice.context.patch` | `patch(name, partial) → void` | Shallow-merge a partial (keeps the rest). |
+| `slice.context.reset` | `reset(name) → boolean` | Restore `initialState` and notify watchers. |
+| `slice.context.batch` | `batch(fn) → T` | Coalesce multiple updates so watchers fire once per context. |
 | `slice.context.watch` | `watch(name, component, cb, selector?) → id` | React to changes; auto-cleaned on destroy. `selector` narrows what re-runs the callback. |
-| `slice.context.use` | `use(name) → { get, set, patch, watch, bind, has, destroy }` | Bound API for one context. `.bind()` watches **and** fires once with the current value. |
+| `slice.context.use` | `use(name) → { get, set, patch, reset, watch, bind, has, destroy }` | Bound API for one context. `.bind()` watches **and** fires once with the current value. |
 
 See [ContextManager](/Documentation/Structural/ContextManager) and
 [Context vs Events](/Documentation/Structural/Context-vs-Events).
@@ -90,20 +98,34 @@ See [ContextManager](/Documentation/Structural/ContextManager) and
 | `slice.events.subscribeOnce` | `subscribeOnce(event, cb, options?) → id` | Fire once, then auto-unsubscribe. |
 | `slice.events.unsubscribe` | `unsubscribe(event, id) → boolean` | Remove a subscription by id. |
 | `slice.events.emit` | `emit(event, ...args) → void` | Fire an event to all subscribers. |
-| `slice.events.bind` | `bind(component) → { subscribe, subscribeOnce, emit }` | Component-bound API; subscriptions auto-clean on destroy. |
+| `slice.events.waitFor` | `waitFor(event, options?) → Promise<any>` | Await the next matching emit (`{ timeout?, filter?, component? }`). |
+| `slice.events.bind` | `bind(component) → { subscribe, subscribeOnce, unsubscribe, waitFor, emit, register }` | Component-bound API; subscriptions auto-clean on destroy. |
 
 See [EventManager](/Documentation/Structural/EventManager).
 
 ## Logger
 | Method | Signature | Purpose |
 | --- | --- | --- |
-| `slice.logger.error` | `error(sliceId, message, error?) → void` | Log an error. |
-| `slice.logger.warn` | `warn(sliceId, message, error?) → void` | Log a warning. |
-| `slice.logger.info` | `info(sliceId, message, error?) → void` | Log info. |
-| `slice.logger.debug` | `debug(sliceId, message, error?) → void` | Log debug detail. |
+| `slice.logger.error` | `error(sliceId, message, errorOrMeta?, meta?) → Log \| null` | Log an error with optional `Error` and/or structured `meta`. |
+| `slice.logger.warn` | `warn(sliceId, message, errorOrMeta?, meta?) → Log \| null` | Log a warning with optional `Error` and/or `meta`. |
+| `slice.logger.info` | `info(sliceId, message, errorOrMeta?, meta?) → Log \| null` | Log info with optional `meta`. |
+| `slice.logger.debug` | `debug(sliceId, message, errorOrMeta?, meta?) → Log \| null` | Log debug detail with optional `meta`. |
+| `slice.logger.scope` | `scope(componentOrId) → ScopedLogger` | Component-bound logger (`error`/`warn`/`info`/`debug`/`time`/`timeEnd`). Alias: `child()`. |
+| `slice.logger.time` | `time(sliceId, label) → (meta?) => number \| null` | Start a named timer; returns `end(meta?)` (or call `timeEnd(sliceId, label, meta?)`). |
+| `slice.logger.addTransport` | `addTransport(fn \| { name?, minLevel?, write }) → () => boolean` | Register a custom log sink (remove via returned function or `removeTransport(name)`). |
+| `slice.logger.exportLogs` | `exportLogs(options?) → string` | Export redacted `'json'` or `'text'` logs filtered by level/component/category/limit. |
 
 The old `logError` / `logWarning` / `logInfo` names still work but are **deprecated** — prefer
 `error` / `warn` / `info`. See [Logger](/Documentation/Structural/Logger).
+
+## Testing helpers (`slicejs-web-framework/testing`)
+| Helper | Signature | Purpose |
+| --- | --- | --- |
+| `waitForSliceApp` | `waitForSliceApp(page, options?) → Promise<void>` | Await `window.__SLICE_APP_READY__` and `slice.router.whenIdle()` in Playwright tests. |
+| `waitForRoute` | `waitForRoute(page, expectedPath, options?) → Promise<void>` | Await deterministic route match (string or RegExp) + router idle. |
+| `assertNoMemoryLeaks` | `assertNoMemoryLeaks(page, options?) → Promise<void>` | Fail the test if `slice.inspect().components.orphans` is non-empty. |
+| `assertNoRuntimeErrors` | `assertNoRuntimeErrors(page, options?) → Promise<void>` | Fail the test if `slice.inspect().recentErrors` or `appReadyError` is non-empty. |
+| `mountInHarness` | `mountInHarness(componentName, props?, options?) → Promise<Harness>` | Boot singleton Providers and mount an isolated component with `cleanup()`. |
 
 ## Environment & theme
 | Method | Signature | Purpose |

@@ -48,21 +48,30 @@ panel is designed to stay in sync without it.
 ## Core API
 | Method | Signature | Returns | Notes |
 | --- | --- | --- | --- |
-| `create` | `(name, initialState = {}, options = {})` | `boolean` | Options include `persist`, `storageKey`. |
-| `getState` | `(name)` | `any | null` | Returns current state or `null` if missing. |
+| `create` | `(name, initialState = {}, options = {})` | `boolean` | Options include `persist`, `storage`, `storageKey`, `merge`, `version`, `migrate`, `pick`, `omit`, `syncTabs`. |
+| `getState` | `(name)` | `any \| null` | Returns current state or `null` if missing. |
 | `setState` | `(name, updater)` | `void` | **Replaces** the whole state. Pass the full next state, or `(prev) => newState`. |
 | `patch` | `(name, partial)` | `void` | First-level **merge** — keeps the other fields (the "update one field" case). |
-| `watch` | `(name, component, callback, selector?)` | `string | null` | Auto-cleanup via component sliceId. |
+| `reset` | `(name)` | `boolean` | Restores the context to a fresh clone of its `initialState` and notifies watchers. |
+| `batch` | `(fn)` | `T` | Coalesces multiple `setState`/`patch`/`reset` calls inside `fn()` so watchers fire at most once per context (supports nesting). |
+| `watch` | `(name, component, callback, selector?)` | `string \| null` | Auto-cleanup via component `sliceId`. Selectors evaluate once per state change against `lastSelectedValue`. |
 | `has` | `(name)` | `boolean` | Check if a context exists. |
-| `destroy` | `(name)` | `boolean` | Removes a context and persisted storage. |
+| `destroy` | `(name)` | `boolean` | Removes a context, persisted storage, watchers, and any `syncTabs` listener. |
 | `list` | `()` | `string[]` | Returns all context names. |
-| `use` | `(name)` | `handle` | Handle bound to one context: `get/set/patch/watch/bind/has/destroy` without repeating the name. |
+| `use` | `(name)` | `handle` | Handle bound to one context: `get/set/patch/reset/watch/bind/has/destroy` without repeating the name. |
 
 ## Context Options
 | Option | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `persist` | `boolean` | `false` | Saves state to `localStorage`. |
+| `persist` | `boolean` | `false` | Saves state to browser storage (`localStorage` or `sessionStorage`). |
+| `storage` | `'local' \| 'session'` | `'local'` | Choose `localStorage` (persistent) or `sessionStorage` (tab-scoped). |
 | `storageKey` | `string` | `slice_context_<name>` | Override persistence key. |
+| `merge` | `boolean` | `true` | Shallow-merges persisted plain objects onto `initialState` so new schema fields keep their defaults after deploys. Set `false` to replace verbatim. |
+| `version` | `number` | `undefined` | Schema version stored alongside persisted state. When stored version differs and `migrate` is omitted, falls back cleanly to `initialState`. |
+| `migrate` | `(persisted, fromVersion) => next` | `undefined` | Upgrades older persisted payloads to the current schema before merging onto `initialState`. |
+| `pick` | `string[]` | `undefined` | Persist only the listed top-level keys. |
+| `omit` | `string[]` | `undefined` | Exclude the listed top-level keys from persistence (e.g. `isLoading`, temporary errors). |
+| `syncTabs` | `boolean` | `false` | Subscribes to `window` `storage` events (for `storage: 'local'`) to keep state synchronized across open tabs; cleaned up on `destroy()`. |
 
 ## Create and Read
 ```javascript title="Create a context"
@@ -115,14 +124,33 @@ slice.context.watch(
 ```
 
 ## Persistence
-Persist a context to `localStorage` for session survival.
+Persist a context to `localStorage` (default) or `sessionStorage`, with automatic default-field merging (`merge: true`), schema migrations (`version` + `migrate`), key filtering (`pick` / `omit`), and optional cross-tab sync (`syncTabs: true`).
 
-```javascript title="Persistent context"
+```javascript title="Persistent context with migration, omit & cross-tab sync"
 slice.context.create(
   'preferences',
-  { theme: 'light', locale: 'en' },
-  { persist: true, storageKey: 'app:preferences' }
+  { theme: 'light', locale: 'en', sidebarOpen: true, isSaving: false },
+  {
+    persist: true,
+    storageKey: 'app:preferences',
+    version: 2,
+    migrate: (old, fromVersion) => (fromVersion < 2 ? { ...old, sidebarOpen: true } : old),
+    omit: ['isSaving'],
+    syncTabs: true,
+  }
 );
+```
+
+## Batching & Reset
+Use `batch()` when updating multiple fields or contexts together so watchers fire at most once per context, and `reset()` to restore the original `initialState`.
+
+```javascript title="Batch updates and reset"
+slice.context.batch(() => {
+  slice.context.patch('wizard', { step: 2 });
+  slice.context.patch('wizard', { step: 3, dirty: true });
+}); // watchers run once with { step: 3, dirty: true }
+
+slice.context.reset('wizard'); // restores initialState
 ```
 
 ## Functional Updates

@@ -713,7 +713,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-12-13",
+        "lastmod": "2026-12-14",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -731,7 +731,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-12-13"
+          "dateModified": "2026-12-14"
         },
         {
           "@type": "BreadcrumbList",
@@ -2624,7 +2624,7 @@
     },
     "/Documentation/Themes": {
       "title": "Themes | Slice.js",
-      "description": "Configure and switch Slice.js themes using CSS variables.",
+      "description": "Configure and switch Slice.js themes using CSS variables and the three-tier Token Design System.",
       "robots": {
         "index": true,
         "follow": true
@@ -2641,7 +2641,7 @@
         {
           "@type": "TechArticle",
           "headline": "Themes | Slice.js",
-          "description": "Configure and switch Slice.js themes using CSS variables.",
+          "description": "Configure and switch Slice.js themes using CSS variables and the three-tier Token Design System.",
           "url": "https://slicejs.com/Documentation/Themes",
           "author": {
             "@type": "Organization",

@@ -2,7 +2,7 @@
 
 <div class="doc-page-meta">
   <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
-  <span class="doc-reading-time">3 min read</span>
+  <span class="doc-reading-time">4 min read</span>
 </div>
 
 <div class="doc-title-bar">
@@ -18,7 +18,9 @@
 <ol class="steps"><li>Start the dev server with <code>slice dev</code>.</li><li>Create or edit the component and let the dev server reload it.</li><li>Assign a prop, call a method, or use <code>update()</code> — do not rebuild for a prop change.</li><li>Run <code>slice doctor</code>, <code>slice lint</code> and <code>slice typecheck</code>.</li><li>Run <code>slice build</code>, then <code>slice start</code> to verify the production output.</li></ol>
 <h2 id="1-start-slice-dev">1. Start: <code>slice dev</code></h2>
 <div class="code-block" data-block-id="doc-block-3"></div>
-<p><code>slice dev</code> serves the app from <code>src/</code> with hot reload. Changes to <code>.js</code>, <code>.html</code> and <code>.css</code> reload the page; changes to <code>sliceConfig.json</code> may need a restart. Before watching, it regenerates the project documentation (AGENTS inventory, declarations and <code>docs/events/</code>).</p>
+<p><code>slice dev</code> serves the app from <code>src/</code> with full-project live reload and CSS hot-swap (pass <code>--no-hmr</code> to disable):</p>
+<ul><li><strong>Component, global, theme, and App CSS</strong> hot-swap in place via SSE (<code>/@slice-hmr</code>) without reloading the page or losing UI state.</li><li><strong><code>.js</code>, <code>.html</code>, <code>routes.js</code>, <code>locales/*.json</code>, and <code>sliceConfig.json</code></strong> trigger an automatic browser reload (and adding/removing component files automatically resyncs <code>src/Components/components.js</code>).</li><li><strong><code>api/**/*</code></strong> restarts the Node server and automatically reconnects/reloads the browser once back up.</li><li><strong>In-browser Error Overlay</strong> displays dev syntax, dependency, and component build errors in an isolated Shadow-DOM overlay (dismissible with <code>Esc</code>, auto-clears on next save). All <code>/@slice-hmr*</code> endpoints are strictly disabled (404) in production mode.</li></ul>
+<p>Before watching, <code>slice dev</code> regenerates the project documentation (AGENTS inventory, declarations and <code>docs/events/</code>).</p>
 <ul><li><strong>Port:</strong> <code>server.port</code> in <code>sliceConfig.json</code>, or <code>slice dev -p 4000</code>. The default is <code>3000</code>; if it is taken, the CLI falls back to the next free port.</li><li><strong>Debug panels:</strong> <code>alt+shift+e</code> (events) and <code>alt+shift+c</code> (context) when <code>events.ui.enabled</code> / <code>context.ui.enabled</code> are on.</li><li><strong>Inspect props:</strong> right-click a component when <code>debugger.enabled</code> is on.</li></ul>
 <p>If you use <code>package.json</code> scripts, <code>pnpm run dev</code> / <code>npm run dev</code> are the same command pinned to the project's local CLI.</p>
 <h2 id="2-create-or-reuse-a-component">2. Create or reuse a component</h2>

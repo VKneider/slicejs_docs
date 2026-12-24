@@ -96,10 +96,31 @@ await grid.setItem(card3);
 this.appendChild(grid);
 ```
 
-## Error Cases
-- Missing or non-string component name
-- Component not listed in `components.js`
+## Error Cases & Error Boundaries
+- Missing or non-string component name (`phase: 'load'`)
+- Component not listed in `components.js` or resource fetch failure (`phase: 'load'`)
+- Duplicate `sliceId` (`phase: 'register'`)
+- Uncaught exception in `constructor()` (`phase: 'construct'`) or `init()` (`phase: 'init'`, with automatic rollback cleanup)
 - Structural components cannot be built
+
+Pass an optional 3rd `options` object to `slice.build(name, props, options)` to handle build failures cleanly:
+
+```javascript title="Fallback UI & structured errors"
+const widget = await slice.build('AnalyticsChart', { id: 'rev' }, {
+  fallback: (err, info) => {
+    const el = document.createElement('div');
+    el.textContent = `Could not load ${info.componentName}`;
+    return el;
+  },
+  onError: (err, info) => console.warn(info.phase, err.message),
+  boundary: this // optional ancestor implementing onChildError(error, info)
+});
+
+// Or opt into throwing a structured SliceBuildError:
+const strict = await slice.build('PaymentService', { singleton: true }, { throwOnError: true });
+```
+
+Subscribe globally with `const off = slice.onError((info) => telemetry.capture(info))`, and configure route-level or global error views via `errorComponent` on a route or in `sliceConfig.router.errorComponent`.
 
 ## Build vs refresh
 

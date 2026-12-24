@@ -2,7 +2,7 @@
 
 <div class="doc-page-meta">
   <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
-  <span class="doc-reading-time">1 min read</span>
+  <span class="doc-reading-time">2 min read</span>
 </div>
 
 <div class="doc-title-bar">
@@ -13,19 +13,20 @@
 </div>
 <p class="doc-lede">Structured logging and filters for Slice.js.</p>
 <h2 id="overview">Overview</h2>
-<p>Logger collects logs and routes them to configured outputs (e.g. console). It supports filtering by level and basic querying over the in-memory log list.</p>
+<p>Logger collects structured logs and routes them to configured outputs (console, custom transports, and the optional <code>LogViewer</code> panel). It supports structured <code>meta</code> payloads, component-scoped loggers (<code>scope</code>/<code>child</code>), timing helpers (<code>time</code>/<code>timeEnd</code>), pluggable transports (<code>addTransport</code>), and redacted JSON/text log exports (<code>exportLogs</code>).</p>
 <h2 id="enable">Enable</h2>
 <div class="code-block" data-block-id="doc-block-2"></div>
 <h2 id="logger-ui-optional">Logger UI (Optional)</h2>
 <p>You can enable the LogViewer debug panel with a keyboard shortcut.</p>
 <div class="code-block" data-block-id="doc-block-3"></div>
-<p>The panel shows a live, scrollable feed of all logs with level/component filtering, a search input, selectable text/stack traces, and separate minimize/close buttons. It is built with the same <code>--si-*</code> tokens as the other debugger panels, is dev-only (skipped automatically when <code>slice.isProduction()</code> is true), and only subscribes to live logs while open (rAF-batched while preserving expanded error stacks and reading scroll position).</p>
+<p>The panel shows a live, scrollable feed of all logs with level/component filtering, a search input (matching message, component, route, and <code>meta</code>), expandable structured <code>meta</code> JSON blocks, selectable text/stack traces, a <strong>Copy JSON</strong> button (calling <code>slice.logger.exportLogs({ format: 'json' })</code> with automatic secret redaction), and separate minimize/close buttons. It is built with the same <code>--si-*</code> tokens as the other debugger panels, is dev-only (skipped automatically when <code>slice.isProduction()</code> is true), and only subscribes to live logs while open (rAF-batched while preserving expanded error stacks and reading scroll position).</p>
 <h2 id="api-reference">API Reference</h2>
 <div class="table-block" data-block-id="doc-block-4"></div>
 <p>The names <code>logError</code> / <code>logWarning</code> / <code>logInfo</code> still work but are <strong>deprecated</strong> — prefer <code>error</code> / <code>warn</code> / <code>info</code>.</p>
 <h2 id="usage">Usage</h2>
 <div class="code-block" data-block-id="doc-block-5"></div>
 <div class="code-block" data-block-id="doc-block-6"></div>
+<div class="code-block" data-block-id="doc-block-7"></div>
 <h2 id="notes">Notes</h2>
-<ul><li>Logging is disabled when <code>logger.enabled</code> is false.</li><li>Log outputs depend on <code>logger.showLogs</code> configuration (<code>console.warning</code> and <code>console.warn</code> are both accepted).</li><li>The in-memory buffer is capped at 1,000 entries (oldest dropped first), and <code>clearLogs()</code> notifies active <code>LogViewer</code> listeners immediately.</li></ul>
+<ul><li>Logging is disabled when <code>logger.enabled</code> is false.</li><li>Log outputs depend on <code>logger.showLogs</code> configuration (<code>console.warning</code> and <code>console.warn</code> are both accepted).</li><li>Every log entry captures the current <code>route</code> (<code>slice.path</code>) and classifies framework managers (<code>Router</code>, <code>ContextManager</code>, <code>EventManager</code>, <code>ThemeManager</code>, etc.) under the <code>Structural</code> category.</li><li>The in-memory buffer is capped at 1,000 entries (oldest dropped first), and <code>clearLogs()</code> notifies active <code>LogViewer</code> listeners immediately.</li></ul>
 </div>

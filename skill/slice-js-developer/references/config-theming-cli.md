@@ -66,23 +66,17 @@ Only vars prefixed `SLICE_PUBLIC_` reach the browser (loaded from `.env`). Read 
 
 ---
 
-## Theming
+## Theming & Design Tokens
 
-ThemeManager swaps CSS custom properties at runtime by loading a `.css` file from `src/public/Themes/`. `slice init` ships `Slice.css`, `Light.css`, `Dark.css`. Each defines variables on `:root`:
+ThemeManager swaps CSS custom properties at runtime by loading a `.css` file from `src/public/Themes/`. `slice init` ships `Slice.css`, `Light.css`, and `Dark.css` implementing Slice's **three-tier Token Design System** on `:root`:
 
-```css
-/* src/public/Themes/Dark.css */
-:root {
-  --primary-color: #F97316;  --primary-color-rgb: 249,115,22;  --primary-color-contrast: #fff;
-  --secondary-color: #FDBA74;
-  --primary-background-color: #0D1B2A;  --secondary-background-color: #13243A;
-  --font-primary-color: #fff;  --font-secondary-color: #A5B4FC;
-  --success-color:#22C55E; --warning-color:#F59E0B; --error-color:#EF4444; --info-color:#3B82F6;
-  --border-color: rgba(255,255,255,.1);  --border-radius: 8px;
-}
-```
-
-The `-rgb` companions enable translucency: `background: rgba(var(--primary-color-rgb), .1)`.
+1. **Tier 1 — System tokens:** the **15 required color tokens** (`--primary-color`, `--primary-background-color`, `--primary-color-contrast`, `--primary-color-shade`, `--secondary-color`, `--secondary-background-color`, `--secondary-color-contrast`, `--tertiary-background-color`, `--font-primary-color`, `--font-secondary-color`, `--success-color`, `--warning-color`, `--danger-color`, `--medium-color`, `--disabled-color`) + recommended color companions (`--primary-color-rgb` raw triplet `R, G, B`, `--info-color`, `--*-contrast`, `--*-color-readable`) + semantic `--slice-*` structural tokens:
+   - **Surfaces & borders:** `--slice-surface`, `--slice-surface-raised`, `--slice-surface-subtle`, `--slice-scrim`, `--slice-border-width`, `--slice-border-color`, `--slice-border-color-strong`, `--slice-border-color-subtle`, `--slice-border-raised`.
+   - **Radii & elevation:** `--slice-radius-xs|sm|md|lg|xl|full` (`4 / 6 / 8 / 12 / 16 / 9999px`, `md` falls back to `--border-radius-slice`), `--slice-shadow-xs|sm|md|lg`.
+   - **Responsive control rhythm:** `--slice-density` (`1`, global on `:root`, or per subtree via `[data-slice-density="compact"|"comfortable"]` / `[data-slice-density]` with custom `--slice-density`), `--slice-control-height-sm|md|lg` (`32 / 40 / 48px` on fine pointers; `40 / 44 / 52px` under `@media (pointer: coarse)`), `--slice-control-px-*`, `--slice-control-gap-*`, `--slice-control-font-*`, `--slice-field-font-min` (`1rem` on coarse pointers to prevent iOS Safari auto-zoom), `--slice-touch-target` (`44px` coarse), `--slice-gutter`, `--slice-surface-pad-sm|md|lg`.
+   - **Typography, focus, motion & z-index:** `--slice-font-sans`, `--slice-font-display`, `--slice-font-mono`, `--slice-text-xs|sm|md|lg|heading`, `--slice-font-weight-medium|semibold|bold` (max `700`), `--slice-focus-ring-color|width|offset`, `--slice-focus-shadow`, `--slice-disabled-opacity`, `--slice-duration-fast|base|slow` (collapse to `0.01ms` under `prefers-reduced-motion: reduce`), `--slice-ease-standard`, `--slice-z-sticky|fixed|dropdown|modal|tooltip|toast`.
+2. **Tier 2 — Family tokens:** role defaults for form fields (`--slice-field-bg|border-width|border-color|border-hover|border-focus|radius|shadow|focus-shadow`), action controls (`--slice-action-border-width|border-color|radius|shadow|shadow-hover|shadow-active|hover-transform|active-transform|ripple-display`), and surfaces/overlays (`--slice-overlay-bg|border-width|border-color|radius|shadow`). Override these in a theme file to reskin entire control families (e.g., hard ink borders + offset shadows + `--slice-action-ripple-display: none` + `--slice-focus-shadow: none`) without forking Visual components.
+3. **Tier 3 — Component hooks:** host-scoped `--slice-<component>-*` vars reading Tier 2 → Tier 1 → literal fallback so standalone `slice get` installs never depend on a global stylesheet.
 
 Switch at runtime (async — fetches the file; `var(--*)` repaints automatically):
 
@@ -91,9 +85,11 @@ await slice.setTheme('Dark');
 console.log(slice.theme);   // → 'Dark' | null  (getter)
 ```
 
-Applying a theme also sets `data-slice-theme="<name>"` on `<html>` (recent versions), so CSS can vary per theme without JS: `[data-slice-theme="Dark"] .logo { filter: none; }`. Prefer `var(--token)` for plain colors (they swap automatically); use the marker only for things a variable can't express.
+Applying a theme also sets `data-slice-theme="<name>"` on `<html>`, so CSS can vary per theme without JS: `[data-slice-theme="Dark"] .logo { filter: none; }`. Prefer `var(--token)` for colors, surfaces, borders, radii, shadows, and density; use `data-slice-theme` only for things a variable cannot express.
 
-A **custom theme**: create `src/public/Themes/MyBrand.css` defining at least the variables the official Visual components reference (`--primary-color`, `--primary-color-rgb`, `--primary-color-contrast`, `--secondary-color`, `--primary-background-color`, `--secondary-background-color`, `--font-primary-color`, `--font-secondary-color`, `--success/warning/error-color`, `--border-color`, `--border-radius`); set `defaultTheme: 'MyBrand'`. Define variables on `:root` (not `body`). **Never hardcode hex** in component CSS — use `var(--name)` everywhere (hardcoding ok only for things that must never change, e.g. a brand logo fill). `useBrowserTheme: true` reads `prefers-color-scheme` on first visit; a saved choice (`saveThemeLocally`) overrides it after.
+**Anti-FOUC & strict CSP boot:** The starter `src/App/index.html` loads an external synchronous `/App/theme-boot.js` before `/App/style.css` (zero inline scripts) that reads/sanitizes `localStorage.getItem('sliceTheme')` and preloads `/Themes/<theme>.css` with `[data-slice-theme-boot]`, which `ThemeManager` cleans up after hydration. Because both `/App/theme-boot.js` and production Native ESM bundles avoid inline scripts and `new Function`, Slice.js apps run cleanly under strict `Content-Security-Policy: script-src 'self'`.
+
+A **custom theme**: create `src/public/Themes/MyBrand.css` defining `:root` (not `body`) with the 15 required colors plus any Tier 1 / Tier 2 `--slice-*` overrides; set `defaultTheme: 'MyBrand'`. **Never hardcode hex, shadows, or arbitrary `z-index`** in component CSS — consume tokens with literal fallbacks (`var(--slice-radius-lg, 12px)`). `useBrowserTheme: true` reads `prefers-color-scheme` on first visit; a saved choice (`saveThemeLocally`) overrides it after.
 
 ---
 
@@ -109,7 +105,7 @@ import gsap from 'gsap';            // then gsap.to(el, {...})
 
 - Install the package first (`pnpm add dayjs`) — the same rule as any Node project.
 - CommonJS, ESM and UMD packages, `exports` maps, scoped packages, subpaths, transitive deps, and dynamic `import('pkg')` all work. A package's CSS is bundled and injected; WASM/images/fonts are inlined.
-- **Dev**: no app bundling — the dev server rewrites bare specifiers to `/@slice-modules/<pkg>` and pre-bundles each package on demand (cached under `node_modules/.slice-deps`, keyed by installed version and pruned on upgrade). **Build**: each package is bundled once into the production bundle (packages shared across routes go into `slice-bundle.vendor-shared.js`).
+- **Dev**: no app bundling — the dev server rewrites bare specifiers to `/@slice-modules/<pkg>` and pre-bundles each package on demand (cached under `node_modules/.slice-deps`, keyed by installed version and pruned on upgrade). **Build**: esbuild compiles routes and external packages as native ES modules (`format: 'esm'`, `splitting: true`), tree-shaking unused exports and splitting shared code into automatic `slice-chunk.<name>.<hash>.js` chunks loaded only by routes that import them.
 - The package must be **browser-compatible**. One that needs Node built-ins (`fs`, `os`, `Buffer`, streams, …) fails the build with a clear resolution error — there is no Node polyfill layer (only `process.env.NODE_ENV`/`global` plus a minimal runtime `process`/`global` shim). `slice doctor` lists bare imports missing from `node_modules`; `slice build --strict-external` fails the build on any unresolved package.
 - A **relative helper module** a component imports can itself import and **re-export**, including `export * from './x'` and `export { y } from './x'` / `export { z } from 'pkg'` — the bundler inlines the helper graph and wires the re-exports. (Absolute/URL re-exports are not supported.)
 - **JSON**: `import cfg from './data.json'` works — the default import is the whole document and named imports (`import { version } from './pkg.json'`) map to top-level keys.
@@ -223,12 +219,11 @@ Rules that decide whether a project ships are **not** in lint: they are `slice b
 
 ## Bundles are build output
 
-`slice build` writes bundles, the route manifest and `bundle.config.json` to `dist/bundles` — never
-into `src/`. Nothing in a project's source tree should reference or commit them; `dist/` is ignored
-by the `.gitignore` `slice init` writes. `slice build clean` removes the generated files (including
-the `.br`/`.gz` siblings of a compressed build) and `slice build info` summarizes the current config.
-The server serves bundles with `no-store`: they are unversioned, so caching them is how a deploy
-serves yesterday's app.
+`slice build` compiles all planned routes, critical, shared, and framework (`slice-bundle.framework.<8-hex>.js`) entries with **native ESM `esbuild`** (`format: 'esm'`, `splitting: true`, `keepNames: true`) and writes `slice-bundle.<key>.<8-hex>.js`, split chunks `slice-chunk.<name>.<hash>.js`, and `bundle.config.json` to `dist/bundles` — never into `src/`. Nothing in a project's source tree should reference or commit them; `dist/` is ignored by the `.gitignore` `slice init` writes. `slice build clean` removes all generated files (`slice-bundle.*`, `slice-chunk.*`, `bundle.config.*`, and `.br`/`.gz` siblings) and `slice build info` summarizes the current config.
+
+- **Default immutable caching:** `--hash-filenames` is **on by default** (`--no-hash-filenames` opts out). Both `slice start` and static export presets (`vercel`, `nginx`) serve content-hashed `slice-bundle.*` and `slice-chunk.*` with `Cache-Control: public, max-age=31536000, immutable`, while keeping `bundle.config.json` and unhashed bundles `no-store`.
+- **Strict CSP & dev-only stripping:** zero `new Function` and zero inline `<script>` tags (`script-src 'self'` compatible via `/App/theme-boot.js` and native ESM bundles); dev-only Structural DevTools panels are excluded from production `slice-bundle.framework.js` unless `--include-devtools` is passed.
+- **Dev server live reload & CSS hot-swap:** `slice dev` streams SSE events over `/@slice-hmr` — component, global, theme, and App CSS hot-swap in place without losing state, `.js`/`.html`/`routes.js` edits reload the browser (and auto-sync `components.js`), `api/` edits restart the server, and build/runtime errors render in a dismissible Shadow-DOM Error Overlay. All `/@slice-hmr*` endpoints return 404 in production.
 
 ## Reproducible builds
 
