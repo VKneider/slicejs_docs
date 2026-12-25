@@ -81,5 +81,5 @@ tags: [architecture, services]
 | --- | --- | --- | --- | --- |
 | AppComponents | Visual | `src/Components/AppComponents` | 75 | [AGENTS.md](src/Components/AppComponents/AGENTS.md) |
 | Service | Service | `src/Components/Service` | 6 | [AGENTS.md](src/Components/Service/AGENTS.md) |
-| Visual | Visual | `src/Components/Visual` | 30 | [AGENTS.md](src/Components/Visual/AGENTS.md) |
+| Visual | Visual | `src/Components/Visual` | 40 | [AGENTS.md](src/Components/Visual/AGENTS.md) |
 <!-- slice:generated:categories:end -->

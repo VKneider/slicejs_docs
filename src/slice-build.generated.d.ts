@@ -16,12 +16,45 @@ export interface AlertProps {
   variant?: 'soft' | 'filled' | 'outlined';
 }
 
+export interface AnimatedBackgroundProps {
+  [key: string]: unknown;
+  colors?: unknown[];
+  content?: Record<string, unknown>;
+  controls?: boolean;
+  customColor?: Record<string, unknown>;
+  effect?: 'aurora' | 'mesh' | 'orbs' | 'beams' | 'grid' | 'waves' | 'spotlight';
+  intensity?: number;
+  minHeight?: string;
+  onPauseChange?: (...args: unknown[]) => unknown;
+  overlay?: number;
+  paused?: boolean;
+  speed?: number;
+  texts?: Record<string, unknown>;
+}
+
 export interface ApiReferenceDocumentationProps {
   [key: string]: unknown;
 }
 
 export interface AppShellMultiRouteDocumentationProps {
   [key: string]: unknown;
+}
+
+export interface AvatarProps {
+  [key: string]: unknown;
+  alt?: string;
+  badge?: unknown;
+  color?: string;
+  href?: string;
+  icon?: string;
+  name?: string;
+  onClick?: (...args: unknown[]) => unknown;
+  path?: string;
+  shape?: 'circle' | 'rounded';
+  size?: unknown;
+  src?: string;
+  status?: '' | 'online' | 'away' | 'busy' | 'offline';
+  texts?: Record<string, unknown>;
 }
 
 export interface BadgeProps {
@@ -288,6 +321,21 @@ export interface ExternalDependenciesDocumentationProps {
   [key: string]: unknown;
 }
 
+export interface FeatureListProps {
+  [key: string]: unknown;
+  align?: 'start' | 'center';
+  ariaLabel?: string;
+  columns?: number;
+  headingLevel?: number;
+  items?: unknown[];
+  layout?: 'grid' | 'list' | 'compact';
+  minItemWidth?: string;
+  onItemClick?: (...args: unknown[]) => unknown;
+  size?: 'sm' | 'md';
+  tone?: 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
+  variant?: 'plain' | 'soft' | 'outlined';
+}
+
 export interface FetchManagerProps {
   [key: string]: unknown;
 }
@@ -492,6 +540,29 @@ export interface MainMenuProps {
   [key: string]: unknown;
 }
 
+export interface MarqueeProps {
+  [key: string]: unknown;
+  ariaLabel?: string;
+  controls?: boolean;
+  customColor?: Record<string, unknown>;
+  direction?: 'normal' | 'reverse';
+  fade?: boolean;
+  gap?: number;
+  items?: unknown[];
+  itemWidth?: string;
+  onPauseChange?: (...args: unknown[]) => unknown;
+  paused?: boolean;
+  pauseOnHover?: boolean;
+  speed?: number;
+  texts?: Record<string, unknown>;
+}
+
+export interface MiniInspectorProps {
+  [key: string]: unknown;
+  target?: Record<string, unknown>;
+  title?: string;
+}
+
 export interface ModalProps {
   [key: string]: unknown;
   accent?: boolean;
@@ -618,6 +689,24 @@ export interface PwaDocumentationProps {
   [key: string]: unknown;
 }
 
+export interface QuoteProps {
+  [key: string]: unknown;
+  align?: 'start' | 'center';
+  author?: string;
+  avatar?: unknown;
+  href?: string;
+  jobTitle?: string;
+  mark?: boolean;
+  organization?: string;
+  rating?: number;
+  size?: 'sm' | 'md' | 'lg';
+  source?: string;
+  text?: unknown;
+  texts?: Record<string, unknown>;
+  tone?: 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
+  variant?: 'plain' | 'soft' | 'outlined';
+}
+
 export interface RefreshingComponentDataDocumentationProps {
   [key: string]: unknown;
 }
@@ -636,6 +725,38 @@ export interface RoutingDataDocumentationProps {
 
 export interface RoutingDocumentationProps {
   [key: string]: unknown;
+}
+
+export interface ScrollStoryProps {
+  [key: string]: unknown;
+  activeIndex?: number;
+  animation?: 'fade' | 'slide' | 'none';
+  ariaLabel?: string;
+  customColor?: Record<string, unknown>;
+  headingLevel?: number;
+  items?: unknown[];
+  mediaAspectRatio?: string;
+  mediaPosition?: 'start' | 'end';
+  navigation?: boolean;
+  onChange?: (...args: unknown[]) => unknown;
+  stepHeight?: string;
+  stickyOffset?: number;
+  trackScroll?: boolean;
+}
+
+export interface SectionHeaderProps {
+  [key: string]: unknown;
+  actions?: unknown[];
+  align?: 'start' | 'center';
+  anchor?: string;
+  description?: string;
+  divider?: boolean;
+  eyebrow?: string;
+  headingLevel?: number;
+  size?: 'sm' | 'md' | 'lg';
+  title?: string;
+  titleStyle?: 'plain' | 'underline' | 'rule';
+  tone?: 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
 }
 
 export interface SelectProps {
@@ -708,6 +829,17 @@ export interface SliceStylesDocumentationProps {
 
 export interface SliceTeamCardProps {
   [key: string]: unknown;
+}
+
+export interface SplitPaneProps {
+  [key: string]: unknown;
+  disabled?: boolean;
+  keyboardStep?: number;
+  onChange?: (...args: unknown[]) => unknown;
+  orientation?: 'horizontal' | 'vertical';
+  panels?: { collapsed?: boolean; collapsible?: boolean; content?: unknown; id?: string; label?: string; maxSize?: number; minSize?: number; }[];
+  sizes?: number[];
+  texts?: Record<string, unknown>;
 }
 
 export interface StaticPropsDocumentationProps {
@@ -832,6 +964,22 @@ export interface TheSliceTeamProps {
   [key: string]: unknown;
 }
 
+export interface TimelineProps {
+  [key: string]: unknown;
+  ariaLabel?: string;
+  dateFormat?: 'date' | 'datetime' | 'time' | 'month' | 'year' | 'relative' | 'none';
+  groupBy?: 'none' | 'year' | 'month' | 'day';
+  headingLevel?: number;
+  items?: unknown[];
+  layout?: 'stacked' | 'split' | 'alternate';
+  locale?: string;
+  marker?: 'dot' | 'icon';
+  size?: 'sm' | 'md';
+  sort?: 'none' | 'newest' | 'oldest';
+  tone?: 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
+  variant?: 'soft' | 'filled' | 'outlined';
+}
+
 export interface TranslatorDocumentationProps {
   [key: string]: unknown;
 }
@@ -900,8 +1048,10 @@ export interface WhatIsSliceProps {
 
 export interface SliceComponentPropsMap {
   Alert: AlertProps;
+  AnimatedBackground: AnimatedBackgroundProps;
   ApiReferenceDocumentation: ApiReferenceDocumentationProps;
   AppShellMultiRouteDocumentation: AppShellMultiRouteDocumentationProps;
+  Avatar: AvatarProps;
   Badge: BadgeProps;
   BeforeDestroyDocumentation: BeforeDestroyDocumentationProps;
   Breadcrumbs: BreadcrumbsProps;
@@ -936,6 +1086,7 @@ export interface SliceComponentPropsMap {
   EventManagerDocumentation: EventManagerDocumentationProps;
   EventRegistryDocumentation: EventRegistryDocumentationProps;
   ExternalDependenciesDocumentation: ExternalDependenciesDocumentationProps;
+  FeatureList: FeatureListProps;
   FetchManager: FetchManagerProps;
   FileDownloadService: FileDownloadServiceProps;
   FirstPage: FirstPageProps;
@@ -963,6 +1114,8 @@ export interface SliceComponentPropsMap {
   LocalStorageManager: LocalStorageManagerProps;
   LoggerDocumentation: LoggerDocumentationProps;
   MainMenu: MainMenuProps;
+  Marquee: MarqueeProps;
+  MiniInspector: MiniInspectorProps;
   Modal: ModalProps;
   MultiRoute: MultiRouteProps;
   MultiRouteDocumentation: MultiRouteDocumentationProps;
@@ -975,11 +1128,14 @@ export interface SliceComponentPropsMap {
   ProjectAnatomy: ProjectAnatomyProps;
   ProjectArchitectureDocumentation: ProjectArchitectureDocumentationProps;
   PwaDocumentation: PwaDocumentationProps;
+  Quote: QuoteProps;
   RefreshingComponentDataDocumentation: RefreshingComponentDataDocumentationProps;
   Route: RouteProps;
   RouterGuardsDocumentation: RouterGuardsDocumentationProps;
   RoutingDataDocumentation: RoutingDataDocumentationProps;
   RoutingDocumentation: RoutingDocumentationProps;
+  ScrollStory: ScrollStoryProps;
+  SectionHeader: SectionHeaderProps;
   Select: SelectProps;
   SelectDocumentation: SelectDocumentationProps;
   SeoDocumentation: SeoDocumentationProps;
@@ -991,6 +1147,7 @@ export interface SliceComponentPropsMap {
   SliceMCPDocumentation: SliceMCPDocumentationProps;
   SliceStylesDocumentation: SliceStylesDocumentationProps;
   SliceTeamCard: SliceTeamCardProps;
+  SplitPane: SplitPaneProps;
   StaticPropsDocumentation: StaticPropsDocumentationProps;
   StructuralDocumentation: StructuralDocumentationProps;
   Switch: SwitchProps;
@@ -1002,6 +1159,7 @@ export interface SliceComponentPropsMap {
   ThemesDocumentation: ThemesDocumentationProps;
   ThemeSelector: ThemeSelectorProps;
   TheSliceTeam: TheSliceTeamProps;
+  Timeline: TimelineProps;
   TranslatorDocumentation: TranslatorDocumentationProps;
   TreeItem: TreeItemProps;
   TreeView: TreeViewProps;

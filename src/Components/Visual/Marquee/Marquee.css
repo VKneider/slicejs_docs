@@ -1,0 +1,39 @@
+slice-marquee {
+   display: block;
+   width: 100%;
+   min-width: 0;
+   --slice-marquee-gap: 24px;
+   --slice-marquee-entry-gap: var(--slice-control-gap-md, 0.5rem);
+   --slice-marquee-item-width: auto;
+   --slice-marquee-surface: var(--slice-surface, var(--primary-background-color, #ffffff));
+   --slice-marquee-ink: var(--font-primary-color, #1a0b2e);
+   --slice-marquee-accent: var(--primary-color, #9333ea);
+   --slice-marquee-border-width: var(--slice-border-width, var(--slice-border, 1px));
+   --slice-marquee-border-color: var(--slice-border-color, color-mix(in srgb, var(--slice-marquee-ink) 22%, transparent));
+   --slice-marquee-control-radius: var(--slice-radius-sm, 6px);
+   --slice-marquee-font-family: var(--slice-font-sans, var(--font-family, inherit));
+   color: var(--slice-marquee-ink);
+   font-family: var(--slice-marquee-font-family);
+}
+slice-marquee[hidden] { display: none; }
+slice-marquee .slice-marquee__viewport { overflow: clip; padding-block: 8px; }
+slice-marquee .slice-marquee__track { display: flex; align-items: center; gap: var(--slice-marquee-gap); width: max-content; }
+slice-marquee .slice-marquee__source { display: flex; align-items: stretch; flex: none; gap: var(--slice-marquee-gap); width: max-content; list-style: none; padding: 0; margin: 0; }
+slice-marquee .slice-marquee__copies { display: contents; }
+slice-marquee .slice-marquee__item { flex: none; width: var(--slice-marquee-item-width); min-width: 0; list-style: none; }
+slice-marquee .slice-marquee__entry { display: flex; gap: var(--slice-marquee-entry-gap); align-items: center; justify-content: center; box-sizing: border-box; min-height: 64px; padding: 12px 20px; color: inherit; font-size: 1.1rem; line-height: 1.4; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+slice-marquee .slice-marquee__image { display: block; max-width: min(200px, 100%); min-width: 0; height: 48px; width: auto; object-fit: contain; }
+slice-marquee .slice-marquee__entry > span { min-width: 0; overflow-wrap: anywhere; }
+slice-marquee .slice-marquee__text { margin: 0; padding: 12px 20px; line-height: 1.5; overflow-wrap: anywhere; }
+slice-marquee .slice-marquee__empty { margin: 0; padding: 24px; background: var(--slice-marquee-surface); text-align: center; }
+slice-marquee .slice-marquee__footer { display: flex; justify-content: flex-end; padding-block-start: 12px; }
+slice-marquee .slice-marquee__control { min-height: max(44px, var(--slice-touch-target, 44px)); padding: 10px 14px; border: var(--slice-marquee-border-width) solid var(--slice-marquee-border-color); border-radius: var(--slice-marquee-control-radius); background: var(--slice-marquee-surface); color: inherit; cursor: pointer; font: inherit; font-size: var(--slice-text-sm, 0.85rem); line-height: 1.4; }
+slice-marquee .slice-marquee__control:disabled { cursor: default; opacity: var(--slice-disabled-opacity, 0.55); }
+slice-marquee .slice-marquee__control:focus-visible, slice-marquee .slice-marquee__entry:focus-visible { outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-marquee-accent)); outline-offset: var(--slice-focus-ring-offset, 3px); }
+slice-marquee .slice-marquee__control[hidden], slice-marquee .slice-marquee__empty[hidden], slice-marquee .slice-marquee__viewport[hidden], slice-marquee .slice-marquee__image[hidden], slice-marquee .slice-marquee__entry > span[hidden] { display: none; }
+slice-marquee[data-mode='moving'][data-fade='true'] .slice-marquee__viewport { mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); }
+slice-marquee[data-mode='static'] .slice-marquee__track { display: block; width: 100%; transform: none; }
+slice-marquee[data-mode='static'] .slice-marquee__source { width: 100%; flex-wrap: wrap; }
+slice-marquee[data-mode='static'] .slice-marquee__item { max-width: 100%; }
+slice-marquee[data-mode='static'] .slice-marquee__entry { overflow-wrap: anywhere; }
+@media print { slice-marquee .slice-marquee__copies, slice-marquee .slice-marquee__footer { display: none; } slice-marquee .slice-marquee__track { display: block; width: 100%; transform: none !important; } slice-marquee .slice-marquee__source { width: 100%; flex-wrap: wrap; } slice-marquee .slice-marquee__viewport { mask-image: none !important; overflow: visible; } }

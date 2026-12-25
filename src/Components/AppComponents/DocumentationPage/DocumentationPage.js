@@ -29,7 +29,7 @@ export default class DocumentationPage extends HTMLElement {
       const routesConfig = documentationRoutes;
 
       const currentTheme = () => slice.stylesManager?.themeManager?.currentTheme || 'DARK';
-      const logoFor = (theme) => theme === 'LIGHT' ? '/images/slicejs-mark-light.svg' : '/images/slicejs-mark-dark.svg';
+      const logoFor = (theme) => theme === 'LIGHT' ? '/images/slicejs-mark-light.svg' : '/images/slicejs-mark-accent.svg';
 
       const themeSelector = await slice.build('ThemeSelector');
       const navBar = await slice.build('Navbar', {
@@ -49,11 +49,18 @@ export default class DocumentationPage extends HTMLElement {
          actions: [themeSelector],
       });
 
-      this._onThemeChanged = (event) => {
+      const syncNavLogo = (themeName) => {
          const img = navBar.querySelector('.slice_nav_brand_img, .logo_container img');
-         if (img) img.src = logoFor(event?.detail?.themeName || currentTheme());
+         if (img) img.src = logoFor(themeName || currentTheme());
+      };
+
+      this._onThemeChanged = (event) => {
+         syncNavLogo(event?.detail?.themeName || event?.theme);
       };
       document.addEventListener('themeChanged', this._onThemeChanged);
+      this._themeSub = slice.events?.subscribe?.('theme:change', (payload) => {
+         syncNavLogo(payload?.theme || payload?.themeName);
+      }, { component: this });
 
 
       // Obtener todas las rutas planas para el MultiRoute

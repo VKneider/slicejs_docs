@@ -1,0 +1,111 @@
+slice-animated-background {
+   display: block; position: relative; isolation: isolate; width: 100%;
+   --slice-animated-background-base: var(--slice-surface, var(--primary-background-color, #ffffff));
+   --slice-animated-background-ink: var(--font-primary-color, #1a0b2e);
+   --slice-animated-background-accent: var(--primary-color, #9333ea);
+   --slice-animated-background-border-width: var(--slice-border-width, var(--slice-border, 1px));
+   --slice-animated-background-border-color: var(--slice-border-color, color-mix(in srgb, var(--slice-animated-background-ink) 24%, transparent));
+   --slice-animated-background-radius: 0px;
+   --slice-animated-background-control-radius: var(--slice-radius-sm, 6px);
+   --slice-animated-background-font-family: var(--slice-font-sans, var(--font-family, inherit));
+   --slice-animated-background-color-1: var(--primary-color, #9333ea);
+   --slice-animated-background-color-2: var(--secondary-color, #0891b2);
+   --slice-animated-background-color-3: var(--accent-color, var(--primary-color, #9333ea));
+   --slice-animated-background-color-4: var(--secondary-color, #0891b2);
+   --slice-animated-background-duration: 24s;
+   --slice-animated-background-intensity: .7;
+   --slice-animated-background-overlay: .45;
+   --slice-animated-background-min-height: 360px;
+   --slice-animated-background-padding: clamp(24px, 5vw, 72px);
+   min-height: var(--slice-animated-background-min-height);
+   border-radius: var(--slice-animated-background-radius);
+   background: var(--slice-animated-background-base); color: var(--slice-animated-background-ink);
+   font-family: var(--slice-animated-background-font-family);
+}
+slice-animated-background[hidden] { display: none; }
+slice-animated-background[data-framed='true'] { --slice-animated-background-radius: var(--slice-radius-lg, var(--border-radius-slice, 12px)); }
+slice-animated-background .slice-animated-background__effects { position: absolute; inset: 0; z-index: 0; overflow: clip; border-radius: inherit; pointer-events: none; opacity: var(--slice-animated-background-intensity); }
+slice-animated-background .slice-animated-background__veil { position: absolute; inset: 0; z-index: 1; background: var(--slice-animated-background-base); opacity: var(--slice-animated-background-overlay); pointer-events: none; border-radius: inherit; }
+slice-animated-background .slice-animated-background__content { position: relative; z-index: 2; box-sizing: border-box; min-width: 0; padding: var(--slice-animated-background-padding); overflow-wrap: anywhere; }
+slice-animated-background[data-controls='true'] .slice-animated-background__content { padding-block-end: calc(var(--slice-animated-background-padding) + 44px); }
+slice-animated-background .slice-animated-background__text { margin: 0; font-size: 1.1rem; line-height: 1.7; max-width: 70ch; }
+slice-animated-background .slice-animated-background__control { position: absolute; z-index: 3; inset-inline-end: 16px; inset-block-end: 16px; min-height: max(44px, var(--slice-touch-target, 44px)); padding: 10px 16px; border: var(--slice-animated-background-border-width) solid var(--slice-animated-background-border-color); border-radius: var(--slice-animated-background-control-radius); color: inherit; background: var(--slice-animated-background-base); font: inherit; font-size: var(--slice-text-sm, 0.85rem); line-height: 1.4; cursor: pointer; }
+slice-animated-background .slice-animated-background__control[hidden] { display: none; }
+slice-animated-background .slice-animated-background__control:focus-visible { outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-animated-background-accent)); outline-offset: var(--slice-focus-ring-offset, 3px); }
+slice-animated-background .slice-animated-background__control:disabled { cursor: default; opacity: var(--slice-disabled-opacity, 0.55); }
+slice-animated-background .slice-animated-background__shape { position: absolute; display: block; --shape-color: var(--slice-animated-background-color-1); background: radial-gradient(ellipse, var(--shape-color) 0%, color-mix(in srgb, var(--shape-color) 55%, transparent) 24%, transparent 69%); }
+slice-animated-background .slice-animated-background__shape:nth-child(2) { --shape-color: var(--slice-animated-background-color-2); }
+slice-animated-background .slice-animated-background__shape:nth-child(3) { --shape-color: var(--slice-animated-background-color-3); }
+slice-animated-background .slice-animated-background__shape:nth-child(4) { --shape-color: var(--slice-animated-background-color-4); }
+
+/* Ribbons of light occupy the edges; the content has a separate, still layer. */
+slice-animated-background[data-effect='aurora'] .slice-animated-background__shape { width: 145%; height: 78%; inset-inline-start: -30%; top: -30%; transform: rotate(-18deg); }
+slice-animated-background[data-effect='aurora'] .slice-animated-background__shape:nth-child(2) { top: 4%; inset-inline-start: 4%; transform: rotate(16deg); }
+slice-animated-background[data-effect='aurora'] .slice-animated-background__shape:nth-child(3) { top: 56%; inset-inline-start: -28%; transform: rotate(-12deg); }
+slice-animated-background[data-effect='aurora'] .slice-animated-background__shape:nth-child(4) { top: 58%; inset-inline-start: 20%; transform: rotate(20deg); opacity: .6; }
+
+/* Overlapping soft fields create a continuous mesh without animating paint. */
+slice-animated-background[data-effect='mesh'] .slice-animated-background__shape { width: 100%; height: 150%; inset-inline-start: -40%; top: -65%; border-radius: 50%; }
+slice-animated-background[data-effect='mesh'] .slice-animated-background__shape:nth-child(2) { inset-inline-start: 35%; top: -20%; }
+slice-animated-background[data-effect='mesh'] .slice-animated-background__shape:nth-child(3) { inset-inline-start: -12%; top: 12%; }
+slice-animated-background[data-effect='mesh'] .slice-animated-background__shape:nth-child(4) { inset-inline-start: 42%; top: -70%; opacity: .7; }
+
+/* Clearer circular forms for a compact section or a closing invitation. */
+slice-animated-background[data-effect='orbs'] .slice-animated-background__shape { width: 56%; aspect-ratio: 1; inset-inline-start: -14%; top: -24%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--shape-color) 25%, transparent), var(--shape-color) 35%, transparent 71%); }
+slice-animated-background[data-effect='orbs'] .slice-animated-background__shape:nth-child(2) { inset-inline-start: 62%; top: 14%; width: 46%; }
+slice-animated-background[data-effect='orbs'] .slice-animated-background__shape:nth-child(3) { inset-inline-start: 30%; top: 65%; width: 34%; }
+slice-animated-background[data-effect='orbs'] .slice-animated-background__shape:nth-child(4) { inset-inline-start: 76%; top: -28%; width: 29%; opacity: .65; }
+
+/* Long light beams preserve the quiet base surface between the strokes. */
+slice-animated-background[data-effect='beams'] .slice-animated-background__shape { width: 12%; height: 160%; inset-inline-start: 7%; top: -30%; border-radius: 999px; transform: rotate(18deg); background: linear-gradient(180deg, transparent, var(--shape-color) 30%, color-mix(in srgb, var(--shape-color) 30%, transparent) 72%, transparent); filter: blur(8px); }
+slice-animated-background[data-effect='beams'] .slice-animated-background__shape:nth-child(2) { inset-inline-start: 34%; width: 7%; transform: rotate(-12deg); }
+slice-animated-background[data-effect='beams'] .slice-animated-background__shape:nth-child(3) { inset-inline-start: 63%; width: 16%; transform: rotate(14deg); }
+slice-animated-background[data-effect='beams'] .slice-animated-background__shape:nth-child(4) { inset-inline-start: 88%; width: 8%; transform: rotate(-18deg); opacity: .8; }
+
+/* A technical grid moves beneath two broad pools of accent light. */
+slice-animated-background[data-effect='grid'] .slice-animated-background__effects { background-image: linear-gradient(color-mix(in srgb, var(--slice-animated-background-ink) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--slice-animated-background-ink) 12%, transparent) 1px, transparent 1px); background-size: 48px 48px; }
+slice-animated-background[data-effect='grid'] .slice-animated-background__shape { width: 70%; height: 70%; inset-inline-start: -18%; top: -20%; border-radius: 50%; }
+slice-animated-background[data-effect='grid'] .slice-animated-background__shape:nth-child(2) { inset-inline-start: 62%; top: 48%; width: 50%; }
+slice-animated-background[data-effect='grid'] .slice-animated-background__shape:nth-child(3) { inset-inline-start: 45%; top: -50%; width: 35%; opacity: .5; }
+slice-animated-background[data-effect='grid'] .slice-animated-background__shape:nth-child(4) { display: none; }
+
+/* Wide bands fold like calm waves across the surface. */
+slice-animated-background[data-effect='waves'] .slice-animated-background__shape { width: 150%; height: 52%; inset-inline-start: -28%; top: -24%; border-radius: 50%; transform: rotate(-5deg); background: radial-gradient(ellipse, var(--shape-color) 0%, transparent 70%); filter: blur(5px); }
+slice-animated-background[data-effect='waves'] .slice-animated-background__shape:nth-child(2) { top: 8%; inset-inline-start: -4%; transform: rotate(8deg); }
+slice-animated-background[data-effect='waves'] .slice-animated-background__shape:nth-child(3) { top: 42%; inset-inline-start: -36%; transform: rotate(-3deg); }
+slice-animated-background[data-effect='waves'] .slice-animated-background__shape:nth-child(4) { top: 70%; inset-inline-start: 8%; transform: rotate(6deg); opacity: .65; }
+
+/* A moving pool of light creates a photographic spotlight without an asset. */
+slice-animated-background[data-effect='spotlight'] .slice-animated-background__shape { width: 72%; aspect-ratio: 1; inset-inline-start: -28%; top: -36%; border-radius: 50%; background: radial-gradient(circle, var(--shape-color) 0%, color-mix(in srgb, var(--shape-color) 58%, transparent) 18%, transparent 68%); }
+slice-animated-background[data-effect='spotlight'] .slice-animated-background__shape:nth-child(2) { inset-inline-start: 58%; top: 36%; width: 66%; opacity: .75; }
+slice-animated-background[data-effect='spotlight'] .slice-animated-background__shape:nth-child(3) { inset-inline-start: 24%; top: 66%; width: 34%; opacity: .45; }
+slice-animated-background[data-effect='spotlight'] .slice-animated-background__shape:nth-child(4) { inset-inline-start: 70%; top: -42%; width: 28%; opacity: .35; }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+   slice-animated-background .slice-animated-background__shape,
+   slice-animated-background[data-effect='grid'] .slice-animated-background__effects { animation-duration: var(--slice-animated-background-duration); animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate; animation-play-state: paused; }
+   slice-animated-background[data-running='true'] .slice-animated-background__shape,
+   slice-animated-background[data-running='true'][data-effect='grid'] .slice-animated-background__effects { animation-play-state: running; }
+   slice-animated-background[data-effect='aurora'] .slice-animated-background__shape { animation-name: slice-animated-background-aurora; }
+   slice-animated-background[data-effect='mesh'] .slice-animated-background__shape { animation-name: slice-animated-background-mesh; }
+   slice-animated-background[data-effect='orbs'] .slice-animated-background__shape { animation-name: slice-animated-background-orbs; }
+   slice-animated-background[data-effect='beams'] .slice-animated-background__shape { animation-name: slice-animated-background-beams; }
+   slice-animated-background[data-effect='grid'] .slice-animated-background__effects { animation-name: slice-animated-background-grid; }
+   slice-animated-background[data-effect='grid'] .slice-animated-background__shape { animation-name: slice-animated-background-grid-glow; }
+   slice-animated-background[data-effect='waves'] .slice-animated-background__shape { animation-name: slice-animated-background-waves; }
+   slice-animated-background[data-effect='spotlight'] .slice-animated-background__shape { animation-name: slice-animated-background-spotlight; }
+   slice-animated-background .slice-animated-background__shape:nth-child(2) { animation-delay: -8s; animation-direction: alternate-reverse; }
+   slice-animated-background .slice-animated-background__shape:nth-child(3) { animation-delay: -16s; }
+   slice-animated-background .slice-animated-background__shape:nth-child(4) { animation-delay: -4s; animation-direction: alternate-reverse; }
+}
+@keyframes slice-animated-background-aurora { from { transform: translate3d(-5%, -8%, 0) rotate(-18deg) scale(1); } to { transform: translate3d(10%, 12%, 0) rotate(12deg) scale(1.12); } }
+@keyframes slice-animated-background-mesh { from { transform: translate3d(-6%, -4%, 0) scale(.9); } to { transform: translate3d(13%, 15%, 0) scale(1.16); } }
+@keyframes slice-animated-background-orbs { from { transform: translate3d(-8%, -10%, 0) scale(.92); } to { transform: translate3d(12%, 16%, 0) scale(1.06); } }
+@keyframes slice-animated-background-beams { from { transform: translate3d(-14%, -4%, 0) rotate(10deg); } to { transform: translate3d(16%, 6%, 0) rotate(22deg); } }
+@keyframes slice-animated-background-grid { from { background-position: 0 0, 0 0; } to { background-position: 48px 48px, 48px 48px; } }
+@keyframes slice-animated-background-grid-glow { from { transform: translate3d(-10%, -6%, 0) scale(.88); } to { transform: translate3d(14%, 10%, 0) scale(1.08); } }
+@keyframes slice-animated-background-waves { from { transform: translate3d(-8%, -3%, 0) rotate(-6deg) scaleX(.94); } to { transform: translate3d(8%, 7%, 0) rotate(5deg) scaleX(1.08); } }
+@keyframes slice-animated-background-spotlight { from { transform: translate3d(-10%, -6%, 0) scale(.92); } to { transform: translate3d(22%, 18%, 0) scale(1.14); } }
+@media (max-width: 600px) { slice-animated-background .slice-animated-background__control { inset-inline-end: 12px; inset-block-end: 12px; } }
+@media (forced-colors: active) { slice-animated-background .slice-animated-background__effects, slice-animated-background .slice-animated-background__veil { display: none; } }
+@media print { slice-animated-background .slice-animated-background__effects, slice-animated-background .slice-animated-background__veil, slice-animated-background .slice-animated-background__control { display: none; } }

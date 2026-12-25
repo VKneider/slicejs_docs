@@ -1,0 +1,134 @@
+/* MiniInspector — live prop editor bound to a target component's static props. */
+
+slice-mini-inspector {
+  --slice-mini-inspector-bg: var(--slice-surface-subtle, var(--secondary-background-color, #f0f9ff));
+  --slice-mini-inspector-head-bg: var(--slice-surface-raised, var(--tertiary-background-color, #f0f4ff));
+  --slice-mini-inspector-input-bg: var(
+    --slice-field-bg,
+    var(--slice-surface-raised, var(--primary-background-color, #ffffff))
+  );
+  --slice-mini-inspector-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-mini-inspector-border-color: var(--slice-border-color, var(--medium-color, #6b7280));
+  --slice-mini-inspector-divider: var(--slice-border-color-subtle, var(--medium-color, #6b7280));
+  --slice-mini-inspector-radius: var(--slice-radius-lg, 12px);
+  --slice-mini-inspector-input-radius: var(--slice-field-radius, var(--slice-radius-sm, 6px));
+  --slice-mini-inspector-shadow: var(--slice-shadow-sm, none);
+  --slice-mini-inspector-pad-sm: var(--slice-surface-pad-sm, 12px);
+  --slice-mini-inspector-pad-md: var(--slice-surface-pad-md, 16px);
+  --slice-mini-inspector-font-sans: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-mini-inspector-font-mono: var(--slice-font-mono, var(--font-family-code, ui-monospace, monospace));
+
+  display: block;
+}
+
+slice-mini-inspector[hidden] {
+  display: none;
+}
+
+slice-mini-inspector .mini-inspector {
+  max-width: 340px;
+  border: var(--slice-mini-inspector-border-width) solid var(--slice-mini-inspector-border-color);
+  border-radius: var(--slice-mini-inspector-radius);
+  background: var(--slice-mini-inspector-bg);
+  box-shadow: var(--slice-mini-inspector-shadow);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  overflow: hidden;
+  font-family: var(--slice-mini-inspector-font-sans);
+}
+
+slice-mini-inspector .mini-inspector__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--slice-mini-inspector-pad-sm) var(--slice-mini-inspector-pad-md);
+  background: var(--slice-mini-inspector-head-bg);
+  border-bottom: var(--slice-mini-inspector-border-width) solid var(--slice-mini-inspector-divider);
+}
+
+slice-mini-inspector .mini-inspector__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--slice-radius-full, 9999px);
+  background: var(--primary-color, #7c3aed);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color, #7c3aed) 18%, transparent);
+}
+
+slice-mini-inspector .mini-inspector__title {
+  font-weight: var(--slice-font-weight-semibold, 600);
+  font-size: var(--slice-text-sm, 0.8125rem);
+  letter-spacing: 0.03em;
+  color: var(--font-primary-color, #1d1b29);
+}
+
+slice-mini-inspector .mini-inspector__list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: var(--slice-mini-inspector-pad-sm) var(--slice-mini-inspector-pad-md);
+}
+
+slice-mini-inspector .mini-inspector__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+slice-mini-inspector .mini-inspector__label {
+  font-size: var(--slice-text-xs, 0.75rem);
+  font-family: var(--slice-mini-inspector-font-mono);
+  color: var(--font-secondary-color, #5d5a6d);
+}
+
+slice-mini-inspector .mini-inspector__input {
+  flex: 1;
+  min-width: 0;
+  max-width: 58%;
+  padding: 6px 9px;
+  border: var(--slice-field-border-width, var(--slice-mini-inspector-border-width)) solid
+    var(--slice-field-border-color, var(--slice-mini-inspector-border-color));
+  border-radius: var(--slice-mini-inspector-input-radius);
+  background: var(--slice-mini-inspector-input-bg);
+  color: var(--font-primary-color, #1d1b29);
+  font-size: var(--slice-text-xs, 0.75rem);
+  font-family: var(--slice-mini-inspector-font-mono);
+  transition:
+    border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    box-shadow var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-mini-inspector .mini-inspector__input:focus {
+  outline: none;
+  border-color: var(--slice-field-border-focus, var(--slice-focus-ring-color, var(--primary-color, #7c3aed)));
+  box-shadow: var(
+    --slice-field-focus-shadow,
+    var(--slice-focus-shadow, 0 0 0 3px color-mix(in srgb, var(--primary-color, #7c3aed) 22%, transparent))
+  );
+}
+
+slice-mini-inspector .mini-inspector__input[type="checkbox"] {
+  flex: 0 0 auto;
+  max-width: none;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary-color, #7c3aed);
+  cursor: pointer;
+}
+
+slice-mini-inspector .mini-inspector__input[type="checkbox"]:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color, #7c3aed));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+slice-mini-inspector .mini-inspector__empty {
+  margin: 0;
+  font-size: var(--slice-text-xs, 0.75rem);
+  color: var(--font-secondary-color, #5d5a6d);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  slice-mini-inspector .mini-inspector__input {
+    transition: none;
+  }
+}

@@ -1,76 +1,55 @@
 <main class="landing">
-  <section class="landing-hero" aria-labelledby="landing-hero-title">
-    <div class="hero-copy">
-      <div class="hero-brand-row">
-        <img class="hero-mark" src="/images/slicejs-mark-dark.svg" alt="" width="28" height="33" />
-        <span class="hero-version">Slice.js v4.2</span>
-        <span class="hero-license">MIT Open Source</span>
-      </div>
+  <!-- 00 · Monumental Logo Hero inside subtle AnimatedBackground (grid) -->
+  <section class="landing-hero-band" aria-labelledby="landing-hero-title">
+    <div class="hero-bg-slot"></div>
+  </section>
 
-      <h1 id="landing-hero-title" class="hero-title">A framework, not a demo.</h1>
-      <p class="hero-tagline">Build your apps one slice at a time.</p>
+  <!-- 01 · Live Setter Proof (SplitPane + CodeVisualizer + Live Callout + MiniInspector) -->
+  <section class="landing-section landing-proof" aria-label="Live setter proof">
+    <div class="proof-header-slot"></div>
+    <div class="proof-split-slot"></div>
+  </section>
 
-      <p class="hero-lede">
-        A lightweight component framework built on native Web Components and plain JavaScript.
-        Explicit lifecycle, Single Responsibility architecture, reusable copy-and-own components,
-        and an agentic CLI with live MCP docs — without hiding the browser.
-      </p>
+  <!-- 02 · All-in-One Framework Walkthrough (ScrollStory — 5 Chapters) -->
+  <section class="landing-section landing-story" aria-label="Complete framework toolkit">
+    <div class="story-header-slot"></div>
+    <div class="story-slot"></div>
+  </section>
 
-      <div class="hero-actions"></div>
-
-      <div class="hero-cli" role="region" aria-label="Quick start command">
-        <code class="hero-cli-cmd">npx slicejs-cli init my-app</code>
-        <button type="button" class="hero-cli-copy" aria-label="Copy init command">
-          <span class="hero-cli-copy-icon" aria-hidden="true"></span>
-          <span class="hero-cli-copy-label">Copy</span>
-        </button>
-      </div>
-      <span class="sr-only hero-cli-status" aria-live="polite"></span>
-    </div>
-
-    <div class="hero-workbench" aria-label="Slice.js architecture examples">
-      <div class="workbench-bar">
-        <div class="workbench-tabs" role="tablist" aria-label="Code examples">
-          <button type="button" role="tab" id="tab-component" aria-selected="true" aria-controls="panel-code" data-tab="component" class="workbench-tab is-active">Component</button>
-          <button type="button" role="tab" id="tab-composition" aria-selected="false" aria-controls="panel-code" data-tab="composition" class="workbench-tab">Toolkit</button>
-          <button type="button" role="tab" id="tab-agentic" aria-selected="false" aria-controls="panel-code" data-tab="agentic" class="workbench-tab">CLI &amp; MCP</button>
-        </div>
-        <span class="workbench-file">UserCard.js</span>
-      </div>
-      <div id="panel-code" class="workbench-body" role="tabpanel" aria-labelledby="tab-component"></div>
-      <div class="workbench-foot">
-        <span class="workbench-note">Zero build in dev. Deterministic esbuild chunks for production.</span>
-      </div>
+  <!-- 03 · Capabilities & 107-Component Registry (FeatureList plain + Marquee) -->
+  <section class="landing-section landing-ecosystem" aria-label="Runtime capabilities and component registry">
+    <div class="ecosystem-header-slot"></div>
+    <div class="ecosystem-features-slot"></div>
+    <div class="ecosystem-marquee-wrap">
+      <div class="ecosystem-marquee-label">Official Visual &amp; Service Registry · Copy-and-Own Components</div>
+      <div class="ecosystem-marquee-slot"></div>
     </div>
   </section>
 
-  <section class="landing-pillars" aria-labelledby="pillars-heading">
-    <div class="section-header">
-      <h2 id="pillars-heading">Built to be understood and owned</h2>
-      <p>Four engineering commitments shared across the runtime, CLI, component registry, and MCP catalog.</p>
-    </div>
-    <div class="pillars-grid"></div>
+  <!-- 04 · Technical Evolution Timeline + Publication Quote -->
+  <section class="landing-section landing-evolution" aria-label="Framework evolution">
+    <div class="evolution-header-slot"></div>
+    <div class="evolution-timeline-slot"></div>
+    <div class="evolution-quote-slot"></div>
   </section>
 
-  <section class="landing-tradeoffs" aria-labelledby="tradeoffs-heading">
-    <div class="section-header">
-      <h2 id="tradeoffs-heading">Trade-offs chosen on purpose</h2>
-      <p>What defines a framework is what it chooses not to do. Every decision below names its real cost.</p>
-    </div>
+  <!-- 05 · Honest Trade-Offs -->
+  <section class="landing-section landing-tradeoffs" aria-label="Architectural trade-offs">
+    <div class="tradeoffs-header-slot"></div>
     <div class="tradeoffs-table-wrap">
       <table class="tradeoffs-table">
         <thead>
           <tr>
             <th scope="col">Decision</th>
-            <th scope="col">Why Slice.js chose it</th>
-            <th scope="col">Explicit cost</th>
+            <th scope="col">What you gain</th>
+            <th scope="col">The real cost</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th scope="row">Native Web Components over VDOM</th>
-            <td>The browser already ships Custom Elements and templates. Slice builds on them instead of shipping a second engine.</td>
-            <td>More explicit DOM wiring and boilerplate than JSX.</td>
+            <th scope="row">Native Web Components (no VDOM)</th>
+            <td>Zero framework lock-in, direct DOM inspection in DevTools, standards-based Custom Elements.</td>
+            <td>More explicit DOM wiring than JSX; templates and setters are authored directly.</td>
           </tr>
           <tr>
             <th scope="row">Explicit lifecycle &amp; SRP</th>
@@ -78,13 +57,13 @@
             <td>Requires discipline; the framework does not hide execution order behind implicit magic.</td>
           </tr>
           <tr>
-            <th scope="row">Zero-build dev + esbuild prod</th>
-            <td>Standard ES modules run directly in development via <code>slice dev</code>; <code>slice build</code> compiles strict-CSP chunks for production.</td>
-            <td>More HTTP requests in local dev and a real build step before deployment.</td>
+            <th scope="row">Zero-build dev + native ESM esbuild</th>
+            <td>Plain ES modules run directly in development with live CSS hot-swap; <code>slice build</code> emits strict-CSP split chunks for production.</td>
+            <td>More HTTP requests during local development and a real build step before deployment.</td>
           </tr>
           <tr>
             <th scope="row">Structured docs, AGENTS.md &amp; MCP</th>
-            <td>Domain-modular folders, agentic <code>slice doctor --json</code> diagnostics, and live <code>slicejs-mcp</code> catalogs let humans and agents verify APIs instead of guessing.</td>
+            <td>Domain-modular folders, agentic <code>slice doctor --json</code> diagnostics, interactive <code>slice diagram</code> exports, and live <code>slicejs-mcp</code> catalogs.</td>
             <td>More authoring and version-synchronization discipline across releases.</td>
           </tr>
         </tbody>
@@ -92,9 +71,34 @@
     </div>
   </section>
 
+  <!-- Closing Terminal CTA -->
+  <section class="landing-section landing-cta" aria-label="Get started">
+    <div class="cta-inner">
+      <div class="cta-copy">
+        <h2 class="cta-title">Start a project in plain JavaScript.</h2>
+        <p class="cta-desc">Scaffold a routed Slice.js app with DevDock, token themes, and zero-build dev server in one command.</p>
+      </div>
+      <div class="cta-controls">
+        <div class="cli-bar cli-bar--closing" role="region" aria-label="Scaffold command">
+          <code class="cli-cmd">npx slicejs-cli init my-app</code>
+          <button type="button" class="cli-copy" data-cli-copy aria-label="Copy init command">
+            <span class="cli-copy-icon" aria-hidden="true"></span>
+            <span class="cli-copy-label">Copy</span>
+          </button>
+        </div>
+        <div class="cta-btn-slot"></div>
+      </div>
+    </div>
+    <span class="sr-only cli-status" aria-live="polite"></span>
+  </section>
+
+  <!-- Quiet Ecosystem Footer -->
   <footer class="landing-footer">
     <div class="footer-brand">
-      <img class="footer-mark" src="/images/slicejs-mark-dark.svg" alt="Slice.js" width="24" height="28" />
+      <svg class="footer-mark" viewBox="0 0 100 118" fill="none" width="24" height="28" role="img" aria-label="Slice.js">
+        <path fill="currentColor" d="M9 22 C35 4 65 4 91 22 C93 23.4 93.4 26 92 28 L87.5 34.5 C64 19 36 19 12.5 34.5 L8 28 C6.6 26 7 23.4 9 22 Z" />
+        <path fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" d="M16 39 C38 25 62 25 84 39 C74.5 58 64 76.5 62 92 L62 98.5 A 5.25 5.25 0 0 1 51.5 98.5 L51.5 93 A 2.75 2.75 0 0 0 46 93 L46 107.5 A 5.5 5.5 0 0 1 35 107.5 L35 90 C33.8 75 24.5 57.5 16 39 Z M38 50 m-7.5 0 a7.5 7.5 0 1 0 15 0 a7.5 7.5 0 1 0 -15 0 M61 58 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M45.5 73 m-6.5 0 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0" />
+      </svg>
       <div>
         <div class="footer-title">Slice.js</div>
         <p class="footer-tagline">Build your apps one slice at a time.</p>
@@ -105,6 +109,7 @@
       <a class="footer-link" href="https://components.slicejs.com" target="_blank" rel="noopener noreferrer">Components</a>
       <button type="button" class="footer-link" data-route="/Documentation/CLI">CLI</button>
       <button type="button" class="footer-link" data-route="/Documentation/Slice-MCP">MCP Server</button>
+      <a class="footer-link" href="https://doi.org/10.5281/zenodo.17651991" target="_blank" rel="noopener noreferrer">Paper (Zenodo)</a>
       <a class="footer-link" href="https://github.com/VKneider/slice.js" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
   </footer>
