@@ -12,8 +12,8 @@
   },
   "routes": {
     "/": {
-      "title": "Slice.js — Native Web Components Framework",
-      "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs. Build your web app one slice at a time.",
+      "title": "Slice.js Web Framework",
+      "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs.",
       "robots": {
         "index": true,
         "follow": true
@@ -27,7 +27,7 @@
           "@type": "WebSite",
           "name": "Slice.js",
           "url": "https://slicejs.com",
-          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs. Build your web app one slice at a time."
+          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs."
         }
       ]
     },
@@ -40,7 +40,7 @@
           "@type": "WebSite",
           "name": "Slice.js",
           "url": "https://slicejs.com",
-          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs. Build your web app one slice at a time."
+          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs."
         }
       ]
     },
@@ -2689,7 +2689,7 @@
         "type": "article"
       },
       "sitemap": {
-        "lastmod": "2026-12-23",
+        "lastmod": "2026-12-24",
         "priority": "0.7",
         "changefreq": "monthly"
       },
@@ -2707,7 +2707,7 @@
             "@type": "Organization",
             "name": "Slice.js"
           },
-          "dateModified": "2026-12-23"
+          "dateModified": "2026-12-24"
         },
         {
           "@type": "BreadcrumbList",
@@ -2862,7 +2862,7 @@
           "@type": "WebSite",
           "name": "Slice.js",
           "url": "https://slicejs.com",
-          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs. Build your web app one slice at a time."
+          "description": "A lightweight Web Components framework with explicit lifecycle, SRP modularity, reusable components, agentic CLI, and live MCP docs."
         }
       ]
     }

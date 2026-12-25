@@ -7,7 +7,11 @@ slice-badge {
   --slice-badge-ink: var(--font-primary-color, #1d1b29);
   --slice-badge-tint: 12%;
   --slice-badge-height: 24px;
-  --slice-badge-font: 0.78rem;
+  --slice-badge-font: var(--slice-text-xs, 0.75rem);
+  --slice-badge-font-family: var(--font-family, inherit);
+  --slice-badge-font-weight: var(--slice-font-weight-semibold, 600);
+  --slice-badge-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-badge-radius: var(--slice-radius-full, 9999px);
   --slice-badge-pad: 9px;
   --slice-badge-gap: 5px;
   --slice-badge-dot: 7px;
@@ -36,9 +40,9 @@ slice-badge[data-size='sm'] {
 
 slice-badge[data-size='lg'] {
   --slice-badge-height: 30px;
-  --slice-badge-font: 0.875rem;
+  --slice-badge-font: var(--slice-text-md, 0.875rem);
   --slice-badge-pad: 12px;
-  --slice-badge-gap: 6px;
+  --slice-badge-gap: var(--slice-control-gap-sm, 6px);
   --slice-badge-dot: 8px;
 }
 
@@ -94,18 +98,24 @@ slice-badge .slice-badge__body {
   height: var(--slice-badge-height);
   min-width: var(--slice-badge-height);
   padding: 0 var(--slice-badge-pad);
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font-family: var(--font-family, inherit);
+  border: var(--slice-badge-border-width) solid transparent;
+  border-radius: var(--slice-badge-radius);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  font-family: var(--slice-badge-font-family);
   font-size: var(--slice-badge-font);
-  font-weight: 600;
+  font-weight: var(--slice-badge-font-weight);
   line-height: 1;
   letter-spacing: 0.01em;
   white-space: nowrap;
+  transition:
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
-slice-badge[data-shape='rounded'] .slice-badge__body {
-  border-radius: 6px;
+slice-badge[data-shape='rounded'] {
+  --slice-badge-radius: var(--slice-radius-sm, 6px);
 }
 
 /* Counts: a circle for one digit, a pill for more, never a cramped oval. */
@@ -125,7 +135,7 @@ slice-badge[data-variant='soft'] .slice-badge__body {
    shade is tuned to contrast with the page, so the pair stays above AA in
    both themes, where white on the raw status colour did not. */
 slice-badge[data-variant='filled'] .slice-badge__body {
-  color: var(--primary-background-color, #fff);
+  color: var(--slice-surface, var(--primary-background-color, #fff));
   background: var(--slice-badge-ink);
 }
 
@@ -142,7 +152,7 @@ slice-badge .slice-badge__indicator {
   flex: none;
   width: var(--slice-badge-dot);
   height: var(--slice-badge-dot);
-  border-radius: 50%;
+  border-radius: var(--slice-radius-full, 9999px);
   background: var(--slice-badge-color);
 }
 
@@ -189,6 +199,10 @@ slice-badge.is-pulsing.is-dot .slice-badge__body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  slice-badge .slice-badge__body {
+    transition: none;
+  }
+
   slice-badge.is-pulsing .slice-badge__indicator,
   slice-badge.is-pulsing.is-dot .slice-badge__body {
     animation: none;

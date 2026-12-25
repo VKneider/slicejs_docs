@@ -1,9 +1,13 @@
 slice-js-developer
-version: 1.50.0
+version: 1.51.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.51.0
+  Document on-demand architecture & event diagrams (`slice diagram`) and upgraded offline interactive Sugiyama event explorer (`docs/events/diagram.html`): added guidance in `references/documentation.md` and `references/config-theming-cli.md` covering `--view`, `--component`, `--events`, `--namespace`, `--exclude`, `--include-tests`, the 6 shared visual/export presets (`slice-engineering`, `slice-minimal`, `drawio-classic`, `sketch-board` with hand-drawn SVG strokes, `blueprint-cad`, `monochrome-print`), WYSIWYG aspect-ratio-aware multi-format export (`html`, `svg`, `png`, `drawio`, `excalidraw`, `d2`, `mmd`, `ascii`, `json`), and the opt-in rule that component diagrams (`docs/components/*`) are on-demand tools not enforced by `slice docs check` or `slice build`.
+  - SKILL.md, references/documentation.md, references/config-theming-cli.md, ../manifest.json.
 
 1.50.0
   Document the Testing Trophy model and new integration testing APIs: added dedicated `references/testing.md` with layer decision matrix, canonical copy-pasteable snippets for Unit (`node:test`), Fast Node Integration (`slicejs-web-framework/testing/env`: `createSliceTestEnv` with pluggable `dom: 'auto' | 'happy-dom' | 'jsdom' | 'lite'`), Real-Browser Component Integration (`slicejs-web-framework/testing/playwright`: `createSlicePlaywrightTest`, `mountComponent`, `startSliceHarnessServer` with automatic teardown leak & error assertions), and Playwright E2E + anti-flake checklist.

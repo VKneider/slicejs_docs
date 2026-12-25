@@ -1,105 +1,1548 @@
-/* Table component styles */
+/* Table component styles. Encapsulated under the custom element so nothing leaks. */
 
+/* ----------------------------------------------------------------- theme knobs
+   Declared on the HOST, never on an inner element: a custom property declared on
+   an element beats the inherited one, so an inner-level default would shadow the
+   consumer's override instead of letting it through (same reasoning as Checkbox).
+
+   Every Tier 1 / Tier 2 token carries a standalone literal fallback so `slice get`
+   installs work even without a token theme. */
 slice-table {
   display: block;
   width: 100%;
+  /* As a flex or grid item the host would otherwise refuse to shrink below
+     its content (min-width: auto), pushing the page sideways instead of
+     letting the table scroll inside its own wrapper. */
+  min-width: 0;
+  max-width: 100%;
+
+  --slice-table-bg: var(--slice-surface-raised, var(--primary-background-color));
+  --slice-table-header-bg: var(--slice-surface-subtle, color-mix(in srgb, var(--primary-color) 8%, var(--primary-background-color)));
+  --slice-table-header-fg: var(--font-secondary-color);
+  --slice-table-header-size: var(--slice-text-xs, 0.75rem);
+  --slice-table-header-transform: uppercase;
+  --slice-table-header-tracking: 0.06em;
+  --slice-table-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-table-border-color: var(--slice-border-color, var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color) 16%, transparent)));
+  --slice-table-row-divider: var(--slice-border-color-subtle, color-mix(in srgb, var(--primary-color) 12%, transparent));
+  --slice-table-row-bg: transparent;
+  --slice-table-row-hover: color-mix(in srgb, var(--primary-color) 4%, transparent);
+  --slice-table-row-selected: color-mix(in srgb, var(--primary-color) 9%, transparent);
+  --slice-table-card-bg: var(--slice-surface-subtle, color-mix(in srgb, var(--primary-color) 4%, var(--primary-background-color)));
+  --slice-table-radius: var(--slice-radius-lg, 12px);
+  --slice-table-control-radius: var(--slice-radius-sm, 6px);
+  --slice-table-control-border: var(--slice-field-border-color, var(--slice-border-color, color-mix(in srgb, var(--primary-color) 28%, transparent)));
+  --slice-table-control-bg: var(--slice-field-bg, var(--slice-surface-raised, var(--secondary-background-color)));
+  --slice-table-chip-bg: color-mix(in srgb, var(--primary-color) 10%, transparent);
+  --slice-table-chip-border: color-mix(in srgb, var(--primary-color) 25%, transparent);
+  --slice-table-cell-padding: 10px 12px;
+  --slice-table-font-family: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-table-font-size: var(--slice-text-md, 0.875rem);
+  --slice-table-menu-bg: var(--slice-overlay-bg, var(--slice-surface-raised, var(--secondary-background-color)));
+  --slice-table-menu-border-width: var(--slice-overlay-border-width, var(--slice-border-width, var(--slice-border, 1px)));
+  --slice-table-menu-border-color: var(--slice-overlay-border-color, var(--slice-border-color, var(--slice-border-raised, color-mix(in srgb, var(--primary-color) 28%, transparent))));
+  --slice-table-menu-radius: var(--slice-overlay-radius, var(--slice-radius-lg, 12px));
+  --slice-table-menu-shadow: var(--slice-overlay-shadow, var(--slice-shadow-md, 0 8px 24px rgb(0 0 0 / 0.16)));
+  --slice-table-row-height: 44px;
+  --slice-table-sticky-left: 0px;
+
+  font-family: var(--slice-table-font-family);
+}
+
+/* ----------------------------------------------------------------- headerVariant
+   Tinted, not solid — the same call Badge.css already made. A saturated
+   --primary-color fill is the loudest plane on a data-dense page: it competes with
+   the page's own primary actions, leaves nothing for the hover state, and every
+   sortable column had to darken it to 80% black. Quieting the header is what makes
+   the rest of the table readable.
+
+   `solid` reproduces the previous look EXACTLY (fill, contrast text, sentence case,
+   inherited size) so an existing page can opt out without a redesign. `none` keeps
+   the label typography with no fill at all. */
+slice-table.table--header-solid {
+  --slice-table-header-bg: var(--primary-color);
+  --slice-table-header-fg: var(--primary-color-contrast);
+  --slice-table-header-size: inherit;
+  --slice-table-header-transform: none;
+  --slice-table-header-tracking: normal;
+}
+
+slice-table.table--header-none {
+  --slice-table-header-bg: transparent;
 }
 
 slice-table .table_wrapper {
+  box-sizing: border-box;
   width: 100%;
   overflow-x: auto;
   max-width: 100%;
   display: block;
   -webkit-overflow-scrolling: touch;
+  background: var(--slice-table-bg);
+  border: var(--slice-table-border-width) solid var(--slice-table-border-color);
+  border-radius: var(--slice-table-radius);
+  box-shadow: var(--slice-shadow-xs, none);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
 }
 
 slice-table .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.95rem;
+  font-size: var(--slice-table-font-size);
 }
 
 slice-table .table th,
 slice-table .table td {
-  padding: 10px 12px;
+  padding: var(--slice-table-cell-padding);
   text-align: left;
-  border-bottom: 1px solid var(--primary-color-shade);
+  border-bottom: var(--slice-table-border-width) solid var(--slice-table-row-divider);
 }
 
 slice-table .table th {
-  color: var(--primary-color-contrast);
-  font-weight: 600;
-  background: var(--primary-color);
+  background: var(--slice-table-header-bg);
+  color: var(--slice-table-header-fg);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  font-size: var(--slice-table-header-size);
+  text-transform: var(--slice-table-header-transform);
+  letter-spacing: var(--slice-table-header-tracking);
 }
 
 slice-table .table td code {
-  background: var(--secondary-background-color);
+  background: color-mix(in srgb, var(--primary-color) 8%, transparent);
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--slice-radius-xs, 4px);
+  font-family: var(--slice-font-mono, var(--font-family-code, ui-monospace, monospace));
 }
 
+/* Alignment is a CLASS, never an inline style: an inline `text-align` can only be
+   overridden with `!important`, which is the specificity fight the design system
+   exists to avoid (COMPONENT_API_STANDARDS, CSS conventions). */
+slice-table .table th.table_cell--left,
+slice-table .table td.table_cell--left {
+  text-align: left;
+}
+
+slice-table .table th.table_cell--center,
+slice-table .table td.table_cell--center {
+  text-align: center;
+}
+
+slice-table .table th.table_cell--right,
+slice-table .table td.table_cell--right {
+  text-align: right;
+}
+
+/* Numbers: right-aligned and tabular so a column of figures lines up on the digit
+   and does not reflow when a value changes width. Applies to the header too, or the
+   label would sit at the opposite end of its own column. */
+slice-table .table th.table_cell--num,
+slice-table .table td.table_cell--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+slice-table .table_component {
+  position: relative;
+}
+
+/* Eye-tracking aid for wide tables: the highest value per line in this stylesheet.
+   The property is named explicitly — `transition: all` is banned. */
+slice-table .table tbody tr {
+  --slice-table-row-bg: transparent;
+  background: var(--slice-table-row-bg);
+  transition: background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table tbody tr:hover {
+  --slice-table-row-bg: var(--slice-table-row-hover);
+}
+
+slice-table .table th.table_head_cell--sortable {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+/* Derived from the header's own colours, so it darkens the tinted variant and the
+   `solid` one alike — and keeps following any host-level knob override. */
+slice-table .table th.table_head_cell--sortable:hover {
+  background: color-mix(in srgb, var(--slice-table-header-fg) 8%, var(--slice-table-header-bg));
+}
+
+/* currentColor, not --primary-color-contrast: a white outline is invisible on the
+   tinted header. */
+slice-table .table th.table_head_cell--sortable:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid currentColor;
+  outline-offset: -2px;
+}
+
+/* Sort affordance in a FIXED-WIDTH slot. The old version appended literal glyphs
+   ('▲' '▼' '⇅') whose advance widths differ per font, so toggling a sort nudged the
+   label sideways. Drawn with borders instead so it inherits `currentColor` — and
+   therefore follows --slice-table-header-fg, including in the `solid` variant —
+   with no hardcoded colour. */
+slice-table .table_sort_indicator {
+  position: relative;
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.35em;
+  vertical-align: -0.1em;
+  opacity: 0;
+  transition: opacity var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table_sort_indicator::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.34em;
+  height: 0.34em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translate(-50%, -65%) rotate(45deg);
+}
+
+slice-table .table_sort_indicator--asc::before {
+  transform: translate(-50%, -35%) rotate(-135deg);
+}
+
+/* The unsorted hint shows on hover/focus only: a '⇅' on every sortable column was
+   permanent noise. Scoped to [aria-sort="none"] so it cannot dim the ACTIVE
+   indicator — this selector would otherwise out-specify the rules below. */
+slice-table .table th.table_head_cell--sortable[aria-sort='none']:hover .table_sort_indicator,
+slice-table .table th.table_head_cell--sortable[aria-sort='none']:focus-visible .table_sort_indicator {
+  opacity: 0.45;
+}
+
+slice-table .table_sort_indicator--asc,
+slice-table .table_sort_indicator--desc {
+  opacity: 1;
+}
+
+/* Self-contained busy overlay — no dependency on the Loading component. */
+slice-table .table_loading {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--slice-table-bg) 60%, transparent);
+  border-radius: var(--slice-table-radius);
+  z-index: calc(var(--slice-z-sticky, 100) + 2);
+}
+
+slice-table .table_loading.table_loading--active {
+  display: flex;
+}
+
+slice-table .table_spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid color-mix(in srgb, var(--primary-color) 25%, transparent);
+  border-top-color: var(--primary-color);
+  border-radius: var(--slice-radius-full, 9999px);
+  animation: slice-table_spin 0.7s linear infinite;
+}
+
+@keyframes slice-table_spin {
+  to { transform: rotate(360deg); }
+}
+
+slice-table .table_empty {
+  text-align: center;
+  padding: 1.5rem 12px;
+  color: color-mix(in srgb, var(--font-primary-color, #1a0b2e) 60%, transparent);
+}
+
+slice-table .table_footer:empty {
+  display: none;
+}
+
+slice-table .table_footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--slice-surface-pad-sm, 0.75rem);
+}
+
+/* Mobile: see the "Mobile layouts" section at the end of this file. */
+
+/* ======================================================================
+   Toolbar: search, filters toggle, status
+   ====================================================================== */
+
+/* JS toggles `.hidden` on all of these (§8.2). */
+slice-table .table_toolbar[hidden],
+slice-table .table_search[hidden],
+slice-table .table_filters_toggle[hidden],
+slice-table .table_filters_count[hidden],
+slice-table .table_filter_panel[hidden],
+slice-table .table_chips[hidden],
+slice-table .table_filter_range[hidden],
+slice-table .table_filter_input[hidden],
+slice-table .table_filter_options[hidden] {
+  display: none;
+}
+
+slice-table .table_toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-family: var(--slice-table-font-family);
+}
+
+slice-table .table_search {
+  position: relative;
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+slice-table .table_search_input,
+slice-table .table_filter_input,
+slice-table .table_filter_op {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 10px;
+  border: var(--slice-table-border-width) solid var(--slice-table-control-border);
+  border-radius: var(--slice-table-control-radius);
+  background: var(--slice-table-control-bg);
+  color: var(--font-primary-color);
+  font: inherit;
+  font-size: max(var(--slice-text-md, 0.875rem), var(--slice-field-font-min, 0px));
+  transition: border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table_search_input {
+  padding-left: 32px;
+}
+
+slice-table .table_search_input:focus-visible,
+slice-table .table_filter_input:focus-visible,
+slice-table .table_filter_op:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+/* A magnifier drawn in CSS: a ring and a handle, in the secondary text colour. */
+slice-table .table_search_icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--font-secondary-color);
+  border-radius: 50%;
+  transform: translateY(-62%);
+  pointer-events: none;
+}
+
+slice-table .table_search_icon::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  width: 6px;
+  height: 2px;
+  background: var(--font-secondary-color);
+  transform: rotate(45deg);
+}
+
+slice-table .table_filters_toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: var(--slice-table-border-width) solid var(--slice-table-control-border);
+  border-radius: var(--slice-table-control-radius);
+  background: transparent;
+  color: var(--font-primary-color);
+  font: inherit;
+  font-size: var(--slice-text-md, 0.875rem);
+  cursor: pointer;
+  transition: background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table_filters_toggle:hover,
+slice-table .table_filters_toggle--open {
+  background: var(--slice-table-chip-bg);
+}
+
+slice-table .table_filters_toggle:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+/* A funnel, drawn with one clip-path in the current text colour. */
+slice-table .table_filters_toggle_icon {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 11px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 62% 48%, 62% 100%, 38% 85%, 38% 48%);
+}
+
+slice-table .table_filters_count {
+  min-width: 1.4em;
+  padding: 0 6px;
+  border-radius: var(--slice-radius-full, 9999px);
+  background: var(--primary-color);
+  color: var(--primary-color-contrast);
+  font-size: var(--slice-text-xs, 0.75rem);
+  font-weight: var(--slice-font-weight-bold, 700);
+  line-height: 1.5;
+  text-align: center;
+}
+
+slice-table .table_status {
+  margin-left: auto;
+  color: var(--font-secondary-color);
+  font-size: var(--slice-text-sm, 0.8125rem);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ======================================================================
+   Filter panel
+   ====================================================================== */
+
+slice-table .table_filter_panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 10px;
+  padding: var(--slice-surface-pad-sm, 0.75rem);
+  border: var(--slice-table-border-width) solid var(--slice-table-border-color);
+  border-radius: var(--slice-table-radius);
+  background: var(--slice-table-card-bg);
+  font-family: var(--slice-table-font-family);
+}
+
+slice-table .table_filter {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+slice-table .table_filter_label {
+  font-size: var(--slice-text-xs, 0.75rem);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  color: var(--font-secondary-color);
+}
+
+slice-table .table_filter_controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+slice-table .table_filter_range {
+  display: flex;
+  gap: 6px;
+}
+
+slice-table .table_filter_range .table_filter_input {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+slice-table .table_filter_options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 140px;
+  overflow: auto;
+  padding: 6px 8px;
+  border: var(--slice-table-border-width) solid var(--slice-table-control-border);
+  border-radius: var(--slice-table-control-radius);
+  background: var(--slice-table-control-bg);
+}
+
+slice-table .table_filter_option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--slice-text-md, 0.875rem);
+  color: var(--font-primary-color);
+  cursor: pointer;
+}
+
+slice-table .table_filter_option input,
+slice-table .table_select {
+  accent-color: var(--primary-color);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+/* ======================================================================
+   Active-filter chips
+   ====================================================================== */
+
+slice-table .table_chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-family: var(--slice-table-font-family);
+}
+
+slice-table .table_chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 4px 3px 10px;
+  border: var(--slice-table-border-width) solid var(--slice-table-chip-border);
+  border-radius: var(--slice-radius-full, 9999px);
+  background: var(--slice-table-chip-bg);
+  color: var(--font-primary-color);
+  font-size: var(--slice-text-sm, 0.8125rem);
+}
+
+slice-table .table_chip_text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+slice-table .table_chip_remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--slice-radius-full, 9999px);
+  background: transparent;
+  color: var(--font-secondary-color);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table_chip_remove:hover {
+  background: color-mix(in srgb, var(--primary-color) 20%, transparent);
+  color: var(--font-primary-color);
+}
+
+slice-table .table_chip_remove:focus-visible,
+slice-table .table_chips_clear:focus-visible,
+slice-table .table_empty_clear:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+slice-table .table_chips_clear,
+slice-table .table_empty_clear {
+  padding: 3px 6px;
+  border: 0;
+  border-radius: var(--slice-table-control-radius);
+  background: transparent;
+  color: var(--primary-color);
+  font: inherit;
+  font-size: var(--slice-text-sm, 0.8125rem);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  cursor: pointer;
+}
+
+slice-table .table_chips_clear:hover,
+slice-table .table_empty_clear:hover {
+  text-decoration: underline;
+}
+
+slice-table .table_empty_clear {
+  margin-left: 6px;
+}
+
+/* A dot after a filtered column's label. */
+slice-table .table_filter_dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  vertical-align: middle;
+}
+
+/* ======================================================================
+   Selection and clickable rows
+   ====================================================================== */
+
+/* A fixed width, not `1%`: with `table-layout: fixed` (virtual mode) a
+   percentage of the table would collapse the column to nothing. */
+slice-table .table th.table_select_cell,
+slice-table .table td.table_select_cell {
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  padding-right: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+slice-table .table tbody tr.table_row--selected {
+  --slice-table-row-bg: var(--slice-table-row-selected);
+}
+
+slice-table.table--clickable .table tbody tr:not(.table_spacer):not(.table_empty_row) {
+  cursor: pointer;
+}
+
+slice-table .table tbody tr:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: -2px;
+}
+
+slice-table .table_visually_hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ======================================================================
+   Scrolling: bounded height, sticky header, sticky columns
+   ====================================================================== */
+
+slice-table.table--scroll-y .table_wrapper {
+  overflow: auto;
+}
+
+/* Sticky cells need an OPAQUE background or the rows scroll visibly beneath
+   them. The tint is layered over the table surface, so every header variant
+   (including `none`) and every row state (hover, selected) stays correct. */
+slice-table.table--sticky-header .table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--slice-z-sticky, 100);
+  background:
+    linear-gradient(var(--slice-table-header-bg), var(--slice-table-header-bg)),
+    var(--slice-table-bg);
+}
+
+slice-table .table .table_cell--sticky {
+  position: sticky;
+  left: var(--slice-table-sticky-left, 0px);
+  z-index: calc(var(--slice-z-sticky, 100) - 1);
+}
+
+slice-table .table td.table_cell--sticky {
+  background:
+    linear-gradient(var(--slice-table-row-bg, transparent), var(--slice-table-row-bg, transparent)),
+    var(--slice-table-bg);
+}
+
+/* Also under the sticky-header rule, which is more specific: a pinned header
+   cell must stay above the header cells that scroll beneath it. */
+slice-table .table th.table_cell--sticky,
+slice-table.table--sticky-header .table thead th.table_cell--sticky {
+  z-index: calc(var(--slice-z-sticky, 100) + 1);
+  background:
+    linear-gradient(var(--slice-table-header-bg), var(--slice-table-header-bg)),
+    var(--slice-table-bg);
+}
+
+slice-table .table .table_cell--sticky-edge {
+  box-shadow: 6px 0 6px -6px color-mix(in srgb, var(--font-primary-color) 30%, transparent);
+}
+
+/* ======================================================================
+   Virtual mode: fixed-height rows, spacers
+   ====================================================================== */
+
+slice-table.table--virtual .table tbody tr:not(.table_spacer):not(.table_empty_row) {
+  height: var(--slice-table-row-height, 44px);
+}
+
+slice-table.table--virtual .table tbody td {
+  box-sizing: border-box;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+slice-table.table--virtual .table tbody td.table_select_cell {
+  max-width: none;
+}
+
+slice-table .table tr.table_spacer td {
+  padding: 0;
+  border: 0;
+}
+
+slice-table.table--virtual .table {
+  table-layout: fixed;
+}
+
+/* ======================================================================
+   Export menu
+   ====================================================================== */
+
+slice-table .table_export[hidden],
+slice-table .table_view_toggle[hidden],
+slice-table .table_menu[hidden],
+slice-table .table_foot[hidden],
+slice-table .table_cards_bar[hidden],
+slice-table .table_cards_direction[hidden] {
+  display: none;
+}
+
+slice-table .table_export {
+  position: relative;
+}
+
+slice-table .table_export_toggle,
+slice-table .table_view_toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: var(--slice-table-border-width) solid var(--slice-table-control-border);
+  border-radius: var(--slice-table-control-radius);
+  background: transparent;
+  color: var(--font-primary-color);
+  font: inherit;
+  font-size: var(--slice-text-md, 0.875rem);
+  cursor: pointer;
+  transition: background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table_export_toggle:hover,
+slice-table .table_export_toggle[aria-expanded='true'],
+slice-table .table_view_toggle:hover,
+slice-table .table_view_toggle[aria-expanded='true'] {
+  background: var(--slice-table-chip-bg);
+}
+
+slice-table .table_export_toggle:focus-visible,
+slice-table .table_view_toggle:focus-visible,
+slice-table .table_menu_item:focus-visible,
+slice-table .table_cards_sort:focus-visible,
+slice-table .table_cards_direction:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+/* A download arrow: a stem and a chevron over a tray, in the text colour. */
+slice-table .table_export_icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-bottom: 2px solid currentColor;
+  box-sizing: border-box;
+}
+
+slice-table .table_export_icon::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 7px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+
+slice-table .table_export_icon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  width: 5px;
+  height: 5px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Three columns of the table, drawn in the text colour. */
+slice-table .table_view_icon {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor, currentColor) left / 3px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 3px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) right / 3px 100% no-repeat;
+}
+
+/* ONE floating menu (Export, View, every row's ⋯), positioned by Table.js
+   against the component, so it is never clipped by the scroll wrapper. */
+slice-table .table_menu {
+  position: absolute;
+  z-index: var(--slice-z-dropdown, 1000);
+  box-sizing: border-box;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: min(420px, 70vh);
+  overflow: auto;
+  padding: 4px;
+  border: var(--slice-table-menu-border-width) solid var(--slice-table-menu-border-color);
+  border-radius: var(--slice-table-menu-radius);
+  background: var(--slice-table-menu-bg);
+  box-shadow: var(--slice-table-menu-shadow);
+  backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  -webkit-backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  font-family: var(--slice-table-font-family);
+}
+
+slice-table .table_menu_item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--slice-table-control-radius);
+  background: transparent;
+  color: var(--font-primary-color);
+  font: inherit;
+  font-size: var(--slice-text-md, 0.875rem);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table_menu_item:hover,
+slice-table .table_menu_item:focus-visible {
+  background: var(--slice-table-chip-bg);
+}
+
+slice-table .table_menu_item--danger {
+  color: var(--danger-color);
+}
+
+slice-table .table_menu_item--danger:hover,
+slice-table .table_menu_item--danger:focus-visible {
+  background: color-mix(in srgb, var(--danger-color) 12%, transparent);
+}
+
+slice-table .table_menu_item[aria-disabled='true'] {
+  opacity: var(--slice-disabled-opacity, 0.55);
+  cursor: not-allowed;
+}
+
+slice-table .table_menu_item[aria-disabled='true']:hover {
+  background: transparent;
+}
+
+slice-table .table_menu_text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+slice-table .table_menu_icon {
+  flex: none;
+  width: 1.1em;
+  text-align: center;
+}
+
+slice-table .table_menu_shortcut {
+  flex: none;
+  color: var(--font-secondary-color);
+  font-size: var(--slice-text-xs, 0.75rem);
+}
+
+/* Radio items: a ring, filled when checked. */
+slice-table .table_menu_item[role='menuitemradio']::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--primary-color);
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+slice-table .table_menu_item[role='menuitemradio'][aria-checked='true']::before {
+  background: radial-gradient(circle, var(--primary-color) 45%, transparent 50%);
+}
+
+/* Checkbox items: a box, filled with a tick when checked (the tick is the
+   ::after, drawn with two borders like Checkbox's). */
+slice-table .table_menu_item[role='menuitemcheckbox'] {
+  position: relative;
+}
+
+slice-table .table_menu_item[role='menuitemcheckbox']::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--primary-color);
+  border-radius: var(--slice-radius-xs, 4px);
+  box-sizing: border-box;
+}
+
+slice-table .table_menu_item[role='menuitemcheckbox'][aria-checked='true']::before {
+  background: var(--primary-color);
+}
+
+slice-table .table_menu_item[role='menuitemcheckbox'][aria-checked='true']::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 3px;
+  height: 7px;
+  border: solid var(--primary-color-contrast);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-60%) rotate(45deg);
+}
+
+/* The detail modal has no footer: do not draw its empty band. */
+slice-table .slice-modal__footer:empty {
+  display: none;
+}
+
+slice-table .table_menu_label {
+  padding: 8px 10px 4px;
+  color: var(--font-secondary-color);
+  font-size: var(--slice-text-xs, 0.75rem);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+slice-table .table_menu_separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--slice-table-row-divider);
+}
+
+slice-table .table_menu_custom {
+  padding: 6px 10px;
+}
+
+/* ======================================================================
+   Density
+   ====================================================================== */
+
+slice-table.table--density-compact {
+  --slice-table-cell-padding: 6px 10px;
+}
+
+slice-table.table--density-compact .table {
+  font-size: var(--slice-text-sm, 0.8125rem);
+}
+
+slice-table.table--density-spacious {
+  --slice-table-cell-padding: 14px 16px;
+}
+
+/* ======================================================================
+   Totals
+   ====================================================================== */
+
+slice-table .table tfoot td {
+  padding: var(--slice-table-cell-padding);
+  border-top: 2px solid var(--slice-table-row-divider);
+  border-bottom: 0;
+  background: var(--slice-table-header-bg);
+  color: var(--font-primary-color);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  font-variant-numeric: tabular-nums;
+}
+
+slice-table .table tfoot .table_total_label {
+  margin-right: 10px;
+  color: var(--slice-table-header-fg);
+  font-size: var(--slice-table-header-size);
+  text-transform: var(--slice-table-header-transform);
+  letter-spacing: var(--slice-table-header-tracking);
+}
+
+/* In a bounded scroll area the totals stay in view, like the header. */
+slice-table.table--scroll-y .table tfoot td {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--slice-z-sticky, 100);
+  background:
+    linear-gradient(var(--slice-table-header-bg), var(--slice-table-header-bg)),
+    var(--slice-table-bg);
+}
+
+/* ======================================================================
+   Row detail and row menu
+   ====================================================================== */
+
+slice-table .table th.table_expand_cell,
+slice-table .table td.table_expand_cell,
+slice-table .table th.table_actions_cell,
+slice-table .table td.table_actions_cell {
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 44px;
+  padding-left: 6px;
+  padding-right: 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+slice-table .table_expand_toggle,
+slice-table .table_row_menu_toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--slice-table-control-radius);
+  background: transparent;
+  color: var(--font-secondary-color);
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table_expand_toggle:hover,
+slice-table .table_row_menu_toggle:hover,
+slice-table .table_row_menu_toggle[aria-expanded='true'] {
+  background: var(--slice-table-chip-bg);
+  color: var(--font-primary-color);
+}
+
+slice-table .table_expand_toggle:focus-visible,
+slice-table .table_row_menu_toggle:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+/* A chevron that turns down when the row is open. */
+slice-table .table_expand_chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-table .table_expand_toggle[aria-expanded='true'] .table_expand_chevron {
+  transform: rotate(45deg);
+}
+
+/* Three dots, drawn: no glyph whose width depends on the font. */
+slice-table .table_row_menu_dots,
+slice-table .table_row_menu_dots::before,
+slice-table .table_row_menu_dots::after {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+slice-table .table_row_menu_dots {
+  position: relative;
+}
+
+slice-table .table_row_menu_dots::before,
+slice-table .table_row_menu_dots::after {
+  content: '';
+  position: absolute;
+  top: 0;
+}
+
+slice-table .table_row_menu_dots::before {
+  left: -7px;
+}
+
+slice-table .table_row_menu_dots::after {
+  left: 7px;
+}
+
+slice-table .table tbody tr.table_row--expanded td {
+  border-bottom-color: transparent;
+}
+
+slice-table .table tr.table_detail_row td.table_detail_cell {
+  padding: 4px 16px 16px 60px;
+  background: var(--slice-table-card-bg);
+  white-space: normal;
+}
+
+slice-table .table_detail_list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 20px;
+  margin: 0;
+  font-family: var(--slice-table-font-family);
+}
+
+slice-table .table_detail_list dt {
+  color: var(--font-secondary-color);
+  font-size: var(--slice-text-sm, 0.8125rem);
+}
+
+slice-table .table_detail_list dd {
+  margin: 0;
+  color: var(--font-primary-color);
+  overflow-wrap: anywhere;
+}
+
+slice-table .table_detail_loading {
+  color: var(--font-secondary-color);
+}
+
+/* ======================================================================
+   Cards bar (mobile 'cards' layout only)
+   ====================================================================== */
+
+/* Never on desktop: there the header row does this job. */
+slice-table .table_cards_bar {
+  display: none;
+}
+
+slice-table .table_cards_select {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  white-space: nowrap;
+  font-size: var(--slice-text-md, 0.875rem);
+  color: var(--font-primary-color);
+  cursor: pointer;
+}
+
+slice-table .table_cards_sort {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 7px 10px;
+  border: var(--slice-table-border-width) solid var(--slice-table-control-border);
+  border-radius: var(--slice-table-control-radius);
+  background: var(--slice-table-control-bg);
+  color: var(--font-primary-color);
+  font: inherit;
+  font-size: max(var(--slice-text-md, 0.875rem), var(--slice-field-font-min, 0px));
+}
+
+slice-table .table_cards_direction {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: var(--slice-table-border-width) solid var(--slice-table-control-border);
+  border-radius: var(--slice-table-control-radius);
+  background: transparent;
+  color: var(--font-primary-color);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ======================================================================
+   Mobile layouts
+   ====================================================================== */
+
 @media (max-width: 640px) {
-  slice-table .table_wrapper {
-    overflow: visible;
-    display: flex;
-    justify-content: center;
+  slice-table .table_search {
+    flex-basis: 100%;
+    max-width: none;
   }
 
-  slice-table .table,
-  slice-table .table thead,
-  slice-table .table tbody,
-  slice-table .table tr,
-  slice-table .table th,
-  slice-table .table td {
+  slice-table .table_status {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  slice-table .table_export_menu {
+    right: auto;
+    left: 0;
+  }
+
+  /* ---------------------------------------------------- 'scroll' (default)
+     The real table, scrolling sideways. Cells do not wrap, so rows stay one
+     line tall and columns keep their width; the first column (and the
+     selection column) is pinned by Table.js through `--mobile-sticky`. */
+  slice-table:not(.table--cards) .table th,
+  slice-table:not(.table--cards) .table td {
+    white-space: nowrap;
+  }
+
+  slice-table:not(.table--cards) .table .table_cell--mobile-sticky {
+    position: sticky;
+    left: var(--slice-table-sticky-left, 0px);
+    z-index: calc(var(--slice-z-sticky, 100) - 1);
+  }
+
+  slice-table:not(.table--cards) .table td.table_cell--mobile-sticky {
+    background:
+      linear-gradient(var(--slice-table-row-bg, transparent), var(--slice-table-row-bg, transparent)),
+      var(--slice-table-bg);
+  }
+
+  slice-table:not(.table--cards) .table th.table_cell--mobile-sticky {
+    z-index: calc(var(--slice-z-sticky, 100) + 1);
+    background:
+      linear-gradient(var(--slice-table-header-bg), var(--slice-table-header-bg)),
+      var(--slice-table-bg);
+  }
+
+  slice-table:not(.table--cards) .table .table_cell--mobile-sticky-edge {
+    box-shadow: 6px 0 6px -6px color-mix(in srgb, var(--font-primary-color) 30%, transparent);
+  }
+
+  /* ------------------------------------------------------------- 'cards'
+     One card per row: the first column is the title (next to the checkbox),
+     every other field is a "label … value" line. Not in virtual mode, whose
+     rows need a fixed height. */
+  slice-table.table--cards:not(.table--virtual) .table_cards_bar:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table_wrapper {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table,
+  slice-table.table--cards:not(.table--virtual) .table tbody {
     display: block;
     width: 100%;
   }
 
-  slice-table .table {
-    width: min(92%, 560px);
-    margin: 0 auto;
-  }
-
-  slice-table .table thead {
+  slice-table.table--cards:not(.table--virtual) .table thead {
     display: none;
   }
 
-  slice-table .table tr {
-    border: 1px solid var(--primary-color-shade);
-    border-radius: var(--border-radius-slice);
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    background: var(--secondary-background-color);
+  slice-table.table--cards:not(.table--virtual) .table tbody tr,
+  slice-table.table--cards:not(.table--virtual) .table tfoot tr {
+    box-sizing: border-box;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 10px 16px;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+    width: 100%;
+    margin-bottom: 10px;
+    padding: var(--slice-surface-pad-sm, 0.75rem) 14px;
+    border: var(--slice-table-border-width) solid var(--slice-table-border-color);
+    border-radius: var(--slice-table-radius);
+    background:
+      linear-gradient(var(--slice-table-row-bg), var(--slice-table-row-bg)),
+      var(--slice-table-bg);
+    box-shadow: var(--slice-shadow-xs, none);
+    backdrop-filter: var(--slice-surface-blur, none);
+    -webkit-backdrop-filter: var(--slice-surface-blur, none);
   }
 
-  slice-table .table td {
-    border: none;
-    padding: 0;
-    display: grid;
-    grid-template-columns: auto 1fr;
+  slice-table.table--cards:not(.table--virtual) .table tbody tr.table_row--selected {
+    border-color: color-mix(in srgb, var(--primary-color) 55%, transparent);
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody td,
+  slice-table.table--cards:not(.table--virtual) .table tfoot td {
+    box-sizing: border-box;
+    grid-column: 1 / -1;
+    display: flex;
     align-items: baseline;
-    column-gap: 8px;
-    row-gap: 4px;
-  }
-
-  slice-table .table td::before {
-    content: attr(data-label);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--primary-color);
-    font-weight: 700;
-    white-space: nowrap;
-  }
-
-  slice-table .table td > * {
+    justify-content: space-between;
+    gap: 12px;
     min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
   }
 
-  slice-table .table td code {
+  /* The column label, quiet: the value is what the card is for. */
+  slice-table.table--cards:not(.table--virtual) .table tbody td::before,
+  slice-table.table--cards:not(.table--virtual) .table tfoot td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    color: var(--font-secondary-color);
+    font-size: var(--slice-text-xs, 0.75rem);
+    text-align: left;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_cell--num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Title line: checkbox + first column. */
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_select_cell {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    min-width: 0;
+    align-self: center;
+  }
+
+  /* Title line: [checkbox] title [chevron] [⋯]. */
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_expand_cell {
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_actions_cell {
+    grid-column: 4;
+    grid-row: 1;
+    width: auto;
+    min-width: 0;
+    padding: 0;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_expand_cell::before,
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_actions_cell::before,
+  slice-table.table--cards:not(.table--virtual) .table tfoot td.table_total_first::before,
+  slice-table.table--cards:not(.table--virtual) .table tfoot td:empty {
+    content: none;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tfoot td:empty {
+    display: none;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tfoot td {
+    position: static;
+    border-top: 0;
+    background: none;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tfoot,
+  slice-table.table--cards:not(.table--virtual) .table tfoot tr {
+    display: block;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tfoot tr {
+    display: grid;
+  }
+
+  /* The detail of a card: a block under it, joined to it. */
+  slice-table.table--cards:not(.table--virtual) .table tbody tr.table_detail_row {
+    display: block;
+    margin-top: -12px;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody tr.table_detail_row td.table_detail_cell {
+    display: block;
+    padding: 0;
+    background: none;
+    text-align: left;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody tr.table_detail_row td::before {
+    content: none;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_primary_cell {
+    justify-content: flex-start;
+    margin-bottom: 4px;
+    font-size: var(--slice-text-lg, 1rem);
+    font-weight: var(--slice-font-weight-semibold, 600);
+    text-align: left;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_primary_cell {
+    grid-row: 1;
+    grid-column: 1 / 3;
+  }
+
+  slice-table.table--cards.table--selectable:not(.table--virtual) .table tbody td.table_primary_cell {
+    grid-column: 2;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_select_cell::before,
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_primary_cell::before,
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_empty::before {
+    content: none;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody tr.table_empty_row {
+    display: block;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table tbody td.table_empty {
+    display: block;
+    text-align: center;
+  }
+
+  slice-table.table--cards:not(.table--virtual) .table td code {
     display: inline-block;
+  }
+
+  /* Cards stack: nothing to pin. */
+  slice-table.table--cards:not(.table--virtual) .table .table_cell--sticky {
+    position: static;
+    box-shadow: none;
+    background: none;
+  }
+}
+
+/* ----------------------------------------------------------------- notice bar
+   "2 rows removed · Undo", or a save that failed: an Alert placed here. */
+
+slice-table .table_notice:has(slice-alert:not([hidden])) {
+  margin-bottom: 10px;
+}
+
+/* ----------------------------------------------------------------- row states */
+
+slice-table .table_row--new > td {
+  animation: slice-table-new 1.6s ease-out;
+}
+
+@keyframes slice-table-new {
+  from { background: color-mix(in srgb, var(--primary-color) 16%, transparent); }
+  to { background: transparent; }
+}
+
+slice-table .table_row--saving > td {
+  opacity: 0.6;
+}
+
+slice-table .table_empty--error {
+  color: var(--danger-color, #dc2626);
+}
+
+/* ----------------------------------------------------------------- editable grid
+   A table with editable columns is a grid of cells: one active cell, moved
+   with the arrows; Enter, F2, a double click or typing edits it in place. */
+
+slice-table.table--editable td[data-cell] {
+  position: relative;
+  outline: none;
+}
+
+slice-table.table--editable td.table_cell--editable {
+  cursor: cell;
+}
+
+slice-table.table--editable td.table_cell--editable:hover {
+  background: color-mix(in srgb, var(--primary-color) 5%, transparent);
+}
+
+/* The active cell: drawn inside, so the neighbours never move. */
+slice-table.table--editable td[data-cell][tabindex='0'] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 40%, transparent);
+}
+
+slice-table.table--editable td[data-cell]:focus-visible,
+slice-table.table--editable td[data-cell]:focus,
+slice-table.table--editable td.table_cell--editing {
+  box-shadow: inset 0 0 0 var(--slice-focus-ring-width, 2px) var(--slice-focus-ring-color, var(--primary-color));
+}
+
+slice-table.table--editable td.table_cell--editing {
+  padding: 0;
+  background: var(--slice-table-bg);
+}
+
+slice-table .table_cell_editor {
+  min-width: 120px;
+}
+
+slice-table .table_cell_editor > * {
+  width: 100%;
+}
+
+slice-table td.table_cell--saving {
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+slice-table td.table_cell--saving::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: slice-table-saving 1s linear infinite;
+}
+
+@keyframes slice-table-saving {
+  from { background-position: -50% 0; }
+  to { background-position: 150% 0; }
+}
+
+slice-table td.table_cell--error {
+  box-shadow: inset 0 0 0 2px var(--danger-color, #dc2626) !important;
+  background: color-mix(in srgb, var(--danger-color, #dc2626) 7%, transparent);
+}
+
+slice-table .table_cell_check {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  slice-table {
+    --slice-field-font-min: 1rem;
+  }
+
+  slice-table .table_menu_item {
+    min-height: var(--slice-touch-target, 44px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  slice-table .table tbody tr,
+  slice-table .table th.table_head_cell--sortable,
+  slice-table .table_sort_indicator,
+  slice-table .table_search_input,
+  slice-table .table_filter_input,
+  slice-table .table_filter_op,
+  slice-table .table_filters_toggle,
+  slice-table .table_export_toggle,
+  slice-table .table_view_toggle,
+  slice-table .table_chip_remove,
+  slice-table .table_menu_item,
+  slice-table .table_expand_toggle,
+  slice-table .table_row_menu_toggle,
+  slice-table .table_expand_chevron {
+    transition: none;
+  }
+
+  slice-table .table_spinner {
+    animation-duration: 1.6s;
+  }
+
+  slice-table .table_row--new > td,
+  slice-table td.table_cell--saving::after {
+    animation: none;
   }
 }

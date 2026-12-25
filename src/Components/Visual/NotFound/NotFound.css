@@ -1,118 +1,94 @@
-slice-notfound * {
-	border: 0;
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0;
-}
 slice-notfound {
-	background: var(--primary-color);
-	display: flex;
-	height: 100vh;
+  --slice-not-found-bg: var(--primary-color, #7c3aed);
+  --slice-not-found-surface: var(--slice-surface-raised, transparent);
+  --slice-not-found-surface-subtle: var(--slice-surface-subtle, transparent);
+  --slice-not-found-fg: var(--primary-color-contrast, #ffffff);
+  --slice-not-found-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-not-found-border-color: var(--slice-border-color, transparent);
+  --slice-not-found-radius: var(--slice-radius-lg, 12px);
+  --slice-not-found-pad-y: calc(var(--slice-surface-pad-lg, 1.5rem) * 2.5);
+  --slice-not-found-pad-x: var(--slice-surface-pad-lg, 1.5rem);
+  --slice-not-found-gap: var(--slice-surface-pad-md, 1rem);
+  --slice-not-found-font-family: var(--slice-font-sans, var(--font-family, inherit));
+  --slice-not-found-display-font: var(--slice-font-display, var(--slice-font-sans, var(--font-family, inherit)));
+  --slice-not-found-subtitle-size: clamp(var(--slice-text-heading, 1.25rem), 4vw, 2.25rem);
+  --slice-not-found-message-size: clamp(var(--slice-text-md, 0.875rem), 1.5vw, 1.1rem);
+  --slice-not-found-focus-color: var(--slice-focus-ring-color, var(--primary-color-contrast, #ffffff));
+  --slice-not-found-focus-width: var(--slice-focus-ring-width, 2px);
+  --slice-not-found-focus-offset: var(--slice-focus-ring-offset, 2px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--slice-not-found-bg);
+  font-family: var(--slice-not-found-font-family);
 }
-/* I. Containers */
-slice-notfound figure {
-	font-size: 6px;
-	margin: auto;
-	padding: 4em 0;
-	width: 64em;
+
+slice-notfound[hidden] {
+  display: none;
 }
-slice-notfound figcaption {
-	color: var(--font-color);
-	display: flex;
-	align-content: space-between;
-	flex-wrap: wrap;
-	height: 17em;
+
+slice-notfound .container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--slice-not-found-pad-y) var(--slice-not-found-pad-x);
+  border-radius: var(--slice-not-found-radius);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  text-align: center;
+  box-sizing: border-box;
 }
-slice-notfound figcaption span:before,
-slice-notfound .sad-mac:before {
-	content: "";
-	display: block;
-	width: 1em;
-	height: 1em;
-	transform: translate(-1em,-1em);
-} 
-slice-notfound figcaption span {
-	display: inline-block;
-	margin: 0 2em;
-	width: 4em;
-	height: 6em;
+
+slice-notfound .error-code {
+  font-family: var(--slice-not-found-display-font);
+  font-size: clamp(5rem, 15vw, 10rem);
+  /* 700, not 800: the shipped font stops at 700, so 800 is synthesised. See
+     Button.css for the measurement. */
+  font-weight: var(--slice-font-weight-bold, 700);
+  color: var(--slice-not-found-fg);
+  margin: 0;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  opacity: 0.35;
+  user-select: none;
 }
-slice-notfound .sr-text {
-	overflow: hidden;
-	position: absolute;
-	width: 0;
-	height: 0;
+
+slice-notfound .error-subtitle {
+  font-family: var(--slice-not-found-display-font);
+  font-size: var(--slice-not-found-subtitle-size);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  color: var(--slice-not-found-fg);
+  margin: 0.5em 0 0;
+  line-height: 1.3;
 }
-/* II. Sprites */
-/* 1. Sad Mac */
-slice-notfound .sad-mac {
-	background: #fff;
-	margin: 0 auto 7em auto;
-	width: 23em;
-	height: 30em;
+
+slice-notfound .message {
+  color: var(--slice-not-found-fg);
+  font-size: var(--slice-not-found-message-size);
+  margin: 1.5em 0 2.5em;
+  text-align: center;
+  opacity: 0.75;
+  font-family: var(--slice-not-found-font-family);
+  max-width: 26em;
+  line-height: 1.6;
 }
-slice-notfound .sad-mac:before {
-	box-shadow: 1em 1em, 23em 1em, 4em 3em, 5em 3em, 6em 3em, 7em 3em, 8em 3em, 9em 3em, 10em 3em, 11em 3em, 12em 3em, 13em 3em, 14em 3em, 15em 3em, 16em 3em, 17em 3em, 18em 3em, 19em 3em, 20em 3em, 3em 4em, 21em 4em, 3em 5em, 21em 5em, 3em 6em, 7em 6em, 9em 6em, 15em 6em, 17em 6em, 21em 6em, 3em 7em, 8em 7em, 16em 7em, 21em 7em, 3em 8em, 7em 8em, 9em 8em, 15em 8em, 17em 8em, 21em 8em, 3em 9em, 21em 9em, 3em 10em, 10em 10em, 13em 10em, 21em 10em, 3em 11em, 11em 11em, 12em 11em, 21em 11em, 3em 12em, 21em 12em, 3em 13em, 10em 13em, 11em 13em, 12em 13em, 13em 13em, 14em 13em, 21em 13em, 3em 14em, 9em 14em, 15em 14em, 16em 14em, 21em 14em, 3em 15em, 17em 15em, 21em 15em, 3em 16em, 21em 16em, 4em 17em, 5em 17em, 6em 17em, 7em 17em, 8em 17em, 9em 17em, 10em 17em, 11em 17em, 12em 17em, 13em 17em, 14em 17em, 15em 17em, 16em 17em, 17em 17em, 18em 17em, 19em 17em, 20em 17em, 3em 22em, 4em 22em, 5em 22em, 14em 22em, 15em 22em, 16em 22em, 17em 22em, 18em 22em, 19em 22em, 20em 22em, 1em 27em, 2em 27em, 3em 27em, 4em 27em, 5em 27em, 6em 27em, 7em 27em, 8em 27em, 9em 27em, 10em 27em, 11em 27em, 12em 27em, 13em 27em, 14em 27em, 15em 27em, 16em 27em, 17em 27em, 18em 27em, 19em 27em, 20em 27em, 21em 27em, 22em 27em, 23em 27em, 1em 28em, 23em 28em, 1em 29em, 23em 29em, 1em 30em, 23em 30em;
+
+slice-notfound .home-btn-container {
+  display: flex;
+  justify-content: center;
+  gap: var(--slice-not-found-gap);
 }
-/* 2. Letters */
-slice-notfound ._0:before {
-	box-shadow: 2em 1em, 3em 1em, 1em 2em, 1em 3em, 1em 4em, 1em 5em, 4em 2em, 4em 3em, 4em 4em, 4em 5em, 2em 4em, 3em 3em, 2em 6em, 3em 6em;
+
+slice-notfound :focus-visible {
+  outline: var(--slice-not-found-focus-width) solid var(--slice-not-found-focus-color);
+  outline-offset: var(--slice-not-found-focus-offset);
 }
-slice-notfound ._4:before {
-	box-shadow: 1em 1em, 1em 2em, 1em 3em, 1em 4em, 4em 1em, 4em 2em, 4em 3em, 4em 4em, 2em 4em, 3em 4em, 4em 5em, 4em 6em;
-}
-slice-notfound .d:before {
-	box-shadow: 1em 1em, 2em 1em, 3em 1em, 1em 2em, 4em 2em, 1em 3em, 4em 3em, 1em 4em, 4em 4em, 1em 5em, 4em 5em, 1em 6em, 2em 6em, 3em 6em;
-}
-slice-notfound .e:before {
-	box-shadow: 1em 1em, 2em 1em, 3em 1em, 4em 1em, 1em 2em, 1em 3em, 2em 3em, 3em 3em, 1em 4em, 1em 5em, 1em 6em, 2em 6em, 3em 6em, 4em 6em;
-}
-slice-notfound .f:before {
-	box-shadow: 1em 1em, 2em 1em, 3em 1em, 4em 1em, 1em 2em, 1em 3em, 2em 3em, 3em 3em, 1em 4em, 1em 5em, 1em 6em;
-}
-slice-notfound .n:before {
-	box-shadow: 1em 1em, 1em 2em, 1em 3em, 1em 4em, 1em 5em, 1em 6em, 4em 1em, 4em 2em, 4em 3em, 4em 4em, 4em 5em, 4em 6em, 2em 3em, 3em 4em;
-}
-slice-notfound .o:before {
-	box-shadow: 2em 1em, 3em 1em, 1em 2em, 1em 3em, 1em 4em, 1em 5em, 4em 2em, 4em 3em, 4em 4em, 4em 5em, 2em 6em, 3em 6em;
-}
-slice-notfound .r:before {
-	box-shadow: 1em 1em, 2em 1em, 3em 1em, 4em 2em, 1em 2em, 1em 3em, 1em 4em, 2em 3em, 3em 3em, 1em 5em, 1em 6em, 4em 4em, 4em 5em, 4em 6em;
-}
-slice-notfound .t:before {
-	box-shadow: 1em 1em, 2em 1em, 3em 1em, 2em 2em, 2em 3em, 2em 4em, 2em 5em, 2em 6em;
-}
-slice-notfound .u:before {
-	box-shadow: 1em 1em, 1em 2em, 1em 3em, 1em 4em, 1em 5em, 4em 1em, 4em 2em, 4em 3em, 4em 4em, 4em 5em, 2em 6em, 3em 6em;
-}
-/* III. Responsiveness */
-/* This cannot be smoothly done using viewport units; sprite pixels will look divided when font size is a floating point. */
-@media screen and (min-width: 720px) {
-	slice-notfound figure {
-	    font-size: 7px;
-	}
-}
-@media screen and (min-width: 1440px) {
-	slice-notfound figure {
-	    font-size: 8px;
-	}
-}
-slice-notfound {
-    height: 100%;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+
+@media (max-width: 640px) {
+  slice-notfound .message {
+    font-size: var(--slice-text-sm, 0.8125rem);
   }
-  
-  slice-notfound .container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    width: 100%;
-  }
-  
-  slice-notfound figure {
-    text-align: center;
-  }
+}

@@ -1,5 +1,5 @@
 :root {
-  --docs-navbar-height: 74px;
+  --docs-navbar-height: 64px;
   --docs-sidebar-width: clamp(228px, 18vw, 272px);
   --docs-aside-width: clamp(196px, 15vw, 232px);
   --docs-content-max: 820px;
@@ -9,6 +9,17 @@ slice-documentation-page {
   display: block;
   font-family: var(--font-family);
   color: var(--font-primary-color);
+}
+
+slice-documentation-page slice-nav-bar.nav_bar--spacer {
+  height: 0;
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+slice-documentation-page slice-nav-bar .logo_container img {
+  height: 28px;
+  width: auto;
 }
 
 /* The docs frame: tree · article · table of contents. The navbar is fixed by
@@ -39,7 +50,7 @@ slice-documentation-page slice-mainmenu {
   height: calc(100dvh - var(--docs-navbar-height));
   width: 100%;
   box-sizing: border-box;
-  border-right: 1px solid color-mix(in srgb, var(--primary-color-shade) 65%, transparent);
+  border-right: 1px solid var(--slice-border-color, var(--primary-color-shade));
   background: var(--primary-background-color);
   overflow: hidden;
 }
@@ -60,7 +71,7 @@ slice-documentation-page slice-mynavigation {
   height: calc(100dvh - var(--docs-navbar-height));
   width: 100%;
   box-sizing: border-box;
-  border-left: 1px solid color-mix(in srgb, var(--primary-color-shade) 65%, transparent);
+  border-left: none;
   background: var(--primary-background-color);
   overflow: hidden;
 }

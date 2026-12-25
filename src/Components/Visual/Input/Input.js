@@ -1,4 +1,4 @@
-import { applySize, applyClassName, SIZE_VALUES } from '../../shared/props.js';
+import { applySize, applyClassName } from '../../shared/props.js';
 import { texts } from '../../shared/text/texts.js';
 import {
    fieldId, validationMessage, compileConditions, countText,
@@ -60,7 +60,7 @@ export default class Input extends HTMLElement {
       maxlength: { type: 'number', default: null },
       pattern: { type: 'string', default: '' },
       // The same list Button is validated against.
-      size: { type: 'string', default: 'md', required: false, allowedValues: SIZE_VALUES },
+      size: { type: 'string', default: 'md', required: false, allowedValues: ['sm', 'md', 'lg'] },
       variant: { type: 'string', default: 'outlined', allowedValues: ['outlined', 'filled', 'ghost'] },
       icon: { type: 'string', default: '' },
       prefix: { type: 'string', default: '' },

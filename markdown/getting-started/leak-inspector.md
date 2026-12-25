@@ -83,10 +83,10 @@ When the inspector flags a component, the fix is almost always to destroy before
 
 ```javascript title="Destroy slice.build'd children before clearing"
 async update() {
-  /* ❌ leaks: instances stay in activeComponents, beforeDestroy never runs */
+  /* Avoid (leaks): instances stay in activeComponents, beforeDestroy never runs */
   this.$list.innerHTML = '';
 
-  /* ✅ destroy first, then the DOM is safe to clear */
+  /* Recommended: destroy first, then the DOM is safe to clear */
   slice.controller.destroyByContainer(this.$list);
   this.$list.replaceChildren();
 

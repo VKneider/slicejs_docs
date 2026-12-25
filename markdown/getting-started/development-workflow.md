@@ -131,7 +131,9 @@ slice docs check             # CI drift gate
 
 `slice dev` regenerates before it starts watching, and `slice build` runs the drift check for a
 scaffolded project. Update the Markdown and the component `README.md` when behavior changes; see
-[Documentation & AGENTS.md](/Documentation/Documentation-System).
+[Documentation & AGENTS.md](/Documentation/Documentation-System). When you want to explore a route's
+component hierarchy or export architecture/event diagrams on demand (HTML, SVG, Draw.io, Excalidraw,
+D2, Mermaid), run `slice diagram --view / --open` — see [`slice diagram`](/Documentation/CLI#diagram).
 
 ## 6. Build and serve
 

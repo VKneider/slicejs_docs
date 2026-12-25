@@ -6,6 +6,18 @@ export default {
       "emitters": [],
       "listeners": [
         {
+          "file": "src/Components/Visual/Layout/Layout.js",
+          "line": 123,
+          "component": "Layout",
+          "category": "Visual"
+        },
+        {
+          "file": "src/Components/Visual/Navbar/Navbar.js",
+          "line": 244,
+          "component": "Navbar",
+          "category": "Visual"
+        },
+        {
           "file": "src/Components/Visual/TreeView/TreeView.js",
           "line": 339,
           "component": "TreeView",

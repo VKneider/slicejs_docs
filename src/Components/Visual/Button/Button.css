@@ -1,22 +1,50 @@
-/* Encapsulated under the custom element so the button styles never leak. */
+﻿/* Encapsulated under the custom element so the button styles never leak. */
 
 slice-button {
+  --slice-button-height: var(--slice-control-height-md, 2.5rem);
+  --slice-button-pad-x: var(--slice-control-px-md, 0.75rem);
+  --slice-button-gap: var(--slice-control-gap-md, 0.5rem);
+  --slice-button-font-size: var(--slice-control-font-md, 0.875rem);
+  --slice-button-font-family: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-button-font-weight: var(--slice-font-weight-bold, 700);
+  --slice-button-radius: var(--slice-action-radius, var(--slice-radius-md, var(--border-radius-slice, 8px)));
+  --slice-button-border-width: var(--slice-action-border-width, var(--slice-border-width, var(--slice-border, 1px)));
+  --slice-button-border-color: var(--slice-action-border-color, transparent);
+  --slice-button-outlined-border: var(--primary-color);
+  --slice-button-shadow: var(--slice-action-shadow, none);
+  --slice-button-shadow-hover: var(--slice-action-shadow-hover, var(--slice-button-shadow));
+  --slice-button-shadow-active: var(--slice-action-shadow-active, none);
+  --slice-button-hover-transform: var(--slice-action-hover-transform, none);
+  --slice-button-active-transform: var(--slice-action-active-transform, translateY(2px));
+  --slice-button-ripple-display: var(--slice-action-ripple-display, block);
+
   display: inline-block;
 }
 
-slice-button .slice_button_container {
-  /* No padding. This box is the click target and it used to add 10px on top of
-     the button's own padding, so a Button occupied 63px where an Input occupied
-     41px — the same control, sized by a ring nothing owned. Two components had
-     already zeroed it locally with a comment (BottomNav.css, whose bar grew
-     55.4px -> 69px because of the halo; CopyMarkdownMenu.css), which is the tell
-     that the fix belongs here rather than in two consumers.
+slice-button[hidden] {
+  display: none;
+}
 
-     The box stays — it must remain clickable, so this is not `display:
-     contents`, which would leave ~20 specs unable to click .slice_button_container
-     at all. Widening a tap area is the consumer's job; supply it with
-     padding on their own layout. */
+slice-button[data-size='sm'] {
+  --slice-button-height: var(--slice-control-height-sm, 2rem);
+  --slice-button-pad-x: var(--slice-control-px-sm, 0.625rem);
+  --slice-button-gap: var(--slice-control-gap-sm, 0.375rem);
+  --slice-button-font-size: var(--slice-control-font-sm, 0.8125rem);
+  --slice-button-radius: calc(var(--slice-action-radius, var(--slice-radius-md, var(--border-radius-slice, 8px))) * 0.75);
+}
+
+slice-button[data-size='lg'] {
+  --slice-button-height: var(--slice-control-height-lg, 3rem);
+  --slice-button-pad-x: var(--slice-control-px-lg, 1rem);
+  --slice-button-gap: var(--slice-control-gap-lg, 0.625rem);
+  --slice-button-font-size: var(--slice-control-font-lg, 1rem);
+}
+
+slice-button .slice_button_container {
+  /* No padding: the box stays clickable (not display: contents) without
+     inflating the control's painted height beyond the shared rhythm. */
   padding: 0;
+  margin: var(--control-margin-block, 0);
 }
 
 slice-button .slice_button_value {
@@ -28,87 +56,131 @@ slice-button .slice_button_value[hidden] {
   display: none;
 }
 
-/* Icon only: as wide as it is tall. */
-slice-button .slice_button:has(> .slice_button_value[hidden]) {
-  padding-inline: var(--control-space-y, 10px);
-}
-
 slice-button .slice_button {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   /* Keeps the icon from colliding with the label when both are present. */
-  gap: 6px;
+  gap: var(--slice-button-gap);
   cursor: pointer;
   overflow: hidden;
   position: relative;
+  min-width: 100%;
   max-width: fit-content;
+  height: var(--slice-button-height);
+  padding: 0 var(--slice-button-pad-x);
   background-color: var(--primary-color);
   color: var(--primary-color-contrast);
-  border-radius: var(--border-radius-slice);
-  border: var(--slice-border) solid var(--primary-color);
-  /* 700, not 800. 800 sits above the heaviest weight most font stacks ship, so
-     font matching takes the nearest face and emboldens it SYNTHETICALLY — the
-     renderer paints every glyph twice with an offset. Measured on the same
-     string at the same size: 700 = 37.22px wide, 800 = 38.41px, which is 1.19px
-     of weight that does not exist, visible as a misregistered edge on the label.
-     A registry component cannot ask for a weight its consumer's stack may not
-     have, and 700 is already the house weight for Badge, Table and Toast. */
-  font-weight: 700;
-  min-width: 100%;
-  /* The scale, with today's values as the fallback. --control-* is set by [data-size] in scale.css; without that stylesheet nothing changes, so the component never depends on the scale existing. */
-  box-sizing: border-box;
-  padding: var(--control-space-y, 10px) var(--control-space-x, 10px);
-  /* height, not min-height: the scale has to be able to PREDICT the box.
-     With min-height, `lg` measured 47px on a Button and 45px on an
-     Input — a gap that grows with size, because it is line-box height.
-     `auto` is the fallback, so nothing changes without the scale. */
-  height: var(--control-height, auto);
+  border: var(--slice-button-border-width) solid var(--slice-button-border-color);
+  border-radius: var(--slice-button-radius);
+  box-shadow: var(--slice-button-shadow);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  font-family: var(--slice-button-font-family);
+  font-size: var(--slice-button-font-size);
+  /* Capped at 700 (never 800) so fonts never synthetically double-strike. */
+  font-weight: var(--slice-button-font-weight);
+  line-height: 1;
   white-space: nowrap;
-  border-radius: var(--control-radius, var(--border-radius-slice));
-  font-size: var(--control-font-size, inherit);
-  -webkit-transition-duration: 0.4s; /* Safari */
-  transition-duration: 0.4s;
+  transition:
+    background-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    box-shadow var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    transform var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    opacity var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+/* Icon only: exact square matching the control height. */
+slice-button .slice_button:has(> .slice_button_value[hidden]) {
+  width: var(--slice-button-height);
+  min-width: var(--slice-button-height);
+  max-width: none;
+  padding-inline: 0;
 }
 
 slice-button .slice_button:focus-visible {
-  outline: 2px solid var(--primary-color);
-  outline-offset: 3px;
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
 }
 
-slice-button .slice_button:after {
+slice-button .slice_button::after {
   content: "";
   width: 100%;
   height: 100%;
   border-radius: 100%;
   background: color-mix(in srgb, var(--primary-color-contrast) 32%, transparent);
   position: absolute;
-  display: block;
+  display: var(--slice-button-ripple-display);
   opacity: 0;
   scale: 10;
   transition: all 1s;
 }
 
-slice-button .slice_button:active {
-  transform: translateY(5px);
+slice-button .slice_button:hover:not(:disabled) {
+  box-shadow: var(--slice-button-shadow-hover);
+  transform: var(--slice-button-hover-transform);
 }
 
-slice-button .slice_button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
+slice-button .slice_button:active:not(:disabled) {
+  box-shadow: var(--slice-button-shadow-active);
+  transform: var(--slice-button-active-transform);
 }
 
-slice-button .slice_button:disabled:after {
-  display: none;
-}
-
-slice-button .slice_button:active:after {
+slice-button .slice_button:active:not(:disabled)::after {
   scale: 0;
   padding: 0;
   margin: 0;
   opacity: 1;
   transition: 0s;
+}
+
+slice-button .slice_button:disabled {
+  opacity: var(--slice-disabled-opacity, 0.55);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+slice-button .slice_button:disabled::after {
+  display: none;
+}
+
+/* Loading state: inline spinner centered while hiding label/icon with
+   visibility:hidden so the button keeps its exact width and height. */
+slice-button .slice_button_spinner {
+  display: none;
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: slice_button_spin 0.7s linear infinite;
+}
+
+slice-button .slice_button.is-loading {
+  opacity: 0.82;
+  cursor: progress;
+  transform: none;
+}
+
+slice-button .slice_button.is-loading > .slice_button_spinner {
+  display: inline-block;
+}
+
+slice-button .slice_button.is-loading > .slice_button_value,
+slice-button .slice_button.is-loading > slice-icon {
+  visibility: hidden;
+}
+
+@keyframes slice_button_spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* ----------------------------------------------------------------- variants
@@ -119,50 +191,47 @@ slice-button .slice_button:active:after {
 slice-button .slice_button--filled {
   background-color: var(--primary-color);
   color: var(--primary-color-contrast);
-  border-color: var(--primary-color);
+  border-color: var(--slice-button-border-color);
 }
 
 slice-button .slice_button--outlined {
   background-color: transparent;
   color: var(--primary-color);
-  border-color: var(--primary-color);
+  border-color: var(--slice-button-outlined-border);
 }
 
 slice-button .slice_button--ghost {
   background-color: transparent;
   color: var(--primary-color);
   border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 slice-button .slice_button--soft {
   background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
   color: var(--primary-color);
   border-color: transparent;
+  box-shadow: none;
+}
+
+slice-button .slice_button--ghost:hover:not(:disabled),
+slice-button .slice_button--ghost:active:not(:disabled),
+slice-button .slice_button--soft:hover:not(:disabled),
+slice-button .slice_button--soft:active:not(:disabled) {
+  box-shadow: none;
 }
 
 /* Destructive actions. Derives from the danger tokens so it follows the theme. */
 slice-button .slice_button--danger {
   background-color: var(--danger-color);
   color: var(--danger-contrast);
-  border-color: var(--danger-color);
+  border-color: var(--slice-button-border-color);
 }
 
-slice-button .slice_button--danger:after {
+slice-button .slice_button--danger::after {
   background: color-mix(in srgb, var(--danger-contrast) 32%, transparent);
-}
-
-/* ------------------------------------------------------------------ sizes
-   `md` is the base rule above; `sm` trims padding, type and radius so a row
-   of actions fits a dense toolbar or a table row. */
-
-slice-button .slice_button--sm {
-  padding: 6px 12px;
-  font-size: 12px;
-  border-radius: calc(var(--border-radius-slice) * 0.7);
-}
-
-slice-button .slice_button--sm:active {
-  transform: translateY(2px);
 }
 
 /* Hover tint for the non-filled variants */
@@ -177,9 +246,9 @@ slice-button .slice_button--soft:hover:not(:disabled) {
 
 /* The ripple flash uses a primary-color tint on the light/transparent variants
    (the base contrast flash would be invisible on them). */
-slice-button .slice_button--outlined:after,
-slice-button .slice_button--ghost:after,
-slice-button .slice_button--soft:after {
+slice-button .slice_button--outlined::after,
+slice-button .slice_button--ghost::after,
+slice-button .slice_button--soft::after {
   background: color-mix(in srgb, var(--primary-color) 22%, transparent);
 }
 
@@ -187,13 +256,17 @@ slice-button .slice_button--soft:after {
    system to reduce motion. */
 @media (prefers-reduced-motion: reduce) {
   slice-button .slice_button,
-  slice-button .slice_button:after {
+  slice-button .slice_button::after {
     transition: none;
     animation: none;
   }
 
-  slice-button .slice_button:active,
-  slice-button .slice_button--sm:active {
+  slice-button .slice_button_spinner {
+    animation-duration: 1.6s;
+  }
+
+  slice-button .slice_button:hover:not(:disabled),
+  slice-button .slice_button:active:not(:disabled) {
     transform: none;
   }
 }

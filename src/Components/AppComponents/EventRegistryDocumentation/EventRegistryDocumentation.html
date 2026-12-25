@@ -45,7 +45,7 @@
 <h2 id="human-readable-event-docs">Human-readable event docs</h2>
 <p><code>slice docs generate events</code> turns the same graph into a committed event catalog:</p>
 <div class="code-block" data-block-id="doc-block-10"></div>
-<p>Each namespace page lists the payload and the emitters/listeners with component, category and <code>file:line</code>. <code>index.md</code> flags declared-but-unused events, used-but-undeclared events, names without a namespace, and dynamic sites. The scanner excludes specs, tests and generated files. <code>slice docs check events</code> is the drift gate. See <a href="/Documentation/Documentation-System" data-route>Documentation &amp; AGENTS.md</a>.</p>
+<p>Each namespace page lists the payload and the emitters/listeners with component, category and <code>file:line</code>. <code>index.md</code> flags declared-but-unused events, used-but-undeclared events, names without a namespace, and dynamic sites. The scanner excludes specs, tests and generated files. <code>slice docs check events</code> is the drift gate; for ad-hoc exports (e.g. <code>slice diagram --events --namespace cart -o cart-events.drawio</code>), see <a href="/Documentation/CLI#diagram" data-route><code>slice diagram</code></a> and <a href="/Documentation/Documentation-System" data-route>Documentation &amp; AGENTS.md</a>.</p>
 <h2 id="debugger-panel">Debugger panel</h2>
 <p>Enable the Events UI and open it with the shortcut to inspect all of the above:</p>
 <div class="code-block" data-block-id="doc-block-11"></div>

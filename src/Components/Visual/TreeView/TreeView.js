@@ -61,7 +61,7 @@ function fold(text) {
    return String(text ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-const ROW_HEIGHTS = { sm: 28, md: 34, lg: 40 };
+const ROW_HEIGHTS = { sm: 32, md: 40, lg: 48 };
 const DRAG_OPEN_DELAY = 650;
 
 export default class TreeView extends HTMLElement {
@@ -567,7 +567,8 @@ export default class TreeView extends HTMLElement {
    }
 
    _applyRowHeight() {
-      this.style.setProperty('--tv-row-height', `${this._effectiveRowHeight()}px`);
+      if (this._rowHeight) this.style.setProperty('--tv-row-height', `${this._rowHeight}px`);
+      else this.style.removeProperty('--tv-row-height');
    }
 
    _effectiveRowHeight() {

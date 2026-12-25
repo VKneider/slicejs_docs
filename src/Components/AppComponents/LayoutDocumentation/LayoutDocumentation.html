@@ -3,7 +3,7 @@
   <h2 id="basicUsage">Basic Layout with View</h2>
   <p>
     The simplest way to use Layout is with just a view prop. The <strong>VIEW</strong> (labeled in blue)
-    is the main content area. Notice the visual label <code>📄 VIEW</code> that identifies this element.
+    is the main content area. Notice the visual label <code>VIEW</code> that identifies this element.
   </p>
 </div>
 
@@ -39,7 +39,7 @@
   </p>
   <p>
     <strong>Try it:</strong> Click the buttons below to switch between Home and About pages. 
-    Watch how only the <code>📄 VIEW</code> area changes while the fixed elements stay in place!
+    Watch how only the <code>VIEW</code> area changes while the fixed elements stay in place!
   </p>
 </div>
 
@@ -50,15 +50,15 @@
   </p>
   <ul style="list-style: none; padding: 0;">
     <li style="margin: 10px 0; padding: 10px; background-color: var(--primary-background-color); border-radius: 4px; border-left: 4px solid var(--success-color);">
-      <strong style="color: var(--success-color);">🔧 LAYOUT</strong> or <strong style="color: var(--success-color);">🔒 FIXED</strong> 
+      <strong style="color: var(--success-color);">LAYOUT</strong> or <strong style="color: var(--success-color);">FIXED</strong> 
       <span style="color: var(--font-secondary-color);"> - Element passed via <code>layout</code> prop or added with <code>onLayOut()</code></span>
     </li>
     <li style="margin: 10px 0; padding: 10px; background-color: var(--primary-background-color); border-radius: 4px; border-left: 4px solid var(--primary-color);">
-      <strong style="color: var(--primary-color);">📄 VIEW</strong>
+      <strong style="color: var(--primary-color);">VIEW</strong>
       <span style="color: var(--font-secondary-color);"> - Main content area passed via <code>view</code> prop (can be changed with <code>showing()</code>)</span>
     </li>
     <li style="margin: 10px 0; padding: 10px; background-color: var(--primary-background-color); border-radius: 4px; border-left: 4px solid var(--warning-color);">
-      <strong style="color: var(--warning-color);">⚙️ Added with onLayOut()</strong>
+      <strong style="color: var(--warning-color);">Added with onLayOut()</strong>
       <span style="color: var(--font-secondary-color);"> - Fixed element added dynamically with the <code>onLayOut()</code> method</span>
     </li>
   </ul>
@@ -104,21 +104,21 @@
 <div style="background-color: var(--tertiary-background-color); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
   <h3 style="color: var(--warning-color);">onLayOut(element) - Additive</h3>
   <ul>
-    <li>✅ Can be called multiple times</li>
-    <li>✅ Each call adds a new fixed element</li>
-    <li>✅ Elements persist across all view changes</li>
-    <li>✅ Perfect for navbars, sidebars, footers, control panels</li>
+    <li>Can be called multiple times</li>
+    <li>Each call adds a new fixed element</li>
+    <li>Elements persist across all view changes</li>
+    <li>Ideal for navbars, sidebars, footers, and control panels</li>
   </ul>
 </div>
 
 <div style="background-color: var(--tertiary-background-color); padding: 20px; border-radius: 8px; margin-bottom: 30px;">
   <h3 style="color: var(--primary-color);">showing(element) - Replacement</h3>
   <ul>
-    <li>🔄 Replaces the current view completely</li>
-    <li>🔄 Only one view is visible at a time</li>
-    <li>🔄 Removes the previous view from DOM</li>
-    <li>🔄 Fixed elements from onLayOut() remain unchanged</li>
-    <li>🔄 Perfect for page navigation and content switching</li>
+    <li>Replaces the current view completely</li>
+    <li>Only one view is visible at a time</li>
+    <li>Removes the previous view from DOM</li>
+    <li>Fixed elements from onLayOut() remain unchanged</li>
+    <li>Ideal for page navigation and content switching</li>
   </ul>
 </div>
 

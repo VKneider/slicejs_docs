@@ -7,28 +7,38 @@
    on an element beats the inherited one, so a container-level default would shadow
    every host-level override instead of letting it through. A `variant` is then a
    handful of overrides on the container instead of a parallel copy of these rules,
-   and the box (`.checkmark`) inherits them by cascade. The defaults reproduce the
-   original success-colored checkbox exactly, so nothing changes by default. */
+   and the box (`.checkmark`) inherits them by cascade. */
 slice-checkbox {
   display: inline-block;
 
+  --slice-checkbox-font: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-checkbox-font-size: var(--slice-control-font-md, 0.875rem);
+  --slice-checkbox-container-height: var(--slice-control-height-md, 2.5rem);
+  --slice-checkbox-pad-x: var(--slice-control-px-md, 0.75rem);
+  --slice-checkbox-gap: var(--slice-control-gap-md, 0.5rem);
   --slice-checkbox-accent: var(--success-color);
   --slice-checkbox-accent-contrast: var(--success-contrast, #ffffff);
-  --slice-checkbox-surface: color-mix(in srgb, var(--secondary-background-color) 72%, transparent);
-  --slice-checkbox-surface-border: color-mix(in srgb, var(--primary-color-shade) 60%, transparent);
-  --slice-checkbox-surface-border-hover: color-mix(in srgb, var(--primary-color) 55%, transparent);
-  --slice-checkbox-box-surface: var(--secondary-background-color);
-  --slice-checkbox-box-border: var(--primary-color);
+  --slice-checkbox-surface: color-mix(in srgb, var(--slice-surface-subtle, var(--secondary-background-color, #f0f9ff)) 72%, transparent);
+  --slice-checkbox-surface-border: var(--slice-border-color, color-mix(in srgb, var(--primary-color-shade) 60%, transparent));
+  --slice-checkbox-surface-border-hover: var(--slice-border-color-strong, color-mix(in srgb, var(--primary-color) 55%, transparent));
+  --slice-checkbox-surface-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
+  --slice-checkbox-box-surface: var(--slice-surface-raised, var(--secondary-background-color, #ffffff));
+  --slice-checkbox-box-border: var(--slice-border-color-strong, var(--primary-color));
+  --slice-checkbox-box-radius: var(--slice-radius-xs, var(--border-radius-slice, 4px));
   /* Border WIDTHS are the consumer's escape hatch: set them on the host to retune
-     or remove a border for one instance without touching the component — e.g. a
-     filled, borderless box is `--slice-checkbox-box-border-width: 0` plus a
-     `--slice-checkbox-box-surface`. `--slice-border` is an app-level 1px token, so
-     it needs its own fallback here. */
-  --slice-checkbox-surface-border-width: 1px;
-  --slice-checkbox-box-border-width: var(--slice-border, 1px);
+     or remove a border for one instance without touching the component. */
+  --slice-checkbox-surface-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-checkbox-box-border-width: var(--slice-border-width, var(--slice-border, 1px));
   /* Resolved against `.checkmark`'s own font-size, so `data-size` scales the box
      and its em-based tick together (see the sizes block below). */
-  --slice-checkbox-box-size: 1.3em;
+  --slice-checkbox-box-size: 1.25em;
+  --slice-checkbox-duration-fast: var(--slice-duration-fast, 120ms);
+  --slice-checkbox-duration: var(--slice-duration-base, 200ms);
+  --slice-checkbox-ease: var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-checkbox[hidden] {
+  display: none;
 }
 
 slice-checkbox .slice_checkbox input {
@@ -40,12 +50,20 @@ slice-checkbox .slice_checkbox input {
 }
 
 slice-checkbox .slice_checkbox_container {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
   width: fit-content;
-  padding: 8px 10px;
-  border-radius: 10px;
+  min-height: var(--slice-checkbox-container-height);
+  padding: 0 var(--slice-checkbox-pad-x);
+  border-radius: var(--slice-checkbox-surface-radius);
   background: var(--slice-checkbox-surface);
   border: var(--slice-checkbox-surface-border-width) solid var(--slice-checkbox-surface-border);
-  margin: 10px 0;
+  box-shadow: var(--slice-field-shadow, none);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  margin: var(--control-margin-block, 0);
+  transition: border-color var(--slice-checkbox-duration-fast) var(--slice-checkbox-ease);
 }
 
 slice-checkbox .slice_checkbox_container:hover {
@@ -55,17 +73,24 @@ slice-checkbox .slice_checkbox_container:hover {
 slice-checkbox .slice_checkbox {
   display: flex;
   align-items: center;
+  gap: var(--slice-checkbox-gap);
   user-select: none;
   margin-top: 0;
   margin-bottom: 0;
   position: relative;
 }
 
+slice-checkbox .slice_checkbox > label {
+  display: inline-flex;
+  align-items: center;
+}
+
 slice-checkbox .checkbox_label {
-  margin: 5px 5px 5px 5px;
-  font-family: var(--font-family);
+  margin: 0;
+  font-family: var(--slice-checkbox-font);
   color: var(--font-primary-color);
-  font-size: 0.95rem;
+  font-size: var(--slice-checkbox-font-size);
+  line-height: 1.25;
   cursor: pointer;
 }
 
@@ -77,17 +102,19 @@ slice-checkbox .checkmark {
   width: var(--slice-checkbox-box-size);
   background-color: var(--slice-checkbox-box-surface);
   border: var(--slice-checkbox-box-border-width) solid var(--slice-checkbox-box-border);
-  transition: all 0.3s;
-  border-radius: var(--border-radius-slice);
+  transition:
+    background-color var(--slice-checkbox-duration) var(--slice-checkbox-ease),
+    border-color var(--slice-checkbox-duration) var(--slice-checkbox-ease);
+  border-radius: var(--slice-checkbox-box-radius);
   cursor: pointer;
   flex: none;
 }
 
-/* The real input is clipped to 0×0 for styling, so the focus ring has to be
+/* The real input is clipped to 0x0 for styling, so the focus ring has to be
    drawn on the visible checkmark — otherwise a keyboard user gets no indicator. */
 slice-checkbox .slice_checkbox input:focus-visible ~ .checkmark {
-  outline: 2px solid var(--primary-color);
-  outline-offset: 2px;
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
 }
 
 slice-checkbox .slice_checkbox input:checked ~ .checkmark {
@@ -103,6 +130,7 @@ slice-checkbox .slice_checkbox input:checked ~ .checkmark {
     animation: none;
   }
 
+  slice-checkbox .slice_checkbox_container,
   slice-checkbox .checkmark {
     transition: none;
   }
@@ -132,6 +160,7 @@ slice-checkbox .disabled {
   border-color: var(--disabled-color);
   background-color: var(--primary-color-shade);
   color: var(--disabled-color);
+  opacity: var(--slice-disabled-opacity, 0.55);
   cursor: not-allowed;
 }
 
@@ -178,49 +207,41 @@ slice-checkbox .slice_checkbox_container.slice_checkbox--danger {
   --slice-checkbox-surface: color-mix(in srgb, var(--danger-color) 10%, transparent);
   --slice-checkbox-surface-border: color-mix(in srgb, var(--danger-color) 40%, transparent);
   --slice-checkbox-surface-border-hover: color-mix(in srgb, var(--danger-color) 65%, transparent);
-  --slice-checkbox-box-surface: var(--secondary-background-color);
+  --slice-checkbox-box-surface: var(--slice-surface-raised, var(--secondary-background-color, #ffffff));
   --slice-checkbox-box-border: var(--danger-color);
 }
 
 /* ----------------------------------------------------------------------- sizes
-   `md` is the base rule. `applySize` writes `data-size` on the host, and Checkbox
-   implements the scale itself because the shared scale.css is a shelved prototype
-   no application loads — the same reasoning Input documents (see BACKLOG.md).
-   Scaling the checkmark's own font-size scales the box AND its em-based tick
-   together, so the proportions never drift. */
+   `md` is the base rule. Scaling the checkmark's own font-size scales the box
+   AND its em-based tick together, so the proportions never drift. */
 
-slice-checkbox[data-size='sm'] .slice_checkbox_container {
-  padding: 5px 8px;
-  border-radius: 8px;
-  margin: 6px 0;
+slice-checkbox[data-size='sm'] {
+  --slice-checkbox-container-height: var(--slice-control-height-sm, 2rem);
+  --slice-checkbox-pad-x: var(--slice-control-px-sm, 0.625rem);
+  --slice-checkbox-gap: var(--slice-control-gap-sm, 0.375rem);
+  --slice-checkbox-font-size: var(--slice-control-font-sm, 0.8125rem);
+  --slice-checkbox-surface-radius: var(--slice-radius-sm, 6px);
 }
 
 slice-checkbox[data-size='sm'] .checkmark {
   font-size: 0.9em;
 }
 
-slice-checkbox[data-size='sm'] .checkbox_label {
-  font-size: 0.85rem;
-}
-
-slice-checkbox[data-size='lg'] .slice_checkbox_container {
-  padding: 10px 14px;
-  border-radius: 12px;
+slice-checkbox[data-size='lg'] {
+  --slice-checkbox-container-height: var(--slice-control-height-lg, 3rem);
+  --slice-checkbox-pad-x: var(--slice-control-px-lg, 1rem);
+  --slice-checkbox-gap: var(--slice-control-gap-lg, 0.625rem);
+  --slice-checkbox-font-size: var(--slice-control-font-lg, 1rem);
+  --slice-checkbox-surface-radius: var(--slice-radius-lg, 12px);
 }
 
 slice-checkbox[data-size='lg'] .checkmark {
   font-size: 1.1em;
 }
 
-slice-checkbox[data-size='lg'] .checkbox_label {
-  font-size: 1.05rem;
-}
-
 /* ------------------------------------------------------------------- plain
    No chip at all: the bare box + label, for dense rows, toolbars and tables
-   where the surrounding surface IS the container. The box border stays — without
-   it an unchecked checkbox would be invisible; retune the box itself with
-   `--slice-checkbox-box-border-width` / `--slice-checkbox-box-surface`.
+   where the surrounding surface IS the container.
 
    Declared AFTER the sizes block on purpose: it ties with
    `[data-size='…'] .slice_checkbox_container` on specificity, so source order is
@@ -231,9 +252,27 @@ slice-checkbox .slice_checkbox_container.slice_checkbox--plain {
   --slice-checkbox-surface-border: transparent;
   --slice-checkbox-surface-border-hover: transparent;
   --slice-checkbox-surface-border-width: 0;
+  min-height: 0;
   padding: 0;
   margin: 0;
   border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* -------------------------------------------------------- coarse touch target */
+
+@media (pointer: coarse) {
+  slice-checkbox .slice_checkbox_container.slice_checkbox--plain .slice_checkbox {
+    min-height: var(--slice-touch-target, 2.75rem);
+  }
+
+  slice-checkbox .slice_checkbox_container.slice_checkbox--plain .slice_checkbox > label {
+    min-width: var(--slice-touch-target, 2.75rem);
+    min-height: var(--slice-touch-target, 2.75rem);
+    justify-content: center;
+  }
 }
 
 @keyframes slice_checkbox_pop {

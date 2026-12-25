@@ -19,7 +19,7 @@ fix — skim it once and save yourself the debugging.
 `querySelector` returns `null` if you call it before `slice.attachTemplate(this)`. The template is
 injected by that call.
 
-```javascript title="✅ cache refs after attachTemplate"
+```javascript title="Recommended: cache refs after attachTemplate"
 constructor(props) {
   super();
   slice.attachTemplate(this);                 // template is now in the DOM
@@ -45,12 +45,12 @@ if (node) container.appendChild(node);
 ```
 
 ## A computed name in `slice.build()` isn't bundled
-The bundler links a component into its bundle by reading the name you pass to `slice.build` **statically**. A string literal, a template with no expressions, or a constant/config value that resolves to one all get bundled. A **truly dynamic** name (`slice.build(props.name)`) can't be resolved — `slice build` prints a `⚠️ Dynamic slice.build(...)` warning and the component still works, but loads individually at runtime (no bundle optimization). Prefer a literal or a resolvable constant.
+The bundler links a component into its bundle by reading the name you pass to `slice.build` **statically**. A string literal, a template with no expressions, or a constant/config value that resolves to one all get bundled. A **truly dynamic** name (`slice.build(props.name)`) can't be resolved — `slice build` prints a `Dynamic slice.build(...)` warning and the component still works, but loads individually at runtime (no bundle optimization). Prefer a literal or a resolvable constant.
 
 ```javascript title="Bundled vs. not"
-await slice.build('UserCard', props);          // ✅ bundled (literal)
-const NAME = 'UserCard'; await slice.build(NAME); // ✅ bundled (resolvable constant)
-await slice.build(props.componentName, props);  // ⚠️ warned, loads individually
+await slice.build('UserCard', props);          // Bundled (literal)
+const NAME = 'UserCard'; await slice.build(NAME); // Bundled (resolvable constant)
+await slice.build(props.componentName, props);  // Warning: loads individually
 ```
 
 ## Clearing `innerHTML` does NOT destroy components

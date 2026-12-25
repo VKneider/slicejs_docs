@@ -1,116 +1,768 @@
-.slice_nav_header {
-  font-family: var(--font-family);
-  width: 100%;
-  z-index: 1;
-  box-shadow: 0px 0px 10px #00000050;
-  background-color: var(--primary-color);
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
+/* Navbar. Scoped under the element; every colour and surface comes from the
+   three-tier theme tokens (with legacy --nav-* aliases preserved).
+
+   Each variant only sets a handful of --slice-navbar-* properties, and the rest
+   of the file reads those, so a variant is one block, not a fork of the stylesheet:
+
+     --slice-navbar-bg / -fg          the bar
+     --slice-navbar-border            its bottom edge (or outline, for 'floating')
+     --slice-navbar-muted             links that are not the current page
+     --slice-navbar-accent            the current page and the indicator
+     --slice-navbar-hover             the wash behind a hovered link
+     --slice-navbar-panel-bg / -fg    the mobile panel */
+
+slice-nav-bar {
+  --slice-navbar-height: var(--nav-height, 64px);
+  --slice-navbar-space-x: var(--nav-space-x, var(--slice-surface-pad-lg, 1.5rem));
+  --slice-navbar-font-family: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-navbar-font-size: var(--nav-font-size, 0.9375rem);
+  --slice-navbar-radius: var(--nav-radius, var(--slice-radius-full, 9999px));
+  --slice-navbar-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-navbar-z: var(--slice-z-sticky, 100);
+  --slice-navbar-menu-z: var(--slice-z-dropdown, 1000);
+  --slice-navbar-spacer: var(--nav-spacer, var(--slice-navbar-height));
+  --slice-navbar-sheet-top: var(--nav-sheet-top, 0px);
+  --slice-navbar-scrim: var(--slice-scrim, rgb(15 15 25 / 0.45));
+
+  --slice-navbar-bg: var(--nav-bg, var(--primary-color));
+  --slice-navbar-fg: var(--nav-fg, var(--primary-color-contrast));
+  --slice-navbar-border: var(--nav-border, transparent);
+  --slice-navbar-muted: var(--nav-muted, color-mix(in srgb, var(--primary-color-contrast) 72%, transparent));
+  --slice-navbar-accent: var(--nav-accent, var(--primary-color-contrast));
+  --slice-navbar-hover: var(--nav-hover, color-mix(in srgb, var(--primary-color-contrast) 14%, transparent));
+  --slice-navbar-panel-bg: var(--nav-panel-bg, var(--primary-color));
+  --slice-navbar-panel-fg: var(--nav-panel-fg, var(--primary-color-contrast));
+  --slice-navbar-panel-accent: var(--nav-panel-accent, var(--primary-color-contrast));
+  --slice-navbar-shadow: var(--nav-shadow, var(--slice-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.12)));
+
+  display: block;
+  position: relative;
+  z-index: var(--slice-navbar-z);
+  font-family: var(--slice-navbar-font-family);
 }
-.direction-row-reverse {
+
+slice-nav-bar[hidden] {
+  display: none;
+}
+
+slice-nav-bar[data-size='sm'] {
+  --slice-navbar-height: var(--nav-height, 52px);
+  --slice-navbar-space-x: var(--nav-space-x, var(--slice-surface-pad-md, 1rem));
+  --slice-navbar-font-size: var(--nav-font-size, var(--slice-text-md, 0.875rem));
+}
+
+slice-nav-bar[data-size='lg'] {
+  --slice-navbar-height: var(--nav-height, 76px);
+  --slice-navbar-space-x: var(--nav-space-x, 2rem);
+  --slice-navbar-font-size: var(--nav-font-size, var(--slice-text-lg, 1rem));
+}
+
+/* ------------------------------------------------------------------ variants */
+
+slice-nav-bar[data-variant='surface'],
+slice-nav-bar[data-variant='floating'],
+slice-nav-bar[data-variant='transparent'].nav_bar--scrolled {
+  --slice-navbar-bg: var(--nav-bg, var(--slice-surface-raised, var(--primary-background-color, #ffffff)));
+  --slice-navbar-fg: var(--nav-fg, var(--font-primary-color));
+  --slice-navbar-border: var(--nav-border, var(--slice-border-color, var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color) 12%, transparent))));
+  --slice-navbar-muted: var(--nav-muted, var(--font-secondary-color, color-mix(in srgb, var(--font-primary-color) 72%, transparent)));
+  --slice-navbar-accent: var(--nav-accent, var(--primary-color));
+  --slice-navbar-hover: var(--nav-hover, color-mix(in srgb, var(--primary-color) 10%, transparent));
+  --slice-navbar-panel-bg: var(--nav-panel-bg, var(--slice-surface-raised, var(--primary-background-color, #ffffff)));
+  --slice-navbar-panel-fg: var(--nav-panel-fg, var(--font-primary-color));
+  --slice-navbar-panel-accent: var(--nav-panel-accent, var(--primary-color));
+}
+
+slice-nav-bar[data-variant='floating'] {
+  --slice-navbar-bg: var(--nav-bg, var(--slice-surface-raised, var(--primary-background-color, #ffffff)));
+  --slice-navbar-shadow: var(--nav-shadow, var(--slice-shadow-md, 0 10px 30px rgba(0, 0, 0, 0.14)));
+}
+
+slice-nav-bar[data-variant='glass'] {
+  --slice-navbar-bg: var(--nav-bg, color-mix(in srgb, var(--slice-surface-raised, var(--primary-background-color, #ffffff)) 70%, transparent));
+  --slice-navbar-fg: var(--nav-fg, var(--font-primary-color));
+  --slice-navbar-border: var(--nav-border, var(--slice-border-color-subtle, color-mix(in srgb, var(--font-primary-color) 10%, transparent)));
+  --slice-navbar-muted: var(--nav-muted, var(--font-secondary-color, color-mix(in srgb, var(--font-primary-color) 72%, transparent)));
+  --slice-navbar-accent: var(--nav-accent, var(--primary-color));
+  --slice-navbar-hover: var(--nav-hover, color-mix(in srgb, var(--primary-color) 10%, transparent));
+  --slice-navbar-panel-bg: var(--nav-panel-bg, var(--slice-surface-raised, var(--primary-background-color, #ffffff)));
+  --slice-navbar-panel-fg: var(--nav-panel-fg, var(--font-primary-color));
+  --slice-navbar-panel-accent: var(--nav-panel-accent, var(--primary-color));
+  --slice-navbar-shadow: var(--nav-shadow, none);
+}
+
+/* Over a hero: no fill, the hero's text colour; 'surface' once scrolled. */
+slice-nav-bar[data-variant='transparent'] {
+  --slice-navbar-bg: var(--nav-bg, transparent);
+  --slice-navbar-fg: var(--nav-fg, inherit);
+  --slice-navbar-border: var(--nav-border, transparent);
+  --slice-navbar-muted: var(--nav-muted, currentColor);
+  --slice-navbar-accent: var(--nav-accent, currentColor);
+  --slice-navbar-hover: var(--nav-hover, color-mix(in srgb, currentColor 12%, transparent));
+  --slice-navbar-panel-bg: var(--nav-panel-bg, var(--slice-surface-raised, var(--primary-background-color, #ffffff)));
+  --slice-navbar-panel-fg: var(--nav-panel-fg, var(--font-primary-color));
+  --slice-navbar-panel-accent: var(--nav-panel-accent, var(--primary-color));
+  --slice-navbar-shadow: var(--nav-shadow, none);
+}
+
+slice-nav-bar[data-variant='surface'] {
+  --slice-navbar-shadow: var(--nav-shadow, none);
+}
+
+/* Lifted once the page scrolls under it. */
+slice-nav-bar[data-variant='surface'].nav_bar--scrolled,
+slice-nav-bar[data-variant='glass'].nav_bar--scrolled,
+slice-nav-bar[data-variant='transparent'].nav_bar--scrolled {
+  --slice-navbar-shadow: var(--nav-shadow, var(--slice-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.12)));
+}
+
+/* --------------------------------------------------------------------- bar */
+
+slice-nav-bar .slice_nav_header {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: var(--slice-navbar-height);
+  padding: 0 var(--slice-navbar-space-x);
+  background-color: var(--slice-navbar-bg);
+  color: var(--slice-navbar-fg);
+  border-bottom: var(--slice-navbar-border-width) solid var(--slice-navbar-border);
+  box-shadow: var(--slice-navbar-shadow);
+  backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  -webkit-backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  font-size: var(--slice-navbar-font-size);
+  transition:
+    background-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    box-shadow var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-nav-bar[data-variant='transparent']:not(.nav_bar--scrolled) .slice_nav_header {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+slice-nav-bar[data-variant='glass'] .slice_nav_header {
+  -webkit-backdrop-filter: var(--slice-overlay-blur, blur(14px) saturate(1.4));
+  backdrop-filter: var(--slice-overlay-blur, blur(14px) saturate(1.4));
+}
+
+slice-nav-bar[data-variant='floating'] .slice_nav_header {
+  width: auto;
+  max-width: min(1200px, calc(100% - 24px));
+  margin: 12px auto;
+  border: var(--slice-navbar-border-width) solid var(--slice-navbar-border);
+  border-radius: var(--slice-navbar-radius);
+}
+
+slice-nav-bar .direction-row-reverse {
   flex-direction: row-reverse;
 }
-.nav_bar_fixed {
-  z-index: 100;
-  width: 100%;
-  left: 0;
+
+/* -------------------------------------------------------- position, scroll */
+
+slice-nav-bar[data-position='sticky'] {
+  position: sticky;
   top: 0;
-  position: fixed;
-}
-.slice_nav_bar {
-  transition: transform 0.3s ease;
-  width: 100%;
-  justify-content: center;
-  display: flex;
-  align-items: center;
-  left: 0;
-  top: 0;
-}
-.nav_bar_menu {
-  width: 100%;
-  overflow-y: hidden;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  list-style: none;
-}
-.slice_nav_header .item {
-  cursor: pointer;
-  font-weight: bold;
-  text-decoration: none;
-  color: var(--primary-color-contrast);
-  border-radius: var(--border-radius-slice);
-}
-.anim-item {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  width: 0%;
-  height: 2.5px;
-  border-radius: 5px;
-  background-color: var(--primary-color-contrast);
-  transition: width 0.3s ease, left 0.3s ease;
-}
-.slice_nav_header li {
-  margin: 25px;
-  display: flex;
-  justify-content: center;
-  position: relative;
 }
 
-.slice_nav_header li:hover .anim-item {
-  width: 100%;
+/* Fixed: the bar is pinned; the host keeps its height in the page (spacer). */
+slice-nav-bar[data-position='fixed'] .slice_nav_header {
+  position: fixed;
+  top: 0;
   left: 0;
+  right: 0;
+  z-index: var(--slice-navbar-z);
 }
-.slice_nav_header .logo_container {
-  padding: 10px;
+
+slice-nav-bar[data-position='fixed'][data-variant='floating'] .slice_nav_header {
+  top: 12px;
+  margin: 0 auto;
 }
-.logo_container img {
+
+slice-nav-bar.nav_bar--spacer {
+  height: var(--slice-navbar-spacer);
+}
+
+slice-nav-bar[data-variant='floating'][data-position='sticky'] {
+  top: 0;
+}
+
+slice-nav-bar.nav_bar--hidden .slice_nav_header {
+  transform: translateY(calc(-100% - 16px));
+}
+
+/* ------------------------------------------------------------------- brand */
+
+slice-nav-bar .logo_container {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
+}
+
+slice-nav-bar .logo_container[hidden] {
+  display: none;
+}
+
+slice-nav-bar .logo_container:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid currentColor;
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+slice-nav-bar .logo_container img {
+  display: block;
+  max-width: 180px;
+  max-height: calc(var(--slice-navbar-height) - 20px);
   pointer-events: none;
   user-select: none;
-  max-height: 50px;
-  max-width: 200px;
-}
-.nav_bar_buttons {
-  justify-content: flex-end;
-  display: flex;
 }
 
-.mobile_menu_button,
-.mobile_close_menu {
-  visibility: hidden;
+slice-nav-bar .nav_bar_brand_text {
+  font-size: 1.1em;
+  font-weight: var(--slice-font-weight-bold, 700);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ links (desktop) */
+
+slice-nav-bar .slice_nav_bar {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+}
+
+/* On desktop the panel is just a row. */
+slice-nav-bar .nav_bar_panel {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+slice-nav-bar .nav_bar_panel_head {
+  display: none;
+}
+
+slice-nav-bar .nav_bar_menu_wrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+slice-nav-bar[data-align='center'] .nav_bar_menu_wrap {
+  justify-content: center;
+}
+
+slice-nav-bar[data-align='end'] .nav_bar_menu_wrap {
+  justify-content: flex-end;
+}
+
+slice-nav-bar .nav_bar_menu {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+slice-nav-bar .nav_bar_menu::-webkit-scrollbar {
+  display: none;
+}
+
+slice-nav-bar .nav_bar_item {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+slice-nav-bar .nav_bar_item .item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--slice-control-gap-sm, 0.375rem);
+  padding: 8px 12px;
+  border-radius: var(--slice-navbar-radius);
+  color: var(--slice-navbar-muted);
+  font-size: inherit;
+  font-weight: var(--slice-font-weight-semibold, 600);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+/* Link wraps its <a>: the host is just a box. */
+slice-nav-bar .nav_bar_item slice-link {
+  display: inline-flex;
+}
+
+slice-nav-bar .nav_bar_item slice-link .item {
+  color: var(--slice-navbar-muted);
+}
+
+slice-nav-bar .nav_bar_item .item:hover {
+  color: var(--slice-navbar-fg);
+  background-color: var(--slice-navbar-hover);
+}
+
+slice-nav-bar .nav_bar_item .item:focus-visible,
+slice-nav-bar .nav_bar_item .slice_dropdown:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-navbar-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+slice-nav-bar .nav_bar_item.is-active .item,
+slice-nav-bar .nav_bar_item.is-active slice-link .item {
+  color: var(--slice-navbar-accent);
+}
+
+/* The dropdown host carries .item for compatibility; its trigger does the work. */
+slice-nav-bar .nav_bar_item--dropdown slice-dropdown.item {
+  padding: 0;
+  background: none;
+}
+
+slice-nav-bar .nav_bar_item--dropdown .slice_dropdown {
+  min-height: 0;
+  font-size: inherit;
+  padding: 8px 12px;
+  border-radius: var(--slice-navbar-radius);
+  color: var(--slice-navbar-muted);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  opacity: 1;
+}
+
+slice-nav-bar .nav_bar_item--dropdown .slice_dropdown:hover,
+slice-nav-bar .nav_bar_item--dropdown slice-dropdown.slice_dropdown--open .slice_dropdown {
+  color: var(--slice-navbar-fg);
+  background-color: var(--slice-navbar-hover);
+  opacity: 1;
+}
+
+slice-nav-bar .nav_bar_item--dropdown.is-active .slice_dropdown {
+  color: var(--slice-navbar-accent);
+}
+
+/* -------------------------------------------------------------- indicator */
+
+slice-nav-bar .nav_bar_indicator {
   position: absolute;
-  right: 0px;
-  margin-right: 25px;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  height: 3px;
+  border-radius: 2px 2px 0 0;
+  background: var(--slice-navbar-accent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    width var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    opacity var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
-.mobile_close_menu {
-  top: 25px;
+
+/* Placed by Navbar.js: under the label (underline) or behind it (pill). */
+slice-nav-bar[data-indicator='pill'] .nav_bar_indicator {
+  border-radius: var(--slice-navbar-radius);
+  background: color-mix(in srgb, var(--slice-navbar-accent) 16%, transparent);
 }
-@media only screen and (max-width: 1020px) {
-  .slice_nav_bar {
-    z-index: 1;
-    list-style: none;
-    width: 100%;
-    height: 100%;
-    position: fixed;
-    top: 0;
-    left: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    background-color: var(--primary-color);
-    transform: translateX(100%);
-  }
-  .nav_bar_menu,
-  .nav_bar_buttons {
-    flex-direction: column;
-  }
-  .mobile_menu_button,
-  .mobile_close_menu {
-    visibility: visible;
+
+slice-nav-bar .nav_bar_indicator.is-visible {
+  opacity: 1;
+}
+
+slice-nav-bar[data-indicator='none'] .nav_bar_indicator {
+  display: none;
+}
+
+/* ----------------------------------------------------------------- actions */
+
+/* panelContent: only in the mobile panel, on the page's own surface so any
+   component inside it keeps its normal colours. */
+slice-nav-bar:not(.nav_bar--mobile) .nav_bar_panel_extra,
+slice-nav-bar .nav_bar_panel_extra[hidden] {
+  display: none;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_panel_extra {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 200px;
+  overflow: hidden;
+  border-radius: var(--slice-radius-lg, 12px);
+  background: var(--slice-surface, var(--primary-background-color, #ffffff));
+  color: var(--font-primary-color);
+}
+
+slice-nav-bar .nav_bar_buttons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--slice-control-gap-md, 0.5rem);
+}
+
+slice-nav-bar .nav_bar_buttons:empty {
+  display: none;
+}
+
+slice-nav-bar .nav_bar_buttons slice-button .slice_button_container {
+  padding: 0;
+}
+
+/* A button on the filled bar: the bar's contrast colour, so it never vanishes. */
+slice-nav-bar .nav_bar_button--on-filled .slice_button {
+  background-color: color-mix(in srgb, var(--primary-color-contrast) 16%, transparent);
+  border-color: transparent;
+  color: var(--primary-color-contrast);
+}
+
+slice-nav-bar .nav_bar_button--on-filled .slice_button:hover {
+  background-color: color-mix(in srgb, var(--primary-color-contrast) 26%, transparent);
+}
+
+/* --------------------------------------------------------------- hamburger */
+
+slice-nav-bar .mobile_menu_button {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--slice-radius-lg, 12px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+slice-nav-bar .direction-row-reverse .mobile_menu_button {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+slice-nav-bar .mobile_menu_button:hover {
+  background: var(--slice-navbar-hover);
+}
+
+slice-nav-bar .mobile_menu_button:focus-visible,
+slice-nav-bar .mobile_close_menu:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid currentColor;
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+slice-nav-bar .mobile_menu_button[hidden] {
+  display: none !important;
+}
+
+slice-nav-bar .nav_bar_burger {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 14px;
+}
+
+slice-nav-bar .nav_bar_burger span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    opacity var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    top var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-nav-bar .nav_bar_burger span:nth-child(1) { top: 0; }
+slice-nav-bar .nav_bar_burger span:nth-child(2) { top: 6px; }
+slice-nav-bar .nav_bar_burger span:nth-child(3) { top: 12px; }
+
+/* Open: the three bars fold into an X. */
+slice-nav-bar.nav_bar--open .nav_bar_burger span:nth-child(1) {
+  top: 6px;
+  transform: rotate(45deg);
+}
+
+slice-nav-bar.nav_bar--open .nav_bar_burger span:nth-child(2) {
+  opacity: 0;
+}
+
+slice-nav-bar.nav_bar--open .nav_bar_burger span:nth-child(3) {
+  top: 6px;
+  transform: rotate(-45deg);
+}
+
+slice-nav-bar .mobile_close_menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--slice-radius-lg, 12px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+slice-nav-bar .mobile_close_menu:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+slice-nav-bar .nav_bar_close_icon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+}
+
+slice-nav-bar .nav_bar_close_icon::before,
+slice-nav-bar .nav_bar_close_icon::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+
+slice-nav-bar .nav_bar_close_icon::after {
+  transform: rotate(-45deg);
+}
+
+/* -------------------------------------------------------------------- mobile
+   `.nav_bar--mobile` is set by Navbar.js from `breakpoint`. The <nav> becomes
+   the overlay (a popover while open): a dimmed layer holding the panel. */
+
+slice-nav-bar.nav_bar--mobile .mobile_menu_button {
+  display: inline-flex;
+}
+
+slice-nav-bar.nav_bar--mobile .slice_nav_bar {
+  /* Closed: out of the way (and, as a closed popover, display: none). */
+  position: fixed;
+  inset: 0;
+  z-index: var(--slice-navbar-menu-z);
+  display: none;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--slice-navbar-panel-fg);
+  background: transparent;
+  transition: background-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-nav-bar.nav_bar--mobile.nav_bar--open .slice_nav_bar {
+  display: block;
+}
+
+slice-nav-bar.nav_bar--mobile .slice_nav_bar.is-open {
+  background: var(--slice-navbar-scrim);
+}
+
+slice-nav-bar.nav_bar--mobile .slice_nav_bar::backdrop {
+  background: transparent;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_panel {
+  box-sizing: border-box;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--slice-control-gap-md, 0.5rem);
+  padding: var(--slice-surface-pad-sm, 0.75rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--slice-navbar-panel-bg);
+  color: var(--slice-navbar-panel-fg);
+  font-size: var(--slice-text-lg, 1rem);
+  box-shadow: var(--slice-shadow-lg, 0 20px 50px rgba(0, 0, 0, 0.3));
+  backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  -webkit-backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  transition:
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    opacity var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_panel_head {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_menu_wrap {
+  flex: none;
+  display: block;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_menu {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  overflow: visible;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_item .item,
+slice-nav-bar.nav_bar--mobile .nav_bar_item slice-link,
+slice-nav-bar.nav_bar--mobile .nav_bar_item slice-dropdown,
+slice-nav-bar.nav_bar--mobile .nav_bar_item--dropdown .slice_dropdown {
+  display: flex;
+  width: 100%;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_item .item,
+slice-nav-bar.nav_bar--mobile .nav_bar_item--dropdown .slice_dropdown {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  min-height: 48px;
+  padding: 12px 14px;
+  border-radius: var(--slice-radius-lg, 12px);
+  color: var(--slice-navbar-panel-fg);
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_item--dropdown slice-dropdown.item {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_item--dropdown .slice_dropdown_caret {
+  margin-left: auto;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_item .item:hover,
+slice-nav-bar.nav_bar--mobile .nav_bar_item--dropdown .slice_dropdown:hover {
+  color: var(--slice-navbar-panel-fg);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+/* The current page in the panel: full colour and weight, the others quieter.
+   No tinted card and no side stripe — the contrast is the mark. */
+slice-nav-bar.nav_bar--mobile .nav_bar_item .item,
+slice-nav-bar.nav_bar--mobile .nav_bar_item slice-link .item,
+slice-nav-bar.nav_bar--mobile .nav_bar_item--dropdown .slice_dropdown {
+  color: color-mix(in srgb, var(--slice-navbar-panel-fg) 72%, transparent);
+  font-weight: var(--slice-font-weight-medium, 500);
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_item.is-active > .item,
+slice-nav-bar.nav_bar--mobile .nav_bar_item.is-active slice-link .item,
+slice-nav-bar.nav_bar--mobile .nav_bar_item--dropdown.is-active .slice_dropdown {
+  color: var(--slice-navbar-panel-accent);
+  font-weight: var(--slice-font-weight-bold, 700);
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_indicator {
+  display: none;
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_buttons {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--slice-control-gap-md, 0.5rem);
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: var(--slice-navbar-border-width) solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+slice-nav-bar.nav_bar--mobile .nav_bar_buttons slice-button,
+slice-nav-bar.nav_bar--mobile .nav_bar_buttons .slice_button {
+  width: 100%;
+}
+
+/* drawer: a panel from the side the hamburger is on. */
+slice-nav-bar.nav_bar--mobile[data-mobile-menu='drawer'] .nav_bar_panel {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(340px, 86vw);
+  transform: translateX(100%);
+}
+
+slice-nav-bar.nav_bar--mobile[data-mobile-menu='drawer'] .direction-row-reverse .nav_bar_panel {
+  right: auto;
+  left: 0;
+  transform: translateX(-100%);
+}
+
+/* fullscreen: the whole screen. */
+slice-nav-bar.nav_bar--mobile[data-mobile-menu='fullscreen'] .nav_bar_panel {
+  inset: 0;
+  padding: 16px 20px 24px;
+  box-shadow: none;
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+/* sheet: hangs from the bottom edge of the bar, which stays visible. */
+slice-nav-bar.nav_bar--mobile[data-mobile-menu='sheet'] .slice_nav_bar {
+  top: var(--slice-navbar-sheet-top);
+}
+
+slice-nav-bar.nav_bar--mobile[data-mobile-menu='sheet'] .nav_bar_panel {
+  top: 0;
+  left: 0;
+  right: 0;
+  max-height: min(80vh, calc(100% - 40px));
+  border-radius: 0 0 var(--slice-radius-xl, 16px) var(--slice-radius-xl, 16px);
+  opacity: 0;
+  transform: translateY(-12px);
+}
+
+slice-nav-bar.nav_bar--mobile[data-mobile-menu='sheet'] .nav_bar_panel_head {
+  display: none;
+}
+
+slice-nav-bar.nav_bar--mobile .slice_nav_bar.is-open .nav_bar_panel {
+  opacity: 1;
+  transform: none;
+}
+
+/* Motion is decorative: never animate when the user asked to reduce it. */
+@media (prefers-reduced-motion: reduce) {
+  slice-nav-bar .slice_nav_header,
+  slice-nav-bar .nav_bar_indicator,
+  slice-nav-bar .nav_bar_burger span,
+  slice-nav-bar .nav_bar_item .item,
+  slice-nav-bar.nav_bar--mobile .slice_nav_bar,
+  slice-nav-bar.nav_bar--mobile .nav_bar_panel {
+    transition: none;
   }
 }

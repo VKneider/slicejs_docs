@@ -199,15 +199,19 @@ if (slice.events.hasSubscribers("cart:updated")) {
 
 ## Generated documentation
 `slice docs generate events` writes a committed event catalog under `docs/events/`: a summary
-index, one page per namespace, a Mermaid diagram and a self-contained HTML diagram. It uses the same
-static graph as the debugger Registry tab and excludes specs/tests/generated files. Run
-`slice docs check events` in CI. Event names must be `namespace:action`. See
-[Documentation & AGENTS.md](/Documentation/Documentation-System).
+index, one page per namespace, a Mermaid diagram (`diagram.mmd`) and an offline interactive HTML
+explorer (`diagram.html`) powered by Slice's zero-dependency Sugiyama orthogonal layout engine with
+visual presets and one-click export (Draw.io, Excalidraw, SVG, PNG, D2, Mermaid, JSON). You can
+also export event flows on demand with `slice diagram --events` (optionally scoped by
+`--namespace`). It uses the same static graph as the debugger Registry tab and excludes
+specs/tests/generated files. Run `slice docs check events` in CI. Event names must be
+`namespace:action`. See [Documentation & AGENTS.md](/Documentation/Documentation-System) and
+[`slice diagram`](/Documentation/CLI#diagram).
 
 ## Debugger panel
 The panel has three tabs:
 
-- **Subscribers** — every event with its subscriber count, an **emit counter** (⚡), the
+- **Subscribers** — every event with its subscriber count, an **emit counter**, the
   **emitters** that fired it this session, and expandable subscriber details (component name,
   `sliceId`, and a `once` badge for one-time listeners).
 - **Registry** — the declared catalog grouped by namespace, with payload shapes and the static

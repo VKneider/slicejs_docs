@@ -54,7 +54,7 @@ await grid.setItem(card2);
             for (let i = 1; i <= 3; i++) {
                const card = document.createElement("div");
                card.style.cssText = `background-color: var(--${i === 1 ? 'primary' : i === 2 ? 'secondary' : 'success'}-color); padding: 20px; border-radius: 8px; color: white; text-align: center; min-height: 120px; display: flex; flex-direction: column; justify-content: center;`;
-               card.innerHTML = `<div style="font-size: 2em; margin-bottom: 10px;">${i === 1 ? '📊' : i === 2 ? '📈' : '📉'}</div><p style="margin: 0; color: white; font-weight: bold;">Metric ${i}</p>`;
+               card.innerHTML = `<div style="font-size: 1.5em; font-weight: 700; margin-bottom: 8px; font-variant-numeric: tabular-nums;">0${i}</div><p style="margin: 0; color: white; font-weight: bold;">Metric ${i}</p>`;
                await grid.setItem(card);
             }
 
@@ -130,7 +130,7 @@ const grid = await slice.build("Grid", {
             // Info adicional
             const info = document.createElement("div");
             info.style.cssText = "margin-top: 15px; padding: 10px; background-color: var(--tertiary-background-color); border-radius: 4px; text-align: center;";
-            info.innerHTML = `<p style="margin: 0; color: var(--font-secondary-color); font-size: 0.85em;">📱 Current: ${window.innerWidth > 770 ? '4 columns (Desktop)' : '2 columns (Mobile)'}</p>`;
+            info.innerHTML = `<p style="margin: 0; color: var(--font-secondary-color); font-size: 0.85em;">Current viewport: ${window.innerWidth > 770 ? '4 columns (Desktop)' : '2 columns (Mobile)'}</p>`;
             
             const container = document.createElement("div");
             container.appendChild(grid);

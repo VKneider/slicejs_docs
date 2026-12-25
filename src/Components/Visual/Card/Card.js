@@ -1,4 +1,4 @@
-import { applySize, SIZE_VALUES } from '../../shared/props.js';
+import { applySize } from '../../shared/props.js';
 // A Card is one thing — a product, a person, a file, a project, a metric —
 // usually shown among others like it in a grid or a list. It sums the thing up
 // and, when it can be opened, leads to it.
@@ -47,7 +47,7 @@ export default class Card extends HTMLElement {
       // 'New', 12, or Badge props: { label, value, tone, variant, icon, dot }.
       badge: { type: 'any', default: null },
       actions: { type: 'array', default: [] },
-      actionsAlign: { type: 'string', default: 'start', allowedValues: ALIGNS },
+      actionsAlign: { type: 'string', default: 'start', allowedValues: ['start', 'end', 'between', 'stretch'] },
       href: { type: 'string', default: '' },
       target: { type: 'string', default: '' },
       onClick: { type: 'function', default: null },
@@ -56,9 +56,9 @@ export default class Card extends HTMLElement {
       onSelect: { type: 'function', default: null },
       disabled: { type: 'boolean', default: false },
       loading: { type: 'boolean', default: false },
-      variant: { type: 'string', default: 'outlined', allowedValues: [...VARIANTS, ...Object.keys(VARIANT_ALIASES)] },
-      size: { type: 'string', default: 'md', allowedValues: SIZE_VALUES },
-      layout: { type: 'string', default: 'vertical', allowedValues: LAYOUTS },
+      variant: { type: 'string', default: 'outlined', allowedValues: ['outlined', 'elevated', 'filled', 'ghost', 'default', 'minimal'] },
+      size: { type: 'string', default: 'md', allowedValues: ['sm', 'md', 'lg'] },
+      layout: { type: 'string', default: 'vertical', allowedValues: ['vertical', 'horizontal'] },
       // Lift on hover when the card can be opened. false keeps it still.
       interactive: { type: 'boolean', default: true },
       headingLevel: { type: 'number', default: 3 },

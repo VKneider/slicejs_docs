@@ -2,24 +2,34 @@
 
    The label floats like Input's: inside the field while it is empty, above it
    once there is a value, a search or an open list. Variants share Button's
-   names (outlined / filled / ghost) because they mean the same thing here.
-   Sizes are implemented locally, like the other controls: the shared scale.css
-   is a shelved prototype no application loads. */
+   names (outlined / filled / ghost) because they mean the same thing here. */
 
 slice-select {
-  --select-height: 42px;
-  --select-pad-x: 12px;
-  --select-font-size: 14px;
-  --select-radius: var(--border-radius-slice, 10px);
-  --select-row-height: 38px;
-  --select-border: var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color) 18%, transparent));
-  --select-bg: var(--slice-surface-raised, var(--primary-background-color));
-  --select-accent: var(--primary-color);
-  --select-danger: var(--danger-color, #dc2626);
+  --slice-select-height: var(--select-height, var(--slice-control-height-md, 2.5rem));
+  --slice-select-pad-x: var(--select-pad-x, var(--slice-control-px-md, 0.75rem));
+  --slice-select-gap: var(--slice-control-gap-md, 0.5rem);
+  --slice-select-font-size: var(--select-font-size, var(--slice-control-font-md, 0.875rem));
+  --slice-select-font-family: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-select-radius: var(--select-radius, var(--slice-field-radius, var(--slice-radius-md, var(--border-radius-slice, 8px))));
+  --slice-select-bg: var(--select-bg, var(--slice-field-bg, var(--slice-surface-raised, var(--primary-background-color))));
+  --slice-select-border-width: var(--slice-field-border-width, var(--slice-border-width, var(--slice-border, 1px)));
+  --slice-select-border-color: var(--select-border, var(--slice-field-border-color, var(--slice-border-color, var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color) 18%, transparent)))));
+  --slice-select-border-hover: var(--slice-field-border-hover, color-mix(in srgb, var(--slice-select-accent) 45%, var(--slice-select-border-color)));
+  --slice-select-border-focus: var(--slice-field-border-focus, var(--slice-focus-ring-color, var(--slice-select-accent)));
+  --slice-select-shadow: var(--slice-field-shadow, none);
+  --slice-select-focus-shadow: var(--slice-field-focus-shadow, var(--slice-focus-shadow, 0 0 0 3px color-mix(in srgb, var(--slice-select-accent) 22%, transparent)));
+  --slice-select-accent: var(--select-accent, var(--primary-color));
+  --slice-select-danger: var(--select-danger, var(--danger-color, #dc2626));
+  --slice-select-row-height: var(--select-row-height, 38px);
+  --slice-select-menu-bg: var(--slice-overlay-bg, var(--slice-surface-raised, var(--primary-background-color)));
+  --slice-select-menu-border-width: var(--slice-overlay-border-width, var(--slice-border-width, var(--slice-border, 1px)));
+  --slice-select-menu-border-color: var(--slice-overlay-border-color, var(--slice-border-color, var(--slice-border-raised, rgba(0, 0, 0, 0.12))));
+  --slice-select-menu-radius: var(--slice-overlay-radius, var(--slice-radius-lg, 12px));
+  --slice-select-menu-shadow: var(--slice-overlay-shadow, var(--slice-shadow-md, 0 10px 28px rgba(0, 0, 0, 0.18)));
 
   display: block;
-  font-family: var(--font-family);
-  font-size: var(--select-font-size);
+  font-family: var(--slice-select-font-family);
+  font-size: max(var(--slice-select-font-size), var(--slice-field-font-min, 0px));
 }
 
 slice-select[hidden] {
@@ -27,26 +37,30 @@ slice-select[hidden] {
 }
 
 slice-select[data-size='sm'] {
-  --select-height: 32px;
-  --select-pad-x: 10px;
-  --select-font-size: 13px;
-  --select-radius: calc(var(--border-radius-slice, 10px) * 0.8);
+  --slice-select-height: var(--select-height, var(--slice-control-height-sm, 2rem));
+  --slice-select-pad-x: var(--select-pad-x, var(--slice-control-px-sm, 0.625rem));
+  --slice-select-gap: var(--slice-control-gap-sm, 0.375rem);
+  --slice-select-font-size: var(--select-font-size, var(--slice-control-font-sm, 0.8125rem));
+  --slice-select-radius: var(--select-radius, calc(var(--slice-field-radius, var(--slice-radius-md, var(--border-radius-slice, 8px))) * 0.75));
 }
 
 slice-select[data-size='lg'] {
-  --select-height: 50px;
-  --select-pad-x: 14px;
-  --select-font-size: 16px;
+  --slice-select-height: var(--select-height, var(--slice-control-height-lg, 3rem));
+  --slice-select-pad-x: var(--select-pad-x, var(--slice-control-px-lg, 1rem));
+  --slice-select-gap: var(--slice-control-gap-lg, 0.625rem);
+  --slice-select-font-size: var(--select-font-size, var(--slice-control-font-lg, 1rem));
 }
 
 slice-select[data-variant='filled'] {
-  --select-bg: color-mix(in srgb, var(--primary-color) 7%, var(--primary-background-color));
-  --select-border: transparent;
+  --slice-select-bg: color-mix(in srgb, var(--primary-color) 7%, var(--primary-background-color));
+  --slice-select-border-color: transparent;
+  --slice-select-shadow: none;
 }
 
 slice-select[data-variant='ghost'] {
-  --select-bg: transparent;
-  --select-border: transparent;
+  --slice-select-bg: transparent;
+  --slice-select-border-color: transparent;
+  --slice-select-shadow: none;
 }
 
 slice-select .slice_select_dropdown {
@@ -59,7 +73,7 @@ slice-select .slice_select_dropdown {
 /* A label floats ABOVE the field: leave it room so it never sits on what is
    above the Select. */
 slice-select .slice_select_dropdown:has(.slice_select_label:not([hidden])) {
-  padding-top: calc(var(--select-font-size) * 1.05);
+  padding-top: calc(var(--slice-select-font-size) * 1.05);
 }
 
 /* ------------------------------------------------------------------ field */
@@ -68,50 +82,65 @@ slice-select .slice_select_container {
   box-sizing: border-box;
   position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 4px 6px;
-  min-height: var(--select-height);
-  padding: 4px var(--select-pad-x);
-  border: var(--slice-border, 1px) solid var(--select-border);
-  border-radius: var(--select-radius);
-  background-color: var(--select-bg);
+  gap: 4px var(--slice-select-gap);
+  height: var(--slice-select-height);
+  padding: 0 var(--slice-select-pad-x);
+  border: var(--slice-select-border-width) solid var(--slice-select-border-color);
+  border-radius: var(--slice-select-radius);
+  background-color: var(--slice-select-bg);
+  box-shadow: var(--slice-select-shadow);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
   color: var(--font-primary-color);
   cursor: pointer;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    box-shadow var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+/* Multiple mode grows vertically as chips wrap, while matching the exact
+   single-line height when empty or on one row. */
+slice-select.slice_select--multiple .slice_select_container {
+  flex-wrap: wrap;
+  height: auto;
+  min-height: var(--slice-select-height);
+  padding: 4px var(--slice-select-pad-x);
 }
 
 slice-select .slice_select_container:hover {
-  border-color: color-mix(in srgb, var(--select-accent) 45%, var(--select-border));
+  border-color: var(--slice-select-border-hover);
 }
 
 slice-select[data-variant='ghost'] .slice_select_container:hover {
-  background-color: color-mix(in srgb, var(--select-accent) 7%, transparent);
+  background-color: color-mix(in srgb, var(--slice-select-accent) 7%, transparent);
 }
 
 slice-select .slice_select_container:focus-within,
 slice-select.slice_select--open .slice_select_container {
-  border-color: var(--select-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--select-accent) 22%, transparent);
+  border-color: var(--slice-select-border-focus);
+  box-shadow: var(--slice-select-focus-shadow);
 }
 
 slice-select.slice_select--invalid .slice_select_container {
-  border-color: var(--select-danger);
+  border-color: var(--slice-select-danger);
 }
 
 slice-select.slice_select--invalid .slice_select_container:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--select-danger) 22%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slice-select-danger) 22%, transparent);
 }
 
 slice-select.slice_select--disabled .slice_select_container {
-  opacity: 0.55;
+  opacity: var(--slice-disabled-opacity, 0.55);
   cursor: not-allowed;
 }
 
 slice-select .slice_select {
   flex: 1 1 60px;
   min-width: 40px;
-  height: calc(var(--select-height) - 10px);
+  height: 100%;
   margin: 0;
   padding: 0;
   border: 0;
@@ -121,6 +150,10 @@ slice-select .slice_select {
   font: inherit;
   text-overflow: ellipsis;
   cursor: inherit;
+}
+
+slice-select.slice_select--multiple .slice_select {
+  height: calc(var(--slice-select-height) - 8px - 2 * var(--slice-select-border-width));
 }
 
 slice-select.slice_select--searchable.slice_select--open .slice_select {
@@ -135,11 +168,11 @@ slice-select .slice_select::placeholder {
 /* The floating label. */
 slice-select .slice_select_label {
   position: absolute;
-  top: calc(var(--select-height) / 2);
-  left: var(--select-pad-x);
-  max-width: calc(100% - 2 * var(--select-pad-x) - 40px);
+  top: calc(var(--slice-select-height) / 2);
+  left: var(--slice-select-pad-x);
+  max-width: calc(100% - 2 * var(--slice-select-pad-x) - 40px);
   overflow: hidden;
-  color: var(--font-secondary-color, var(--select-accent));
+  color: var(--font-secondary-color, var(--slice-select-accent));
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
@@ -147,7 +180,9 @@ slice-select .slice_select_label {
   transform-origin: left center;
   /* transform only: an opacity tween would print the label and the
      placeholder over each other for the length of the fade. */
-  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.15s ease;
+  transition:
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-select .slice_select_label[hidden] {
@@ -155,17 +190,17 @@ slice-select .slice_select_label[hidden] {
 }
 
 slice-select .slice_select_label.slice_select_value {
-  transform: translateY(calc(-50% - var(--select-height) / 2 - 0.9em)) scale(0.82);
-  color: var(--select-accent);
+  transform: translateY(calc(-50% - var(--slice-select-height) / 2 - 0.9em)) scale(0.82);
+  color: var(--slice-select-accent);
 }
 
 slice-select.slice_select--invalid .slice_select_label.slice_select_value {
-  color: var(--select-danger);
+  color: var(--slice-select-danger);
 }
 
 slice-select.slice_select--required .slice_select_label::after {
   content: ' *';
-  color: var(--select-danger);
+  color: var(--slice-select-danger);
 }
 
 /* Chips (multiple). */
@@ -178,15 +213,15 @@ slice-select .slice_select_chip {
   align-items: center;
   gap: 4px;
   max-width: 100%;
-  height: calc(var(--select-height) - 16px);
-  min-height: 22px;
+  height: calc(var(--slice-select-height) - 14px - 2 * var(--slice-select-border-width));
+  min-height: 20px;
   padding: 0 4px 0 9px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--select-accent) 14%, transparent);
-  color: var(--select-accent);
+  border-radius: var(--slice-radius-full, 9999px);
+  background: color-mix(in srgb, var(--slice-select-accent) 14%, transparent);
+  color: var(--slice-select-accent);
   font-size: 0.88em;
-  font-weight: 600;
-  animation: slice-select-chip-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  animation: slice-select-chip-in var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-select .slice_select_chip_label {
@@ -206,14 +241,20 @@ slice-select .slice_select_clear {
   height: 18px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--slice-radius-full, 9999px);
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
 
 slice-select .slice_select_chip_remove:hover {
-  background: color-mix(in srgb, var(--select-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--slice-select-accent) 22%, transparent);
+}
+
+slice-select .slice_select_chip_remove:focus-visible,
+slice-select .slice_select_clear:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-select-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
 }
 
 /* A drawn ✕. */
@@ -257,10 +298,12 @@ slice-select .slice_select_caret {
   width: 7px;
   height: 7px;
   margin: -3px 3px 0 4px;
-  border-right: 1.5px solid var(--select-accent);
-  border-bottom: 1.5px solid var(--select-accent);
+  border-right: 1.5px solid var(--slice-select-accent);
+  border-bottom: 1.5px solid var(--slice-select-accent);
   transform: rotate(45deg);
-  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.22s ease;
+  transition:
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    margin var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-select.slice_select--open .slice_select_caret {
@@ -272,9 +315,9 @@ slice-select.slice_select--open .slice_select_caret {
 
 slice-select .slice_select_message {
   margin-top: 5px;
-  padding: 0 var(--select-pad-x);
+  padding: 0 var(--slice-select-pad-x);
   color: var(--font-secondary-color, currentColor);
-  font-size: 12px;
+  font-size: var(--slice-text-xs, 0.75rem);
   line-height: 1.35;
 }
 
@@ -283,7 +326,7 @@ slice-select .slice_select_message[hidden] {
 }
 
 slice-select .slice_select_message--error {
-  color: var(--select-danger);
+  color: var(--slice-select-danger);
 }
 
 /* ------------------------------------------------------------------- menu
@@ -294,7 +337,7 @@ slice-select .slice_select_menu {
   box-sizing: border-box;
   position: fixed;
   inset: auto;
-  z-index: 1000;
+  z-index: var(--slice-z-dropdown, 1000);
   display: none;
   min-width: var(--select-anchor-width, 200px);
   max-width: min(480px, calc(100vw - 16px));
@@ -305,15 +348,19 @@ slice-select .slice_select_menu {
   overflow-y: auto;
   overscroll-behavior: contain;
   color: var(--font-primary-color);
-  font-family: var(--font-family);
-  font-size: var(--select-font-size);
-  background-color: var(--slice-surface-raised, var(--primary-background-color));
-  border: var(--slice-border, 1px) solid var(--slice-border-raised, rgba(0, 0, 0, 0.12));
-  border-radius: var(--select-radius);
-  box-shadow: var(--slice-shadow-md, 0 10px 28px rgba(0, 0, 0, 0.18));
+  font-family: var(--slice-select-font-family);
+  font-size: var(--slice-select-font-size);
+  background-color: var(--slice-select-menu-bg);
+  border: var(--slice-select-menu-border-width) solid var(--slice-select-menu-border-color);
+  border-radius: var(--slice-select-menu-radius);
+  box-shadow: var(--slice-select-menu-shadow);
+  backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  -webkit-backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
   opacity: 0;
   transform: translateY(-4px);
-  transition: opacity 0.14s ease, transform 0.14s ease;
+  transition:
+    opacity var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    transform var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-select .slice_select_menu.menu_open {
@@ -338,8 +385,8 @@ slice-select .slice_select_menu::-webkit-scrollbar {
 }
 
 slice-select .slice_select_menu::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--select-accent) 35%, transparent);
-  border-radius: 999px;
+  background: color-mix(in srgb, var(--slice-select-accent) 35%, transparent);
+  border-radius: var(--slice-radius-full, 9999px);
 }
 
 slice-select .slice_select_option {
@@ -347,28 +394,28 @@ slice-select .slice_select_option {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: var(--select-row-height);
+  min-height: var(--slice-select-row-height);
   padding: 6px 10px;
-  border-radius: calc(var(--select-radius) * 0.7);
+  border-radius: var(--slice-radius-sm, 6px);
   cursor: pointer;
   user-select: none;
 }
 
 slice-select .slice_select_menu--virtual .slice_select_option {
-  height: var(--select-row-height);
+  height: var(--slice-select-row-height);
 }
 
 slice-select .slice_select_option.highlighted {
-  background-color: color-mix(in srgb, var(--select-accent) 12%, transparent);
+  background-color: color-mix(in srgb, var(--slice-select-accent) 12%, transparent);
 }
 
 slice-select .slice_select_option[aria-selected='true'] {
-  color: var(--select-accent);
-  font-weight: 600;
+  color: var(--slice-select-accent);
+  font-weight: var(--slice-font-weight-semibold, 600);
 }
 
 slice-select .slice_select_option[aria-disabled='true'] {
-  opacity: 0.45;
+  opacity: var(--slice-disabled-opacity, 0.55);
   cursor: default;
 }
 
@@ -391,8 +438,8 @@ slice-select .slice_select_option_label {
 
 slice-select .slice_select_option_label mark {
   padding: 0 1px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--select-accent) 24%, transparent);
+  border-radius: var(--slice-radius-xs, 4px);
+  background: color-mix(in srgb, var(--slice-select-accent) 24%, transparent);
   color: inherit;
 }
 
@@ -422,8 +469,8 @@ slice-select:not(.slice_select--multiple) .slice_select_option[aria-selected='tr
   width: 5px;
   height: 10px;
   margin: 0 3px 3px auto;
-  border-right: 2px solid var(--select-accent);
-  border-bottom: 2px solid var(--select-accent);
+  border-right: 2px solid var(--slice-select-accent);
+  border-bottom: 2px solid var(--slice-select-accent);
   transform: rotate(45deg);
 }
 
@@ -435,15 +482,17 @@ slice-select .slice_select_check {
   width: 16px;
   height: 16px;
   border: 1.5px solid color-mix(in srgb, var(--font-primary-color) 45%, transparent);
-  border-radius: 4px;
+  border-radius: var(--slice-radius-xs, 4px);
   background: var(--primary-background-color);
-  transition: background-color 0.12s ease, border-color 0.12s ease;
+  transition:
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-select .slice_select_option[aria-selected='true'] .slice_select_check,
 slice-select .slice_select_option.is-mixed .slice_select_check {
-  border-color: var(--select-accent);
-  background: var(--select-accent);
+  border-color: var(--slice-select-accent);
+  background: var(--slice-select-accent);
 }
 
 slice-select .slice_select_option[aria-selected='true'] .slice_select_check::after {
@@ -470,12 +519,12 @@ slice-select .slice_select_option.is-mixed .slice_select_check::after {
 
 slice-select .slice_select_option--all {
   margin-bottom: 2px;
-  border-bottom: 1px solid var(--slice-border-raised, rgba(0, 0, 0, 0.1));
-  border-radius: calc(var(--select-radius) * 0.7) calc(var(--select-radius) * 0.7) 0 0;
+  border-bottom: 1px solid var(--slice-border-color-subtle, var(--slice-border-raised, rgba(0, 0, 0, 0.1)));
+  border-radius: var(--slice-radius-sm, 6px) var(--slice-radius-sm, 6px) 0 0;
 }
 
 slice-select .slice_select_option--create {
-  color: var(--select-accent);
+  color: var(--slice-select-accent);
 }
 
 slice-select .slice_select_option--create::before {
@@ -486,21 +535,21 @@ slice-select .slice_select_option--create::before {
   justify-content: center;
   width: 18px;
   font-size: 1.2em;
-  font-weight: 600;
+  font-weight: var(--slice-font-weight-semibold, 600);
 }
 
 slice-select .slice_select_group {
   padding: 10px 10px 4px;
   color: var(--font-secondary-color, currentColor);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: var(--slice-font-weight-semibold, 600);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 slice-select .slice_select_menu--virtual .slice_select_group {
   box-sizing: border-box;
-  height: var(--select-row-height);
+  height: var(--slice-select-row-height);
   display: flex;
   align-items: flex-end;
 }
@@ -517,8 +566,8 @@ slice-select .slice_select_loading::before {
   content: '';
   width: 12px;
   height: 12px;
-  border: 2px solid color-mix(in srgb, var(--select-accent) 30%, transparent);
-  border-top-color: var(--select-accent);
+  border: 2px solid color-mix(in srgb, var(--slice-select-accent) 30%, transparent);
+  border-top-color: var(--slice-select-accent);
   border-radius: 50%;
   animation: slice-select-spin 0.7s linear infinite;
 }
@@ -536,9 +585,26 @@ slice-select .slice_select_loading::before {
   }
 }
 
+/* Touch / coarse pointer: iOS 16px floor + 44px touch targets. */
 @media (pointer: coarse) {
+  slice-select {
+    --slice-field-font-min: 1rem;
+  }
+
   slice-select .slice_select_option {
-    min-height: max(var(--select-row-height), 42px);
+    min-height: max(var(--slice-select-row-height), var(--slice-touch-target, 44px));
+  }
+
+  slice-select .slice_select_clear {
+    min-width: var(--slice-touch-target, 44px);
+    min-height: var(--slice-touch-target, 44px);
+    margin: -6px -8px -6px auto;
+  }
+
+  slice-select .slice_select_chip_remove {
+    min-width: var(--slice-touch-target, 44px);
+    min-height: var(--slice-touch-target, 44px);
+    margin: -12px -12px -12px -6px;
   }
 }
 

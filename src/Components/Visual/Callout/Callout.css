@@ -5,11 +5,17 @@ slice-callout {
   --slice-callout-color: var(--primary-color, #7c3aed);
   --slice-callout-ink: var(--primary-color-readable, color-mix(in srgb, var(--primary-color, #7c3aed) 88%, #000));
   --slice-callout-tint: 8%;
+  --slice-callout-bg: var(--slice-surface, var(--primary-background-color, #fff));
+  --slice-callout-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-callout-border-color: var(--slice-border-color, var(--slice-border-raised, transparent));
   --slice-callout-bar: 4px;
-  --slice-callout-radius: 10px;
-  --slice-callout-pad-y: 14px;
-  --slice-callout-pad-x: 16px;
-  --slice-callout-gap: 12px;
+  --slice-callout-radius: var(--slice-radius-lg, 12px);
+  --slice-callout-pad-y: var(--slice-surface-pad-sm, 12px);
+  --slice-callout-pad-x: var(--slice-surface-pad-md, 16px);
+  --slice-callout-gap: var(--slice-surface-pad-sm, 12px);
+  --slice-callout-font-family: var(--slice-font-sans, var(--font-family, inherit));
+  --slice-callout-title-font: var(--slice-font-display, var(--slice-font-sans, inherit));
+  --slice-callout-font-size: var(--slice-text-md, 0.875rem);
 
   display: block;
   /* A content block takes its row, also inside a flex or grid parent (and a container
@@ -19,7 +25,7 @@ slice-callout {
   max-width: 100%;
   min-width: 0;
   margin: 0;
-  font-family: var(--font-family, inherit);
+  font-family: var(--slice-callout-font-family);
 }
 
 slice-callout[hidden] {
@@ -27,10 +33,12 @@ slice-callout[hidden] {
 }
 
 slice-callout[data-size='sm'] {
-  --slice-callout-pad-y: 10px;
-  --slice-callout-pad-x: 12px;
-  --slice-callout-gap: 10px;
+  --slice-callout-pad-y: 8px;
+  --slice-callout-pad-x: var(--slice-surface-pad-sm, 12px);
+  --slice-callout-gap: var(--slice-control-gap-lg, 10px);
   --slice-callout-bar: 3px;
+  --slice-callout-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
+  --slice-callout-font-size: var(--slice-text-sm, 0.8125rem);
 }
 
 slice-callout[data-tone='neutral'] {
@@ -70,34 +78,50 @@ slice-callout .slice-callout__box {
   gap: var(--slice-callout-gap);
   box-sizing: border-box;
   padding: var(--slice-callout-pad-y) var(--slice-callout-pad-x);
-  border: 1px solid transparent;
+  border: var(--slice-callout-border-width) solid var(--slice-callout-border-color);
   border-inline-start: var(--slice-callout-bar) solid var(--slice-callout-color);
   border-radius: var(--slice-callout-radius);
+  box-shadow: var(--slice-shadow-xs, none);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
   color: var(--font-primary-color, #1d1b29);
-  font-size: 0.95rem;
+  font-size: var(--slice-callout-font-size);
   line-height: 1.55;
-}
-
-slice-callout[data-size='sm'] .slice-callout__box {
-  font-size: 0.875rem;
+  transition:
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 /* soft (default): a tint of the tone and its bar. */
+slice-callout[data-variant='soft'] {
+  --slice-callout-border-color: transparent;
+}
+
 slice-callout[data-variant='soft'] .slice-callout__box {
-  background: color-mix(in srgb, var(--slice-callout-color) var(--slice-callout-tint), var(--primary-background-color, #fff));
+  background: color-mix(in srgb, var(--slice-callout-color) var(--slice-callout-tint), var(--slice-callout-bg));
 }
 
 /* outlined: the page background, a hairline of the tone all around. */
+slice-callout[data-variant='outlined'] {
+  --slice-callout-border-color: color-mix(in srgb, var(--slice-callout-color) 40%, transparent);
+}
+
 slice-callout[data-variant='outlined'] .slice-callout__box {
-  background: var(--primary-background-color, #fff);
-  border-color: color-mix(in srgb, var(--slice-callout-color) 40%, transparent);
+  background: var(--slice-callout-bg);
   border-inline-start-color: var(--slice-callout-color);
 }
 
 /* ghost: only the bar, for long texts where boxes would be too much. */
+slice-callout[data-variant='ghost'] {
+  --slice-callout-border-color: transparent;
+}
+
 slice-callout[data-variant='ghost'] .slice-callout__box {
   background: transparent;
   border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   padding-block: 2px;
 }
 
@@ -125,7 +149,8 @@ slice-callout .slice-callout__body {
 
 slice-callout .slice-callout__title {
   margin: 0;
-  font-weight: 650;
+  font-family: var(--slice-callout-title-font);
+  font-weight: var(--slice-font-weight-semibold, 600);
   color: var(--slice-callout-ink);
 }
 
@@ -136,7 +161,7 @@ slice-callout .slice-callout__paragraph {
 
 slice-callout .slice-callout__content {
   display: grid;
-  gap: 8px;
+  gap: var(--slice-control-gap-md, 8px);
   min-width: 0;
 }
 
@@ -153,6 +178,13 @@ slice-callout .slice-callout__text a {
   text-underline-offset: 2px;
 }
 
+slice-callout .slice-callout__content a:focus-visible,
+slice-callout .slice-callout__text a:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-callout-ink));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+  border-radius: var(--slice-radius-xs, 4px);
+}
+
 /* The content box spaces its children with `gap`; page margins on paragraphs and lists
    would double it. */
 slice-callout .slice-callout__content > :is(p, ul, ol, pre, blockquote, figure) {
@@ -164,14 +196,20 @@ slice-callout .slice-callout__content > :is(ul, ol) {
 }
 
 slice-callout .slice-callout__content code {
-  font-family: var(--font-family-code, ui-monospace, monospace);
+  font-family: var(--slice-font-mono, var(--font-family-code, ui-monospace, monospace));
   font-size: 0.9em;
   padding: 0.1em 0.35em;
-  border-radius: 5px;
+  border-radius: var(--slice-radius-xs, 4px);
   background: color-mix(in srgb, var(--slice-callout-color) 12%, transparent);
 }
 
 /* Controls in the content keep their own width (a grid would stretch them). */
 slice-callout .slice-callout__content > :is(slice-button, slice-badge, slice-chip, slice-link, a, button) {
   justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  slice-callout .slice-callout__box {
+    transition: none;
+  }
 }

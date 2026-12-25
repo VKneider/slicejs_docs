@@ -1,13 +1,13 @@
 slice-mainmenu {
   position: sticky;
-  top: var(--docs-navbar-height, 74px);
+  top: var(--docs-navbar-height, 64px);
   left: 0;
   font-family: var(--font-family);
   background-color: var(--primary-background-color);
-  border-right: 1px solid color-mix(in srgb, var(--primary-color-shade) 65%, transparent);
+  border-right: none;
   display: flex;
   align-items: flex-start;
-  height: calc(100% - var(--docs-navbar-height, 74px));
+  height: calc(100% - var(--docs-navbar-height, 64px));
   width: 100%;
   overflow-x: hidden;
   box-sizing: border-box;
@@ -41,14 +41,20 @@ slice-mainmenu {
 
 .slice_menu_button {
   position: fixed;
-  top: 14px;
+  bottom: 20px;
   left: 16px;
   visibility: hidden;
-  width: min-content;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  padding: 10px;
+  padding: 0;
   border-radius: 10px;
   background: var(--primary-color);
+  color: var(--primary-color-contrast);
+  box-shadow: var(--slice-shadow-md, 0 6px 20px rgba(0, 0, 0, 0.25));
   z-index: 320;
 }
 
@@ -73,7 +79,7 @@ slice-mainmenu {
 
 .slice_menu_overlay {
   position: fixed;
-  top: var(--docs-navbar-height, 74px);
+  top: var(--docs-navbar-height, 64px);
   right: 0;
   bottom: 0;
   left: 0;
@@ -101,13 +107,13 @@ slice-mainmenu::-webkit-scrollbar:horizontal {
 
 @media only screen and (max-width: 770px) {
   slice-mainmenu {
-    top: var(--docs-navbar-height, 74px);
+    top: var(--docs-navbar-height, 64px);
     position: fixed;
     z-index: 95;
     display: flex;
     width: 80%;
     max-width: 360px;
-    height: calc(100% - var(--docs-navbar-height, 74px));
+    height: calc(100% - var(--docs-navbar-height, 64px));
     background-color: var(--primary-background-color);
     transform: translateX(-100%);
     transition: transform 0.3s ease;

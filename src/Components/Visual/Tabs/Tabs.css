@@ -1,4 +1,4 @@
-/* Tabs. Encapsulated under the element; colours from the theme tokens.
+/* Tabs. Encapsulated under the element; colours and rhythm from the theme tokens.
 
    Variants: underline (default; the old "primary"), pill, segmented (the old
    "secondary") and enclosed. underline and pill are the indicator names
@@ -6,22 +6,30 @@
    active tab, so a switch reads as movement rather than a flicker. */
 
 slice-tabs {
-  --tabs-accent: var(--primary-color, #2563eb);
-  --tabs-muted: var(--font-secondary-color, color-mix(in srgb, var(--font-primary-color) 65%, transparent));
-  --tabs-text: var(--font-primary-color);
-  --tabs-border: var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color) 14%, transparent));
-  --tabs-surface: var(--slice-surface-raised, var(--primary-background-color));
+  --slice-tabs-accent: var(--tabs-accent, var(--primary-color, #2563eb));
+  --slice-tabs-muted: var(--tabs-muted, var(--font-secondary-color, color-mix(in srgb, var(--font-primary-color) 65%, transparent)));
+  --slice-tabs-text: var(--tabs-text, var(--font-primary-color));
+  --slice-tabs-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-tabs-border: var(--tabs-border, var(--slice-border-color, var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color) 14%, transparent))));
+  --slice-tabs-surface: var(--tabs-surface, var(--slice-surface-raised, var(--primary-background-color)));
+  --slice-tabs-track-bg: var(--slice-surface-subtle, var(--secondary-background-color, color-mix(in srgb, var(--slice-tabs-accent) 6%, var(--slice-tabs-surface))));
+  --slice-tabs-active-bg: var(--slice-surface-raised, var(--primary-background-color));
+  --slice-tabs-active-shadow: var(--slice-shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.08));
   /* What the overflow arrows fade into: the page. On a card, set it to the
      card's colour. */
-  --tabs-fade: var(--primary-background-color);
-  --tabs-height: 40px;
-  --tabs-pad-x: 14px;
-  --tabs-font-size: 0.9rem;
-  --tabs-radius: var(--border-radius-slice, 10px);
-  --tabs-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --slice-tabs-fade: var(--tabs-fade, var(--slice-surface, var(--primary-background-color)));
+  --slice-tabs-height: var(--tabs-height, var(--slice-control-height-md, 2.5rem));
+  --slice-tabs-pad-x: var(--tabs-pad-x, var(--slice-control-px-md, 0.75rem));
+  --slice-tabs-gap: var(--slice-control-gap-md, 0.5rem);
+  --slice-tabs-font-family: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-tabs-font-size: var(--tabs-font-size, var(--slice-control-font-md, 0.875rem));
+  --slice-tabs-radius: var(--tabs-radius, var(--slice-radius-md, var(--border-radius-slice, 8px)));
+  --slice-tabs-radius-sm: var(--slice-radius-sm, 6px);
+  --slice-tabs-ease: var(--tabs-ease, var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)));
 
   display: block;
   min-width: 0;
+  font-family: var(--slice-tabs-font-family);
 }
 
 slice-tabs[hidden] {
@@ -29,15 +37,18 @@ slice-tabs[hidden] {
 }
 
 slice-tabs[data-size='sm'] {
-  --tabs-height: 32px;
-  --tabs-pad-x: 10px;
-  --tabs-font-size: 0.82rem;
+  --slice-tabs-height: var(--tabs-height, var(--slice-control-height-sm, 2rem));
+  --slice-tabs-pad-x: var(--tabs-pad-x, var(--slice-control-px-sm, 0.625rem));
+  --slice-tabs-gap: var(--slice-control-gap-sm, 0.375rem);
+  --slice-tabs-font-size: var(--tabs-font-size, var(--slice-control-font-sm, 0.8125rem));
+  --slice-tabs-radius: var(--tabs-radius, var(--slice-radius-sm, 6px));
 }
 
 slice-tabs[data-size='lg'] {
-  --tabs-height: 48px;
-  --tabs-pad-x: 18px;
-  --tabs-font-size: 1rem;
+  --slice-tabs-height: var(--tabs-height, var(--slice-control-height-lg, 3rem));
+  --slice-tabs-pad-x: var(--tabs-pad-x, var(--slice-control-px-lg, 1rem));
+  --slice-tabs-gap: var(--slice-control-gap-lg, 0.625rem);
+  --slice-tabs-font-size: var(--tabs-font-size, var(--slice-control-font-lg, 1rem));
 }
 
 slice-tabs .slice_tabs {
@@ -92,26 +103,30 @@ slice-tabs[data-orientation='vertical'] .slice_tabs_list {
 /* ------------------------------------------------------------------- tabs */
 
 slice-tabs .slice_tab_button {
+  box-sizing: border-box;
   position: relative;
   z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: var(--slice-tabs-gap);
   flex-shrink: 0;
-  min-height: var(--tabs-height);
-  padding: 0 var(--tabs-pad-x);
+  height: var(--slice-tabs-height);
+  padding: 0 var(--slice-tabs-pad-x);
   border: none;
-  border-radius: var(--tabs-radius);
+  border-radius: var(--slice-tabs-radius);
   background: none;
-  color: var(--tabs-muted);
+  color: var(--slice-tabs-muted);
   font: inherit;
-  font-size: var(--tabs-font-size);
-  font-weight: 550;
+  font-size: var(--slice-tabs-font-size);
+  font-weight: var(--slice-font-weight-medium, 500);
+  line-height: 1;
   white-space: nowrap;
   cursor: pointer;
   scroll-snap-align: start;
-  transition: color 0.18s ease, background-color 0.18s ease;
+  transition:
+    color var(--slice-duration-base, 200ms) var(--slice-tabs-ease),
+    background-color var(--slice-duration-base, 200ms) var(--slice-tabs-ease);
 }
 
 slice-tabs[data-align='stretch'] .slice_tab_button {
@@ -124,20 +139,21 @@ slice-tabs[data-orientation='vertical'] .slice_tab_button {
 }
 
 slice-tabs .slice_tab_button:hover:not(:disabled) {
-  color: var(--tabs-text);
+  color: var(--slice-tabs-text);
 }
 
 slice-tabs .slice_tab_button.active {
-  color: var(--tabs-accent);
+  color: var(--slice-tabs-accent);
+  font-weight: var(--slice-font-weight-semibold, 600);
 }
 
 slice-tabs .slice_tab_button:focus-visible {
-  outline: 2px solid var(--tabs-accent);
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-tabs-accent));
   outline-offset: -2px;
 }
 
 slice-tabs .slice_tab_button:disabled {
-  opacity: 0.45;
+  opacity: var(--slice-disabled-opacity, 0.55);
   cursor: not-allowed;
 }
 
@@ -160,11 +176,11 @@ slice-tabs .slice_tab_badge {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tabs-accent) 14%, transparent);
-  color: var(--tabs-accent);
-  font-size: 0.72rem;
-  font-weight: 700;
+  border-radius: var(--slice-radius-full, 9999px);
+  background: color-mix(in srgb, var(--slice-tabs-accent) 14%, transparent);
+  color: var(--slice-tabs-accent);
+  font-size: var(--slice-text-xs, 0.75rem);
+  font-weight: var(--slice-font-weight-bold, 700);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -178,15 +194,18 @@ slice-tabs .slice_tab_badge.is-dot {
 }
 
 slice-tabs .slice_tab_close {
+  position: relative;
   display: inline-grid;
   place-items: center;
   width: 18px;
   height: 18px;
   margin-right: -6px;
-  border-radius: 999px;
-  color: var(--tabs-muted);
+  border-radius: var(--slice-radius-full, 9999px);
+  color: var(--slice-tabs-muted);
   opacity: 0.7;
-  transition: opacity 0.15s ease, background-color 0.15s ease;
+  transition:
+    opacity var(--slice-duration-fast, 120ms) var(--slice-tabs-ease),
+    background-color var(--slice-duration-fast, 120ms) var(--slice-tabs-ease);
 }
 
 slice-tabs .slice_tab_close:hover {
@@ -205,14 +224,17 @@ slice-tabs .slice_tabs_indicator {
 }
 
 slice-tabs .slice_tabs_indicator.is-animated {
-  transition: transform 0.28s var(--tabs-ease), width 0.28s var(--tabs-ease), height 0.28s var(--tabs-ease);
+  transition:
+    transform var(--slice-duration-base, 200ms) var(--slice-tabs-ease),
+    width var(--slice-duration-base, 200ms) var(--slice-tabs-ease),
+    height var(--slice-duration-base, 200ms) var(--slice-tabs-ease);
 }
 
 /* ------------------------------------------------- variant: underline */
 
 slice-tabs[data-variant='underline'] .slice_tabs_bar,
 slice-tabs:not([data-variant]) .slice_tabs_bar {
-  border-bottom: 1px solid var(--tabs-border);
+  border-bottom: var(--slice-tabs-border-width) solid var(--slice-tabs-border);
 }
 
 slice-tabs[data-variant='underline'] .slice_tab_button {
@@ -220,7 +242,7 @@ slice-tabs[data-variant='underline'] .slice_tab_button {
 }
 
 slice-tabs[data-variant='underline'] .slice_tab_button:hover:not(:disabled):not(.active) {
-  background: color-mix(in srgb, var(--tabs-accent) 6%, transparent);
+  background: color-mix(in srgb, var(--slice-tabs-accent) 6%, transparent);
 }
 
 slice-tabs[data-variant='underline'] .slice_tabs_indicator {
@@ -228,12 +250,12 @@ slice-tabs[data-variant='underline'] .slice_tabs_indicator {
   bottom: 0;
   height: 2px;
   border-radius: 2px;
-  background: var(--tabs-accent);
+  background: var(--slice-tabs-accent);
 }
 
 slice-tabs[data-variant='underline'][data-orientation='vertical'] .slice_tabs_bar {
   border-bottom: none;
-  border-left: 1px solid var(--tabs-border);
+  border-left: var(--slice-tabs-border-width) solid var(--slice-tabs-border);
 }
 
 slice-tabs[data-variant='underline'][data-orientation='vertical'] .slice_tabs_indicator {
@@ -246,16 +268,16 @@ slice-tabs[data-variant='underline'][data-orientation='vertical'] .slice_tabs_in
 /* ------------------------------------------------------ variant: pill */
 
 slice-tabs[data-variant='pill'] .slice_tab_button {
-  border-radius: 999px;
+  border-radius: var(--slice-radius-full, 9999px);
 }
 
 slice-tabs[data-variant='pill'] .slice_tab_button:hover:not(:disabled):not(.active) {
-  background: color-mix(in srgb, var(--tabs-accent) 7%, transparent);
+  background: color-mix(in srgb, var(--slice-tabs-accent) 7%, transparent);
 }
 
 slice-tabs[data-variant='pill'] .slice_tabs_indicator {
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--tabs-accent) 14%, transparent);
+  border-radius: var(--slice-radius-full, 9999px);
+  background: color-mix(in srgb, var(--slice-tabs-accent) 14%, transparent);
 }
 
 /* ------------------------------------------------- variant: segmented */
@@ -264,9 +286,11 @@ slice-tabs[data-variant='segmented'] .slice_tabs_bar {
   display: inline-flex;
   max-width: 100%;
   padding: 4px;
-  border: 1px solid var(--tabs-border);
-  border-radius: calc(var(--tabs-radius) + 4px);
-  background: color-mix(in srgb, var(--tabs-accent) 6%, var(--tabs-surface));
+  border: var(--slice-tabs-border-width) solid var(--slice-tabs-border);
+  border-radius: calc(var(--slice-tabs-radius) + 4px);
+  background: var(--slice-tabs-track-bg);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
 }
 
 slice-tabs[data-variant='segmented'][data-align='stretch'] .slice_tabs_bar {
@@ -274,59 +298,64 @@ slice-tabs[data-variant='segmented'][data-align='stretch'] .slice_tabs_bar {
 }
 
 slice-tabs[data-variant='segmented'] .slice_tab_button {
-  min-height: calc(var(--tabs-height) - 6px);
-  font-weight: 600;
+  height: calc(var(--slice-tabs-height) - 6px);
+  border-radius: var(--slice-tabs-radius-sm);
+  font-weight: var(--slice-font-weight-semibold, 600);
 }
 
 slice-tabs[data-variant='segmented'] .slice_tab_button.active {
-  color: var(--primary-color-contrast, #fff);
+  color: var(--slice-tabs-accent);
 }
 
 slice-tabs[data-variant='segmented'] .slice_tab_button.active .slice_tab_badge {
-  background: color-mix(in srgb, currentColor 22%, transparent);
-  color: inherit;
+  background: color-mix(in srgb, var(--slice-tabs-accent) 16%, transparent);
+  color: var(--slice-tabs-accent);
 }
 
 slice-tabs[data-variant='segmented'] .slice_tabs_indicator {
-  border-radius: var(--tabs-radius);
-  background: var(--tabs-accent);
-  box-shadow: var(--slice-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.15));
+  border-radius: var(--slice-tabs-radius-sm);
+  background: var(--slice-tabs-active-bg);
+  box-shadow: var(--slice-tabs-active-shadow);
 }
 
 /* -------------------------------------------------- variant: enclosed */
 
 slice-tabs[data-variant='enclosed'] .slice_tabs_bar {
-  border-bottom: 1px solid var(--tabs-border);
+  border-bottom: var(--slice-tabs-border-width) solid var(--slice-tabs-border);
 }
 
 slice-tabs[data-variant='enclosed'] .slice_tabs_list {
   gap: 4px;
   /* Lets the active tab sit over the strip's bottom border. */
-  margin-bottom: -1px;
+  margin-bottom: calc(var(--slice-tabs-border-width) * -1);
 }
 
 slice-tabs[data-variant='enclosed'] .slice_tab_button {
-  border: 1px solid transparent;
+  border: var(--slice-tabs-border-width) solid transparent;
   border-bottom: none;
-  border-radius: var(--tabs-radius) var(--tabs-radius) 0 0;
+  border-radius: var(--slice-tabs-radius) var(--slice-tabs-radius) 0 0;
 }
 
 slice-tabs[data-variant='enclosed'] .slice_tab_button:hover:not(:disabled):not(.active) {
-  background: color-mix(in srgb, var(--tabs-accent) 6%, transparent);
+  background: color-mix(in srgb, var(--slice-tabs-accent) 6%, transparent);
 }
 
 slice-tabs[data-variant='enclosed'] .slice_tab_button.active {
-  border-color: var(--tabs-border);
-  background: var(--tabs-surface);
-  color: var(--tabs-text);
+  border-color: var(--slice-tabs-border);
+  background: var(--slice-tabs-surface);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  color: var(--slice-tabs-text);
 }
 
 slice-tabs[data-variant='enclosed'] .slice_tabs_panels {
-  padding: 18px;
-  border: 1px solid var(--tabs-border);
+  padding: var(--slice-surface-pad-md, 1rem);
+  border: var(--slice-tabs-border-width) solid var(--slice-tabs-border);
   border-top: none;
-  border-radius: 0 0 var(--tabs-radius) var(--tabs-radius);
-  background: var(--tabs-surface);
+  border-radius: 0 0 var(--slice-tabs-radius) var(--slice-tabs-radius);
+  background: var(--slice-tabs-surface);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
 }
 
 /* --------------------------------------------------- overflow arrows */
@@ -341,22 +370,22 @@ slice-tabs .slice_tabs_scroll {
   width: 32px;
   padding: 0;
   border: none;
-  color: var(--tabs-text);
+  color: var(--slice-tabs-text);
   cursor: pointer;
 }
 
 slice-tabs .slice_tabs_scroll--start {
   left: 0;
-  background: linear-gradient(to right, var(--tabs-fade) 55%, transparent);
+  background: linear-gradient(to right, var(--slice-tabs-fade) 55%, transparent);
 }
 
 slice-tabs .slice_tabs_scroll--end {
   right: 0;
-  background: linear-gradient(to left, var(--tabs-fade) 55%, transparent);
+  background: linear-gradient(to left, var(--slice-tabs-fade) 55%, transparent);
 }
 
 slice-tabs .slice_tabs_scroll:hover {
-  color: var(--tabs-accent);
+  color: var(--slice-tabs-accent);
 }
 
 /* ----------------------------------------------------------------- panels */
@@ -364,10 +393,10 @@ slice-tabs .slice_tabs_scroll:hover {
 slice-tabs .slice_tabs_panels {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 16px 0;
+  padding: var(--slice-surface-pad-md, 1rem) 0;
 }
 
-/* Collapse when no item carries a panel: no 16px of dead padding. */
+/* Collapse when no item carries a panel: no dead padding. */
 slice-tabs .slice_tabs_panels:empty {
   display: none;
 }
@@ -377,24 +406,24 @@ slice-tabs .slice_tab_panel[hidden] {
 }
 
 slice-tabs .slice_tab_panel:focus-visible {
-  outline: 2px solid var(--tabs-accent);
-  outline-offset: 4px;
-  border-radius: 4px;
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-tabs-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+  border-radius: var(--slice-radius-xs, 4px);
 }
 
 slice-tabs .slice_tab_panel.active {
-  animation: slice-tabs-panel-in 0.22s var(--tabs-ease);
+  animation: slice-tabs-panel-in var(--slice-duration-base, 200ms) var(--slice-tabs-ease);
 }
 
 slice-tabs .slice_tab_panel.is-loading:empty::before {
   content: '';
   display: block;
   height: 72px;
-  border-radius: var(--tabs-radius);
+  border-radius: var(--slice-tabs-radius);
   background: linear-gradient(90deg,
-    color-mix(in srgb, var(--tabs-text) 5%, transparent) 25%,
-    color-mix(in srgb, var(--tabs-text) 10%, transparent) 50%,
-    color-mix(in srgb, var(--tabs-text) 5%, transparent) 75%);
+    color-mix(in srgb, var(--slice-tabs-text) 5%, transparent) 25%,
+    color-mix(in srgb, var(--slice-tabs-text) 10%, transparent) 50%,
+    color-mix(in srgb, var(--slice-tabs-text) 5%, transparent) 75%);
   background-size: 200% 100%;
   animation: slice-tabs-shimmer 1.2s linear infinite;
 }
@@ -409,9 +438,22 @@ slice-tabs .slice_tab_panel.is-loading:empty::before {
   to { background-position: -200% 0; }
 }
 
+@media (pointer: coarse) {
+  slice-tabs .slice_tab_close::after {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+
+  slice-tabs .slice_tabs_scroll {
+    width: var(--slice-touch-target, 44px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   slice-tabs .slice_tabs_indicator.is-animated,
-  slice-tabs .slice_tab_button {
+  slice-tabs .slice_tab_button,
+  slice-tabs .slice_tab_close {
     transition: none;
   }
 

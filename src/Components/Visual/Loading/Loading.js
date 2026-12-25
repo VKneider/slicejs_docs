@@ -1,4 +1,3 @@
-import { SIZE_VALUES } from '../../shared/props.js';
 import { texts } from '../../shared/text/texts.js';
 
 // Loading — shows that the app is busy: over the whole page, or over one part
@@ -40,6 +39,12 @@ const WELCOME_MIN_MS = 1200;
 // (.is-leaving); change both together.
 const EXIT_MS = 220;
 const WELCOME_EXIT_MS = 320;
+// Built-in defaults for the app-level route overlay (`slice.loading`) when
+// sliceConfig.loading omits them: fast local route swaps stay silent, while
+// slower transitions hold steady without flashing. Imperative Loading instances
+// keep 0/0 so `loading.start()` stays immediate unless configured.
+const ROUTE_DEFAULT_DELAY_MS = 150;
+const ROUTE_DEFAULT_MIN_VISIBLE_MS = 300;
 
 const TEXTS = {
    loading: 'Loading…',
@@ -65,6 +70,14 @@ function appConfig() {
    return config && typeof config === 'object' ? config : {};
 }
 
+// Monotonic clock so frozen Date.now() (Playwright setFixedTime, NTP jumps)
+// never traps stop() in an endless minVisibleMs retry loop.
+function monotonicNow() {
+   return typeof performance !== 'undefined' && typeof performance.now === 'function'
+      ? performance.now()
+      : Date.now();
+}
+
 export default class Loading extends HTMLElement {
    // Above every other layer the page can have: the toast stack (11000) and a
    // drag ghost (999999). Set inline, since the host is positioned from JS.
@@ -78,11 +91,11 @@ export default class Loading extends HTMLElement {
    // Props without a default fall back to sliceConfig.loading, then to the
    // built-in value (see _opt).
    static props = {
-      variant: { type: 'string', allowedValues: VARIANTS },
-      size: { type: 'string', allowedValues: SIZE_VALUES },
+      variant: { type: 'string', allowedValues: ['slice', 'spinner', 'dots', 'bar'] },
+      size: { type: 'string', allowedValues: ['sm', 'md', 'lg'] },
       // Text under the indicator ("Saving…"). Screen readers hear it too.
       label: { type: 'string' },
-      backdrop: { type: 'string', allowedValues: BACKDROPS },
+      backdrop: { type: 'string', allowedValues: ['dim', 'blur', 'solid', 'none'] },
       // Show only when the work takes longer than this (no flash for fast work).
       delayMs: { type: 'number' },
       // Once shown, stay at least this long (no flicker).
@@ -155,7 +168,7 @@ export default class Loading extends HTMLElement {
    get variant() { const v = this._opt('variant', 'slice'); return VARIANTS.includes(v) ? v : 'slice'; }
    set variant(value) { this._setGiven('variant', value); }
 
-   get size() { const v = this._opt('size', 'md'); return SIZE_VALUES.includes(v) ? v : 'md'; }
+   get size() { const v = this._opt('size', 'md'); return Loading.props.size.allowedValues.includes(v) ? v : 'md'; }
    set size(value) { this._setGiven('size', value); }
 
    get label() { return String(this._opt('label', '') ?? ''); }
@@ -168,10 +181,20 @@ export default class Loading extends HTMLElement {
    }
    set backdrop(value) { this._setGiven('backdrop', value); }
 
-   get delayMs() { return Math.max(0, Number(this._opt('delayMs', 0)) || 0); }
+   _isAppRouteOverlay() {
+      return typeof slice !== 'undefined' && slice.loading === this;
+   }
+
+   get delayMs() {
+      const fallback = this._isAppRouteOverlay() ? ROUTE_DEFAULT_DELAY_MS : 0;
+      return Math.max(0, Number(this._opt('delayMs', fallback)) || 0);
+   }
    set delayMs(value) { this._setGiven('delayMs', value); }
 
-   get minVisibleMs() { return Math.max(0, Number(this._opt('minVisibleMs', 0)) || 0); }
+   get minVisibleMs() {
+      const fallback = this._isAppRouteOverlay() ? ROUTE_DEFAULT_MIN_VISIBLE_MS : 0;
+      return Math.max(0, Number(this._opt('minVisibleMs', fallback)) || 0);
+   }
    set minVisibleMs(value) { this._setGiven('minVisibleMs', value); }
 
    get progress() {
@@ -264,7 +287,7 @@ export default class Loading extends HTMLElement {
       if (welcome === undefined && wasLeaving && this._currentContainer === target) {
          this._running = true;
          this._visible = true;
-         this._minimumVisibleUntil = Date.now() + this._floor(this._welcomeShown);
+         this._minimumVisibleUntil = monotonicNow() + this._floor(this._welcomeShown);
          return;
       }
 
@@ -302,7 +325,7 @@ export default class Loading extends HTMLElement {
          return;
       }
 
-      const remaining = this._minimumVisibleUntil - Date.now();
+      const remaining = this._minimumVisibleUntil - monotonicNow();
       if (remaining > 0) {
          if (!this._pendingStopTimeout) {
             this._pendingStopTimeout = setTimeout(() => {
@@ -368,7 +391,7 @@ export default class Loading extends HTMLElement {
 
       target.appendChild(this);
       this._visible = true;
-      this._minimumVisibleUntil = Date.now() + this._floor(welcome);
+      this._minimumVisibleUntil = monotonicNow() + this._floor(welcome);
    }
 
    _teardown() {
@@ -380,8 +403,10 @@ export default class Loading extends HTMLElement {
          if (this._originalPosition !== undefined) target.style.position = this._originalPosition;
          if (this._originalOverflow !== undefined) target.style.overflow = this._originalOverflow;
       }
-      target?.removeAttribute('aria-busy');
       this.remove();
+      if (target && !target.querySelector(':scope > slice-loading:not(.is-leaving)')) {
+         target.removeAttribute('aria-busy');
+      }
       this.classList.remove('is-leaving', 'is-welcome');
       this._clearWelcome();
       this._running = false;

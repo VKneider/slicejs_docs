@@ -4,14 +4,18 @@
 
 slice-card {
   --slice-card-accent: var(--primary-color);
-  --slice-card-bg: var(--primary-background-color);
+  --slice-card-bg: var(--slice-overlay-bg, var(--slice-surface-raised, var(--primary-background-color, #ffffff)));
   --slice-card-text: var(--font-primary-color);
   --slice-card-muted: var(--font-secondary-color);
-  --slice-card-border: var(--slice-border-raised, var(--primary-color-shade));
-  --slice-card-radius: 14px;
-  --slice-card-pad: 16px;
-  --slice-card-gap: 10px;
-  --slice-card-title-size: 1.05rem;
+  --slice-card-border-width: var(--slice-overlay-border-width, var(--slice-border-width, var(--slice-border, 1px)));
+  --slice-card-border: var(--slice-overlay-border-color, var(--slice-border-color, var(--slice-border-raised, var(--primary-color-shade, #cbd5e1))));
+  --slice-card-radius: var(--slice-overlay-radius, var(--slice-radius-lg, 12px));
+  --slice-card-shadow: none;
+  --slice-card-pad: var(--slice-surface-pad-md, 16px);
+  --slice-card-gap: var(--slice-control-gap-lg, 10px);
+  --slice-card-font-family: var(--slice-font-sans, var(--font-family, inherit));
+  --slice-card-title-font: var(--slice-font-display, var(--slice-font-sans, inherit));
+  --slice-card-title-size: var(--slice-text-heading, 1.05rem);
   --slice-card-icon-size: 40px;
   --slice-card-media-ratio: 16 / 9;
   --slice-card-media-width: 36%;
@@ -24,10 +28,17 @@ slice-card {
   overflow: hidden;
   color: var(--slice-card-text);
   background: var(--slice-card-bg);
-  border: 1px solid var(--slice-card-border);
+  border: var(--slice-card-border-width) solid var(--slice-card-border);
   border-radius: var(--slice-card-radius);
-  font-family: inherit;
-  transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  box-shadow: var(--slice-card-shadow);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  font-family: var(--slice-card-font-family);
+  transition:
+    box-shadow var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    background-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 /* An author display beats the browser's [hidden] rule, so restate it. */
@@ -36,37 +47,41 @@ slice-card[hidden] {
 }
 
 slice-card[data-size='sm'] {
-  --slice-card-pad: 12px;
-  --slice-card-gap: 8px;
-  --slice-card-title-size: 0.95rem;
+  --slice-card-pad: var(--slice-surface-pad-sm, 12px);
+  --slice-card-gap: var(--slice-control-gap-md, 8px);
+  --slice-card-title-size: var(--slice-text-md, 0.95rem);
   --slice-card-icon-size: 32px;
-  --slice-card-radius: 12px;
+  --slice-card-radius: var(--slice-overlay-radius, var(--slice-radius-md, var(--border-radius-slice, 8px)));
 }
 
 slice-card[data-size='lg'] {
-  --slice-card-pad: 22px;
+  --slice-card-pad: var(--slice-surface-pad-lg, 24px);
   --slice-card-gap: 12px;
   --slice-card-title-size: 1.25rem;
   --slice-card-icon-size: 48px;
-  --slice-card-radius: 16px;
+  --slice-card-radius: var(--slice-overlay-radius, var(--slice-radius-xl, 16px));
 }
 
 /* ── Variants ───────────────────────────────────────────────────── */
 
 slice-card.slice-card--elevated {
-  border-color: transparent;
-  background: var(--slice-surface-raised, var(--slice-card-bg));
-  box-shadow: var(--slice-shadow-md);
+  --slice-card-border: var(--slice-overlay-border-color, transparent);
+  --slice-card-shadow: var(--slice-shadow-md, var(--card-shadow, 0 4px 12px rgb(0 0 0 / 0.12)));
+  background: var(--slice-card-bg);
 }
 
 slice-card.slice-card--filled {
-  border-color: transparent;
+  --slice-card-border: transparent;
+  --slice-card-shadow: none;
   background: color-mix(in srgb, var(--slice-card-bg) 93%, var(--slice-card-accent));
 }
 
 slice-card.slice-card--ghost {
-  border-color: transparent;
+  --slice-card-border: transparent;
+  --slice-card-shadow: none;
   background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* A custom background is the background, whatever the variant. */
@@ -136,7 +151,7 @@ slice-card .slice-card__mark {
   flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
   color: var(--primary-color-contrast);
   background: var(--slice-card-accent);
 }
@@ -144,7 +159,7 @@ slice-card .slice-card__mark {
 slice-card[data-size='sm'] .slice-card__mark {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: var(--slice-radius-sm, 6px);
 }
 
 slice-card .slice-card__mark[hidden],
@@ -169,8 +184,9 @@ slice-card .slice-card__heading {
 
 slice-card .slice-card__title {
   margin: 0;
+  font-family: var(--slice-card-title-font);
   font-size: var(--slice-card-title-size);
-  font-weight: 650;
+  font-weight: var(--slice-font-weight-semibold, 600);
   line-height: 1.3;
   color: var(--slice-card-text);
   overflow-wrap: break-word;
@@ -181,7 +197,7 @@ slice-card .slice-card__title.is-unlabelled {
 }
 
 slice-card .slice-card__subtitle {
-  font-size: 0.85rem;
+  font-size: var(--slice-text-sm, 0.8125rem);
   line-height: 1.4;
   color: var(--slice-card-muted);
   overflow-wrap: break-word;
@@ -195,7 +211,7 @@ slice-card .slice-card__badge {
 
 slice-card .slice-card__text {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--slice-text-md, 0.875rem);
   line-height: 1.55;
   color: var(--slice-card-muted);
   overflow-wrap: break-word;
@@ -212,7 +228,7 @@ slice-card .slice-card__content {
 
 slice-card .slice-card__paragraph {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--slice-text-md, 0.875rem);
   line-height: 1.55;
   color: var(--slice-card-muted);
 }
@@ -225,7 +241,7 @@ slice-card .slice-card__footer {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--slice-control-gap-md, 8px);
   padding: 0 var(--slice-card-pad) var(--slice-card-pad);
 }
 
@@ -259,14 +275,14 @@ slice-card .slice-card__target:focus-visible {
 }
 
 slice-card:has(.slice-card__target:focus-visible) {
-  outline: 2px solid var(--slice-card-accent);
-  outline-offset: 2px;
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-card-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
 }
 
 slice-card.is-clickable:not(.is-still):not(.is-disabled):hover {
   transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--slice-card-border) 40%, var(--slice-card-accent));
-  box-shadow: var(--slice-shadow-md);
+  box-shadow: var(--slice-shadow-md, 0 4px 12px rgb(0 0 0 / 0.12));
 }
 
 slice-card.is-clickable:not(.is-disabled):hover .slice-card__title {
@@ -274,7 +290,7 @@ slice-card.is-clickable:not(.is-disabled):hover .slice-card__title {
 }
 
 slice-card.slice-card--elevated.is-clickable:not(.is-still):not(.is-disabled):hover {
-  box-shadow: var(--slice-shadow-lg);
+  box-shadow: var(--slice-shadow-lg, 0 8px 24px rgb(0 0 0 / 0.16));
 }
 
 /* ── Selected ───────────────────────────────────────────────────── */
@@ -293,7 +309,7 @@ slice-card.is-selected::before {
   z-index: 3;
   width: 20px;
   height: 20px;
-  border-radius: 50%;
+  border-radius: var(--slice-radius-full, 9999px);
   background: var(--slice-card-accent)
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
     center / 12px no-repeat;
@@ -307,7 +323,7 @@ slice-card.is-selected.is-clickable .slice-card__badge {
 /* ── Disabled and loading ───────────────────────────────────────── */
 
 slice-card.is-disabled {
-  opacity: 0.55;
+  opacity: var(--slice-disabled-opacity, 0.55);
 }
 
 slice-card.is-disabled .slice-card__target {
@@ -344,7 +360,7 @@ slice-card.is-loading .slice-card__media {
 slice-card .slice-card__skeleton span {
   display: block;
   height: 12px;
-  border-radius: 6px;
+  border-radius: var(--slice-radius-sm, 6px);
 }
 
 slice-card .slice-card__skeleton span:first-child {

@@ -168,8 +168,8 @@ slice.context.setState('cart', (prev) => ({
 Because `setState` replaces, a partial object **drops the other fields**. Use `patch` to merge one or more fields and keep the rest — the common "update one field" case.
 
 ```javascript title="patch vs setState"
-slice.context.setState('cart', { discount: 0.1 }); // ❌ replaces → items/total are gone
-slice.context.patch('cart', { discount: 0.1 });    // ✅ merges → keeps the rest
+slice.context.setState('cart', { discount: 0.1 }); // Avoid: replaces -> items/total are gone
+slice.context.patch('cart', { discount: 0.1 });    // Recommended: merges -> keeps the rest
 ```
 
 **Rule:** if the context has more than one field, update it with `patch` (or a functional `setState`); a bare object replaces the whole state and drops the other fields.

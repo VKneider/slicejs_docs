@@ -82,7 +82,7 @@ export default class ButtonDocumentation extends HTMLElement {
       await this.createStaticPropsExample();
    }
 
-   // ✨ NUEVO: Método para mostrar ejemplo avanzado de static props
+   // Advanced static props example
    async createStaticPropsExample() {
       const staticPropsContainer = document.createElement("div");
       staticPropsContainer.classList.add("static-props-example");
@@ -105,7 +105,7 @@ export default class ButtonDocumentation extends HTMLElement {
          null,
          {}, // Sin props - todos usan defaults
          `{
-        // ✨ All props use automatic defaults from static props:
+        // All props use automatic defaults from static props:
         // value: "Button" (default from static props)
         // onClickCallback: null (default from static props)
         // customColor: null (default from static props)
@@ -123,7 +123,7 @@ export default class ButtonDocumentation extends HTMLElement {
          `{
         value: "Download",
         icon: { name: "download", iconStyle: "solid" },
-        // ✨ Static Props automatically handle:
+        // Static Props automatically handle:
         // - Type validation (icon must be object)
         // - Default application for unspecified props
         // - Development warnings for invalid props
@@ -192,7 +192,7 @@ const button2 = await slice.build("Button", {
    async createButton(appendTo, buttonProps, codeProps) {
       if (!codeProps) {
          codeProps = `{
-        // ✨ Using Button static props defaults:
+        // Using Button static props defaults:
         // value: "Button" (automatic default)
         // onClickCallback: null (automatic default)
         // customColor: null (automatic default)

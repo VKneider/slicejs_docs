@@ -30,7 +30,7 @@ Where state and shared logic live decides whether your app leaks. One rule, a de
 | Reusable **stateless** logic | a **singleton Service** or a pure module | none — app-lifetime |
 | App-wide singletons (auth, api, store) | one **composition-root** Service | none — app-lifetime |
 | App-wide **UI** (toasts, tooltips, modals) | a **Provider Service** owning the Visuals | the provider is the singleton |
-| ❌ Per-instance Service built with `slice.build` | avoid — needs manual `destroyComponent` | manual + fragile |
+| Avoid: Per-instance Service built with `slice.build` | avoid — needs manual `destroyComponent` | manual + fragile |
 
 ## Instance state → plain fields
 
@@ -102,10 +102,10 @@ Tearing a subtree down with `innerHTML = ''` does **not** run `beforeDestroy` an
 
 ## Anti-patterns
 
-- ❌ A stateful per-instance Service via `slice.build` relied on to auto-clean — it won't. Destroy it explicitly, or (if it is pure per-instance state) use a plain `new`.
-- ❌ Scattering `build({ singleton: true })` across call sites for an app-wide service — centralize it in the composition root and `getComponent` it.
-- ❌ Storing service instances or functions in `slice.context` — keep only serializable state (and note `setState` **replaces** the value, it does not merge).
-- ❌ Declaring `id`, `sliceId`, or `singleton` in `static props` — reserved build directives, consumed by `build` before your setters run. See [Reserved build keys](/Documentation/The-build-method).
+- Avoid: A stateful per-instance Service via `slice.build` relied on to auto-clean — it won't. Destroy it explicitly, or (if it is pure per-instance state) use a plain `new`.
+- Avoid: Scattering `build({ singleton: true })` across call sites for an app-wide service — centralize it in the composition root and `getComponent` it.
+- Avoid: Storing service instances or functions in `slice.context` — keep only serializable state (and note `setState` **replaces** the value, it does not merge).
+- Avoid: Declaring `id`, `sliceId`, or `singleton` in `static props` — reserved build directives, consumed by `build` before your setters run. See [Reserved build keys](/Documentation/The-build-method).
 
 :::related
 - [DomService](https://components.slicejs.com/docs/services/dom-service) - Reconcile lists without leaking.

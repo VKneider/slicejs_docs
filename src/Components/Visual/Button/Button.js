@@ -7,7 +7,7 @@ function deprecate(oldName, newName) {
    console.warn(`[Slice] "${oldName}" is deprecated; use "${newName}" instead.`);
 }
 
-import { applySize, applyClassName, SIZE_VALUES } from '../../shared/props.js';
+import { applySize, applyClassName } from '../../shared/props.js';
 
 export default class Button extends HTMLElement {
 
@@ -30,9 +30,7 @@ export default class Button extends HTMLElement {
          type: 'string',
          default: 'md',
          required: false,
-         // Generated from SIZE_VALUES so the runtime validation the framework
-         // already performs checks against the shared list (shared/props.js).
-         allowedValues: SIZE_VALUES
+         allowedValues: ['sm', 'md', 'lg']
       },
       className: {
          type: 'string',
@@ -62,6 +60,12 @@ export default class Button extends HTMLElement {
          type: 'boolean',
          default: false
       },
+      // Async/busy state: shows an inline spinner, sets aria-busy="true",
+      // preserves button dimensions, and blocks reentrant clicks/activation.
+      loading: {
+         type: 'boolean',
+         default: false
+      },
       // The accessible name when it should differ from the label, and the
       // only name of an icon-only button (value: '', icon set).
       ariaLabel: {
@@ -76,6 +80,8 @@ export default class Button extends HTMLElement {
       this.$value = this.querySelector('.slice_button_value');
       this.$button = this.querySelector('.slice_button');
       this.$container = this.querySelector('.slice_button_container');
+      this._disabled = false;
+      this._loading = false;
 
       // type="button" prevents accidental form submission when used inside a form.
       this.$button.setAttribute('type', 'button');
@@ -83,7 +89,7 @@ export default class Button extends HTMLElement {
       // Listener is attached unconditionally; the handler is resolved at click
       // time so it works whether it arrived via onClick or the legacy alias.
       this.$container.addEventListener('click', async () => {
-         if (this._disabled) return;
+         if (this._disabled || this._loading) return;
          if (this._onClick) await this._onClick();
       });
 
@@ -161,8 +167,30 @@ export default class Button extends HTMLElement {
 
    set disabled(value) {
       this._disabled = value === true;
-      this.$button.disabled = this._disabled;
+      this._syncInteractiveState();
+   }
+
+   get loading() {
+      return this._loading;
+   }
+
+   set loading(value) {
+      this._loading = value === true;
+      this._syncInteractiveState();
+   }
+
+   _syncInteractiveState() {
+      const blocked = this._disabled || this._loading;
+      this.$button.disabled = blocked;
       this.toggleAttribute('disabled', this._disabled);
+      this.$button.classList.toggle('is-loading', this._loading);
+      if (this._loading) {
+         this.dataset.loading = 'true';
+         this.$button.setAttribute('aria-busy', 'true');
+      } else {
+         delete this.dataset.loading;
+         this.$button.removeAttribute('aria-busy');
+      }
    }
 
    get variant() {

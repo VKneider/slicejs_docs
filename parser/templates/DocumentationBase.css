@@ -11,7 +11,7 @@
 :root {
   --doc-content-max-width: 820px;
   --doc-section-gap: 1.75em;
-  --doc-border-color: var(--primary-color-shade);
+  --doc-border-color: var(--slice-border-color, var(--primary-color-shade));
   --doc-code-bg: var(--secondary-background-color);
   --doc-radius: 8px;
 }
@@ -33,7 +33,7 @@
 /* A link to /Documentation/page#section scrolls the heading into view below
  * the fixed navbar, not under it. */
 .documentation-content :is(h1, h2, h3, h4)[id] {
-  scroll-margin-top: calc(var(--docs-navbar-height, 74px) + 16px);
+  scroll-margin-top: calc(var(--docs-navbar-height, 64px) + 16px);
 }
 
 /* --- Page meta: breadcrumb + reading time --- */
@@ -171,9 +171,10 @@
 }
 
 .documentation-content code {
-  font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", monospace;
+  font-family: var(--font-family-code, "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace);
   background-color: var(--doc-code-bg);
-  padding: 0.12em 0.35em;
+  border: 1px solid var(--slice-border-color-subtle, transparent);
+  padding: 0.12em 0.38em;
   border-radius: 4px;
   font-size: 0.86em;
   word-break: break-word;

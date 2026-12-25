@@ -8,5 +8,7 @@ Payload: —
 
 | Role | Component | Category | Source |
 | --- | --- | --- | --- |
+| listener | Layout | Visual | `src/Components/Visual/Layout/Layout.js:123` |
+| listener | Navbar | Visual | `src/Components/Visual/Navbar/Navbar.js:244` |
 | listener | TreeView | Visual | `src/Components/Visual/TreeView/TreeView.js:339` |
 

@@ -1,11 +1,37 @@
 slice-treeitem {
+   --slice-tree-item-row-height: var(--tv-row-height, var(--slice-control-height-md, 2.5rem));
+   --slice-tree-item-font-family: var(--slice-font-sans, var(--font-family, inherit));
+   --slice-tree-item-font-size: var(--tv-font-size, var(--slice-control-font-md, 0.875rem));
+   --slice-tree-item-accent: var(--tv-accent, var(--primary-color));
+   --slice-tree-item-guide: var(--tv-guide, var(--slice-border-color-subtle, color-mix(in srgb, var(--primary-color-shade, var(--primary-color)) 40%, transparent)));
+   --slice-tree-item-hover: var(--tv-hover, color-mix(in srgb, var(--primary-color) 12%, transparent));
+   --slice-tree-item-radius: var(--slice-radius-sm, 6px);
+   --slice-tree-item-border-width: var(--slice-border-width, var(--slice-border, 1px));
+
    display: block;
+   font-family: var(--slice-tree-item-font-family);
+   font-size: var(--slice-tree-item-font-size);
+}
+
+slice-treeitem[hidden] {
+   display: none;
+}
+
+slice-treeitem[data-size='sm'] {
+   --slice-tree-item-row-height: var(--tv-row-height, var(--slice-control-height-sm, 2rem));
+   --slice-tree-item-font-size: var(--tv-font-size, var(--slice-control-font-sm, 0.8125rem));
+}
+
+slice-treeitem[data-size='lg'] {
+   --slice-tree-item-row-height: var(--tv-row-height, var(--slice-control-height-lg, 3rem));
+   --slice-tree-item-font-size: var(--tv-font-size, var(--slice-control-font-lg, 1rem));
 }
 
 slice-treeitem > .slice_tree_item {
    user-select: none;
    cursor: pointer;
    width: 100%;
+   min-height: var(--slice-tree-item-row-height);
    /* Without border-box, `width: 100%` sizes the CONTENT box and the 10px of
       horizontal padding lands on top: measured, every row rendered 488px inside
       a 468px tree. `.simple_treeview` clips with overflow-x: hidden, so those
@@ -16,16 +42,24 @@ slice-treeitem > .slice_tree_item {
    flex-direction: row-reverse;
    align-items: center;
    justify-content: flex-end;
-   gap: 6px;
+   gap: var(--slice-control-gap-sm, 0.375rem);
    padding: 7px 10px;
-   border-radius: 0;
+   border-radius: var(--slice-tree-item-radius);
    font-weight: 400;
+   transition:
+      background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+      color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-treeitem > .slice_tree_item:focus-visible {
+   outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-tree-item-accent));
+   outline-offset: -2px;
 }
 
 /* Branch headers (categories with children) */
 slice-treeitem.is-branch > .slice_tree_item {
-   color: var(--primary-color);
-   font-weight: 600;
+   color: var(--slice-tree-item-accent);
+   font-weight: var(--slice-font-weight-semibold, 600);
 }
 
 /* The caret's own shape.
@@ -47,9 +81,9 @@ slice-treeitem > .slice_tree_item .caret {
    border-left: 5px solid transparent;
    border-right: 5px solid transparent;
    border-top: 6px solid;
-   color: var(--primary-color);
+   color: var(--slice-tree-item-accent);
    margin-right: 0;
-   transition: transform 0.3s ease;
+   transition: transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
    transform: rotate(-90deg);
 }
 slice-treeitem > .slice_tree_item .caret_open {
@@ -57,10 +91,10 @@ slice-treeitem > .slice_tree_item .caret_open {
 }
 slice-treeitem > .container {
    margin-left: 10px;
-   border-left: 1px solid color-mix(in srgb, var(--primary-color-shade) 40%, transparent);
+   border-left: var(--slice-tree-item-border-width) solid var(--slice-tree-item-guide);
    height: 0;
    overflow: hidden;
-   transition: height 0.3s ease;
+   transition: height var(--slice-duration-slow, 300ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-treeitem > .container_open {
@@ -68,16 +102,24 @@ slice-treeitem > .container_open {
 }
 
 slice-treeitem > .slice_tree_item:hover {
-   background-color: color-mix(in srgb, var(--primary-color) 12%, transparent);
+   background-color: var(--slice-tree-item-hover);
 }
 
 /* Active item indicator */
 slice-treeitem > .slice_tree_item.is-active {
-   color: var(--primary-color);
-   font-weight: 600;
-   background: linear-gradient(to right, color-mix(in srgb, var(--primary-color) 15%, transparent), transparent);
+   color: var(--slice-tree-item-accent);
+   font-weight: var(--slice-font-weight-semibold, 600);
+   background: linear-gradient(to right, color-mix(in srgb, var(--slice-tree-item-accent) 15%, transparent), transparent);
    border-radius: 0;
 }
 slice-treeitem > .slice_tree_item.is-active:hover {
-   background: linear-gradient(to right, color-mix(in srgb, var(--primary-color) 20%, transparent), transparent);
+   background: linear-gradient(to right, color-mix(in srgb, var(--slice-tree-item-accent) 20%, transparent), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+   slice-treeitem > .slice_tree_item,
+   slice-treeitem > .slice_tree_item .caret,
+   slice-treeitem > .container {
+      transition: none;
+   }
 }

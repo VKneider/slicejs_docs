@@ -156,7 +156,7 @@ Tailor advice to what you found: don't suggest `slice.context.watch` if `context
 | Which component fits a job; when one vs another; what to compose for a gap | `references/component-selection.md` | `slice_components_search_docs` / `slice_components_get_doc` |
 | App-scale architecture, 4-layer modularization, splitting monolithic pages, 4-state views, `swapChildren`, `UiFeedbackService` | `references/architecture-modularization.md` | `project-architecture/*` |
 | Automated audits (native HTML → registry, architecture/leaks/XSS, registry overrides) & safe codemods | `scripts/audit-native-elements.mjs`, `scripts/audit-architecture.mjs`, `scripts/codemod.mjs`, `scripts/contribute.mjs` | — (run locally with `node`) |
-| Project documentation, AGENTS.md, category guides, component READMEs, event docs, changelog | `references/documentation.md` | `slice docs generate/check` |
+| Project documentation, AGENTS.md, category guides, component READMEs, event docs, on-demand architecture diagrams (`slice diagram`), changelog | `references/documentation.md` | `getting-started/documentation-and-agents`, `cli-commands` (`slice docs generate/check`, `slice diagram`) |
 | Owning/modifying `Visual/`/`Service/` components & contributing fixes/features (`slicejs-components`, `slice.js`, `slicejs-cli`, `slice.js_docs`) | `references/contributing.md`, `scripts/contribute.mjs` | — (repo-first: read the repo's CONTRIBUTING.md and issue/PR templates) |
 | Server entrypoint, middleware order, SPA fallback, 404s | — | `project-architecture/server-entrypoint` |
 | SEO manifest, per-route head, sitemap, client titles | — | `project-architecture/seo`, `slice-config` (`router.updateTitles`) |

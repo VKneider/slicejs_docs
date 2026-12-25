@@ -12,7 +12,10 @@ category is app-owned and documents itself in its own `README.md`.
 <!-- slice:generated:components:start -->
 | Component | Type | Files | Docs |
 | --- | --- | --- | --- |
+| DataGridEngine | Service | 1 | `slice docs get components:data-grid-engine` |
+| DragDropService | Service | 2 | `slice docs get components:drag-drop-service` |
 | FetchManager | Service | 1 | `slice docs get components:fetch-manager` |
+| FileDownloadService | Service | 1 | `slice docs get components:file-download-service` |
 | IndexedDbManager | Service | 1 | `slice docs get components:indexed-db-manager` |
 | LocalStorageManager | Service | 1 | `slice docs get components:local-storage-manager` |
 <!-- slice:generated:components:end -->

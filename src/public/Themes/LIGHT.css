@@ -1,46 +1,207 @@
 :root {
-  /* Tipografía con mayor contraste */
-  --font-primary-color: #1A0B2E; /* Púrpura muy oscuro para excelente legibilidad */
-  --font-secondary-color: #6B46C1; /* Púrpura brillante para títulos y resaltes */
+  /* =========================================================================
+     TIER 1 — DEEP OCEAN & PETROL (LIGHT MODE — READING & PRINT)
+     ========================================================================= */
 
-  /** Primary - Púrpura eléctrico más vibrante **/
-  --primary-color: #9333EA; /* Púrpura más brillante y vibrante */
-  --primary-color-rgb: 147, 51, 234;
-  --primary-background-color: #FEFBFF; /* Blanco con toque lavanda para suavidad */
-  --primary-color-contrast: #FFFFFF;
-  --primary-color-shade: #7C3AED; /* Sombra más intensa */
+  --font-primary-color: #0f212d;
+  --font-secondary-color: #4a6577;
 
-  /** Secondary - Azul cielo vibrante **/
-  --secondary-color: #0891B2;
-  --secondary-color-rgb: 8, 145, 178;
-  --secondary-background-color: #F0F9FF;
-  --secondary-color-contrast: #FFFFFF;
+  /** Primary - Deep Petrol on Porcelain Mist **/
+  --primary-color: #0e7490;
+  --primary-color-rgb: 14, 116, 144;
+  --primary-background-color: #f6fafc;
+  --primary-color-contrast: #ffffff;
+  --primary-color-shade: #155e75;
 
-  /** Tertiary - Azul cian vibrante **/
-  --tertiary-background-color: #F0F4FF; /* Cian muy claro, más fresco */
+  /** Secondary - Mineral Teal **/
+  --secondary-color: #0f766e;
+  --secondary-color-rgb: 15, 118, 110;
+  --secondary-background-color: #ffffff;
+  --secondary-color-contrast: #ffffff;
 
-  /** Success - Verde más intenso **/
-  --success-color: #059669; /* Verde más oscuro y contrastante */
-  --success-contrast: #FFFFFF;
+  /** Tertiary - Soft Trough **/
+  --tertiary-background-color: #ebf3f7;
 
-  /** Warning - Naranja ámbar **/
-  --warning-color: #D97706;
-  --warning-contrast: #FFFFFF;
+  /** Status colors **/
+  --success-color: #059669;
+  --success-contrast: #ffffff;
 
-  /** Danger - Rojo magenta vibrante **/
-  --danger-color: #DC2626; /* Rojo más intenso y contrastante */
-  --danger-contrast: #FFFFFF;
+  /** Info - Clear Ocean Blue **/
+  --info-color: #0284c7;
+  --info-contrast: #ffffff;
 
-  /** Medium - Gris con toque púrpura más contrastante **/
-  --medium-color: #6B7280; /* Gris más oscuro para mejor legibilidad */
-  --medium-contrast: #FFFFFF;
+  --warning-color: #d97706;
+  --warning-contrast: #ffffff;
 
-  /** Disabled - Manteniendo contraste adecuado **/
-  --disabled-color: #D1D5DB; /* Gris más neutro pero visible */
+  --danger-color: #dc2626;
+  --danger-contrast: #ffffff;
 
-  /** Accent - Cian eléctrico **/
-  --accent-color: #06B6D4; /* Cian más vibrante y contrastante */
+  /** Neutral & disabled **/
+  --medium-color: #64748b;
+  --medium-contrast: #ffffff;
+  --disabled-color: #b8cbd6;
 
-  /** Shadow tokens **/
-  --card-shadow: 0 2px 8px rgba(80, 40, 120, 0.12);
+  /** Accent **/
+  --accent-color: #0e7490;
+
+  /** Readable tones (>= 4.5:1 text on tinted surfaces) **/
+  --primary-color-readable: #155e75;
+  --success-color-readable: color-mix(in srgb, var(--success-color) 76%, #000);
+  --warning-color-readable: color-mix(in srgb, var(--warning-color) 68%, #000);
+  --danger-color-readable: color-mix(in srgb, var(--danger-color) 84%, #000);
+  --info-color-readable: color-mix(in srgb, var(--info-color) 76%, #000);
+
+  /* =========================================================================
+     TIER 1 — SYSTEM STRUCTURAL TOKENS (--slice-*)
+     ========================================================================= */
+
+  /** Surfaces **/
+  --slice-surface: var(--primary-background-color);
+  --slice-surface-raised: var(--secondary-background-color);
+  --slice-surface-subtle: var(--tertiary-background-color);
+  --slice-scrim: rgb(15 33 45 / 0.5);
+  --slice-surface-blur: none;
+
+  /** Borders **/
+  --slice-border-width: var(--slice-border, 1px);
+  --slice-border-raised: #c8dce6;
+  --slice-border-color: var(--slice-border-raised);
+  --slice-border-color-strong: rgba(var(--primary-color-rgb), 0.34);
+  --slice-border-color-subtle: color-mix(in srgb, var(--font-primary-color) 10%, transparent);
+
+  /** Radii (5-step semantic scale + full) **/
+  --slice-radius-xs: 4px;
+  --slice-radius-sm: 6px;
+  --slice-radius-md: var(--border-radius-slice, 8px);
+  --slice-radius-lg: 12px;
+  --slice-radius-xl: 16px;
+  --slice-radius-full: 9999px;
+
+  /** Elevation scale **/
+  --slice-shadow-xs:
+    0 1px 2px rgba(15, 33, 45, 0.06);
+  --slice-shadow-sm:
+    0 1px 2px rgba(15, 33, 45, 0.05),
+    0 3px 10px rgba(15, 33, 45, 0.07);
+  --slice-shadow-md:
+    0 4px 12px rgba(15, 33, 45, 0.09),
+    0 12px 28px -8px rgba(15, 33, 45, 0.14);
+  --slice-shadow-lg:
+    0 8px 24px rgba(15, 33, 45, 0.12),
+    0 24px 60px -16px rgba(15, 33, 45, 0.18);
+  --card-shadow: var(--slice-shadow-sm);
+
+  /** Responsive control rhythm (desktop baseline: 32 / 40 / 48px) **/
+  --slice-density: 1;
+  --slice-control-height-sm: calc(2rem * var(--slice-density));
+  --slice-control-height-md: calc(2.5rem * var(--slice-density));
+  --slice-control-height-lg: calc(3rem * var(--slice-density));
+  --slice-control-px-sm: 0.625rem;
+  --slice-control-px-md: 0.75rem;
+  --slice-control-px-lg: 1rem;
+  --slice-control-gap-sm: 0.375rem;
+  --slice-control-gap-md: 0.5rem;
+  --slice-control-gap-lg: 0.625rem;
+  --slice-control-font-sm: 0.8125rem;
+  --slice-control-font-md: 0.875rem;
+  --slice-control-font-lg: 1rem;
+  --slice-field-font-min: 0px;
+  --slice-touch-target: 2rem;
+
+  /** Container rhythm **/
+  --slice-gutter: clamp(0.75rem, 2vw, 1.5rem);
+  --slice-surface-pad-sm: 0.75rem;
+  --slice-surface-pad-md: 1rem;
+  --slice-surface-pad-lg: 1.5rem;
+
+  /** Typography — IBM Plex System **/
+  --slice-font-sans: var(--font-family, "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  --slice-font-display: var(--slice-font-sans);
+  --slice-font-mono: var(--font-family-code, "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace);
+  --slice-text-xs: 0.75rem;
+  --slice-text-sm: 0.8125rem;
+  --slice-text-md: 0.875rem;
+  --slice-text-lg: 1rem;
+  --slice-text-heading: clamp(1.05rem, 0.98rem + 0.35vw, 1.25rem);
+  --slice-font-weight-medium: 500;
+  --slice-font-weight-semibold: 600;
+  --slice-font-weight-bold: 700;
+
+  /** Focus & states **/
+  --slice-focus-ring-color: #0e7490;
+  --slice-focus-ring-width: 2px;
+  --slice-focus-ring-offset: 2px;
+  --slice-focus-shadow: 0 0 0 3px color-mix(in srgb, var(--slice-focus-ring-color) 22%, transparent);
+  --slice-disabled-opacity: 0.55;
+
+  /** Motion **/
+  --slice-duration-fast: 120ms;
+  --slice-duration-base: 200ms;
+  --slice-duration-slow: 300ms;
+  --slice-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /** Z-index layers **/
+  --slice-z-sticky: 100;
+  --slice-z-fixed: 200;
+  --slice-z-dropdown: 1000;
+  --slice-z-modal: 2000;
+  --slice-z-tooltip: 3000;
+  --slice-z-toast: 4000;
+
+  /* =========================================================================
+     TIER 2 — FAMILY TOKENS (Fields, Actions, Overlays)
+     ========================================================================= */
+
+  --slice-field-shadow: none;
+  --slice-action-border-color: transparent;
+  --slice-action-shadow: none;
+  --slice-action-shadow-hover: none;
+  --slice-action-shadow-active: none;
+  --slice-action-hover-transform: none;
+  --slice-action-active-transform: scale(0.96);
+  --slice-action-ripple-display: block;
+}
+
+[data-slice-density] {
+  --slice-control-height-sm: calc(2rem * var(--slice-density));
+  --slice-control-height-md: calc(2.5rem * var(--slice-density));
+  --slice-control-height-lg: calc(3rem * var(--slice-density));
+}
+
+[data-slice-density="compact"] {
+  --slice-density: 0.875;
+}
+
+[data-slice-density="comfortable"] {
+  --slice-density: 1.1;
+}
+
+@media (pointer: coarse) {
+  :root,
+  [data-slice-density] {
+    --slice-control-height-sm: calc(2.5rem * var(--slice-density));
+    --slice-control-height-md: calc(2.75rem * var(--slice-density));
+    --slice-control-height-lg: calc(3.25rem * var(--slice-density));
+    --slice-control-px-sm: 0.75rem;
+    --slice-control-px-md: 0.875rem;
+    --slice-control-px-lg: 1.125rem;
+    --slice-field-font-min: 1rem;
+    --slice-touch-target: 2.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --slice-gutter: 0.75rem;
+    --slice-surface-pad-md: 0.875rem;
+    --slice-surface-pad-lg: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --slice-duration-fast: 0.01ms;
+    --slice-duration-base: 0.01ms;
+    --slice-duration-slow: 0.01ms;
+  }
 }

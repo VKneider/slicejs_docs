@@ -1,101 +1,259 @@
-/* Encapsulated under the custom element so the carrousel styles never leak.
-   Colors use theme tokens (the old hardcoded blue/--accent fallbacks were
-   off-brand and referenced variables the theme system does not define). */
+/* ElementCarrousel (.slice-element-carrousel) — a scroll-snap track, arrows, and dots / count / thumbnails. */
 
-slice-element-carrousel .slice_carousel {
-    position: relative;
-    height: 100%;
-    width: 100%;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+slice-element-carrousel {
+  --element-carrousel-per-view: 1;
+  --element-carrousel-gap: 16px;
+  --element-carrousel-peek: 0px;
+  --element-carrousel-accent: var(--primary-color, #9333ea);
+  --element-carrousel-radius: var(--slice-radius-lg, var(--border-radius-slice, 12px));
+
+  --slice-element-carrousel-surface: var(--slice-surface-raised, var(--primary-background-color, #ffffff));
+  --slice-element-carrousel-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-element-carrousel-border-color: var(--slice-border-color, var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color, #1a0b2e) 16%, transparent)));
+  --slice-element-carrousel-radius: var(--element-carrousel-radius);
+  --slice-element-carrousel-control-radius: var(--slice-radius-full, 9999px);
+  --slice-element-carrousel-thumb-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
+  --slice-element-carrousel-shadow: var(--slice-shadow-md, 0 4px 12px rgba(0, 0, 0, 0.12));
+  --slice-element-carrousel-accent: var(--element-carrousel-accent);
+  --slice-element-carrousel-font-family: var(--slice-font-sans, var(--font-family, inherit));
+  --slice-element-carrousel-duration: var(--slice-duration-base, 200ms);
+  --slice-element-carrousel-ease: var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+
+  display: block;
+  min-width: 0;
+  position: relative;
+  font-family: var(--slice-element-carrousel-font-family);
 }
 
-slice-element-carrousel .slice_carousel_track_container {
-    overflow: hidden;
-    width: 100%;
-    height: 100%;
-    max-width: 900px;
+slice-element-carrousel[hidden] {
+  display: none;
 }
 
-slice-element-carrousel .slice_carousel_track {
-    display: flex;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-    transition: transform 0.5s ease-in-out;
-    width: 100%;
+slice-element-carrousel .slice-element-carrousel__viewport {
+  position: relative;
+  min-width: 0;
 }
 
-slice-element-carrousel .slice_carousel_slide {
-    min-width: 100%;
-    width: 100%;
-    flex-shrink: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 1rem;
-    box-sizing: border-box;
+/* ── Track ──────────────────────────────────────────────────────── */
+
+slice-element-carrousel .slice-element-carrousel__track {
+  position: relative;
+  display: flex;
+  gap: var(--element-carrousel-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  border-radius: var(--slice-element-carrousel-radius);
 }
 
-slice-element-carrousel .slice_carousel_slide > * {
-    max-width: 100%;
-    width: 100%;
+slice-element-carrousel .slice-element-carrousel__track::-webkit-scrollbar {
+  display: none;
 }
 
-slice-element-carrousel .slice_carousel_btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    background: color-mix(in srgb, var(--primary-color) 82%, transparent);
-    color: var(--primary-color-contrast);
-    border: none;
-    cursor: pointer;
-    z-index: 10;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 1.2rem;
-    box-shadow: 0 2px 8px color-mix(in srgb, var(--primary-color) 35%, transparent);
-    transition: background 0.3s, transform 0.2s;
+slice-element-carrousel .slice-element-carrousel__track:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-element-carrousel-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
 }
 
-slice-element-carrousel .slice_carousel_btn:hover {
-    background: var(--primary-color);
-    color: var(--primary-color-contrast);
-    transform: translateY(-50%) scale(1.1);
+slice-element-carrousel .slice-element-carrousel__slide {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  flex: 0 0 calc((100% - var(--element-carrousel-peek) - (var(--element-carrousel-per-view) - 1) * var(--element-carrousel-gap)) / var(--element-carrousel-per-view));
+  scroll-snap-align: start;
 }
 
-slice-element-carrousel .slice_carousel_prev {
-    left: 10px;
+/* What is in a slide fills it, so cards in a row line up. */
+slice-element-carrousel .slice-element-carrousel__slide > * {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
 }
 
-slice-element-carrousel .slice_carousel_next {
-    right: 10px;
+slice-element-carrousel .slice-element-carrousel__slide img {
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
-slice-element-carrousel .slice_carousel_nav {
-    display: flex;
-    justify-content: center;
-    padding: 10px 0;
-    gap: 10px;
+/* center: the slide in the middle, with a peek on both sides. */
+slice-element-carrousel[data-align='center'] .slice-element-carrousel__track {
+  padding-inline: var(--element-carrousel-peek);
+  scroll-padding-inline: var(--element-carrousel-peek);
 }
 
-slice-element-carrousel .slice_carousel_indicator {
-    border: 0;
-    border-radius: 50%;
-    width: 12px;
-    height: 12px;
-    background: color-mix(in srgb, var(--primary-color) 30%, transparent);
-    cursor: pointer;
-    transition: background 0.3s, transform 0.3s;
+slice-element-carrousel[data-align='center'] .slice-element-carrousel__slide {
+  flex-basis: calc((100% - (var(--element-carrousel-per-view) - 1) * var(--element-carrousel-gap)) / var(--element-carrousel-per-view));
+  scroll-snap-align: center;
 }
 
-slice-element-carrousel .slice_carousel_indicator.current-slide {
-    background: var(--primary-color);
-    transform: scale(1.2);
+slice-element-carrousel[data-align='center'] .slice-element-carrousel__slide:not(.is-visible) {
+  opacity: 0.55;
+  transition: opacity var(--slice-duration-slow, 300ms) var(--slice-element-carrousel-ease);
+}
+
+slice-element-carrousel.is-dragging .slice-element-carrousel__track {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* ── Arrows ─────────────────────────────────────────────────────── */
+
+slice-element-carrousel .slice-element-carrousel__arrow {
+  display: inline-flex;
+}
+
+slice-element-carrousel[data-arrows='overlay'] .slice-element-carrousel__arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 2;
+  transition: opacity var(--slice-element-carrousel-duration) var(--slice-element-carrousel-ease);
+}
+
+slice-element-carrousel[data-arrows='overlay'] .slice-element-carrousel__arrow--prev { left: 10px; }
+slice-element-carrousel[data-arrows='overlay'] .slice-element-carrousel__arrow--next { right: 10px; }
+
+/* Overlay arrows sit on pictures: a raised surface keeps them readable. */
+slice-element-carrousel[data-arrows='overlay'] .slice-element-carrousel__arrow .slice_button {
+  border-radius: var(--slice-element-carrousel-control-radius);
+  border-width: var(--slice-element-carrousel-border-width);
+  border-color: var(--slice-element-carrousel-border-color);
+  background: var(--slice-element-carrousel-surface);
+  box-shadow: var(--slice-element-carrousel-shadow);
+}
+
+slice-element-carrousel[data-arrows='overlay'] .slice-element-carrousel__arrow .slice_button:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+slice-element-carrousel[data-arrows='outside'] .slice-element-carrousel__viewport {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+slice-element-carrousel[data-arrows='outside'] .slice-element-carrousel__arrow--prev { order: -1; }
+slice-element-carrousel[data-arrows='outside'] .slice-element-carrousel__arrow .slice_button { border-radius: var(--slice-element-carrousel-control-radius); }
+
+slice-element-carrousel[data-arrows='none'] .slice-element-carrousel__arrow,
+slice-element-carrousel.is-single .slice-element-carrousel__arrow {
+  display: none;
+}
+
+/* ── Footer: play, count, dots, thumbnails ──────────────────────── */
+
+slice-element-carrousel .slice-element-carrousel__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  margin-top: 10px;
+}
+
+slice-element-carrousel .slice-element-carrousel__footer:not(:has(> :not(:empty):not([hidden]))),
+slice-element-carrousel.is-single .slice-element-carrousel__footer {
+  display: none;
+}
+
+slice-element-carrousel .slice-element-carrousel__play:empty,
+slice-element-carrousel .slice-element-carrousel__dots:empty {
+  display: none;
+}
+
+slice-element-carrousel .slice-element-carrousel__play .slice_button {
+  border-radius: var(--slice-element-carrousel-control-radius);
+}
+
+slice-element-carrousel .slice-element-carrousel__count {
+  font-size: var(--slice-text-sm, 0.85rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--font-secondary-color, #6b7280);
+}
+
+slice-element-carrousel .slice-element-carrousel__count[hidden],
+slice-element-carrousel .slice-element-carrousel__thumbs[hidden] {
+  display: none;
+}
+
+slice-element-carrousel .slice-element-carrousel__thumbs {
+  display: flex;
+  gap: var(--slice-control-gap-md, 8px);
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 3px;
+  scrollbar-width: thin;
+}
+
+slice-element-carrousel .slice-element-carrousel__thumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: max(2px, var(--slice-element-carrousel-border-width)) solid transparent;
+  border-radius: var(--slice-element-carrousel-thumb-radius);
+  background: color-mix(in srgb, var(--slice-element-carrousel-surface) 90%, var(--slice-element-carrousel-accent));
+  color: var(--font-primary-color, #1a0b2e);
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.65;
+  transition:
+    opacity var(--slice-element-carrousel-duration) var(--slice-element-carrousel-ease),
+    border-color var(--slice-element-carrousel-duration) var(--slice-element-carrousel-ease);
+}
+
+slice-element-carrousel .slice-element-carrousel__thumb > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+slice-element-carrousel .slice-element-carrousel__thumb:hover,
+slice-element-carrousel .slice-element-carrousel__thumb.is-current {
+  opacity: 1;
+}
+
+slice-element-carrousel .slice-element-carrousel__thumb.is-current {
+  border-color: var(--slice-element-carrousel-accent);
+}
+
+slice-element-carrousel .slice-element-carrousel__thumb:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-element-carrousel-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+slice-element-carrousel .slice-element-carrousel__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  slice-element-carrousel .slice-element-carrousel__arrow .slice_button {
+    min-width: var(--slice-touch-target, 44px);
+    min-height: var(--slice-touch-target, 44px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  slice-element-carrousel[data-align='center'] .slice-element-carrousel__slide:not(.is-visible),
+  slice-element-carrousel[data-arrows='overlay'] .slice-element-carrousel__arrow,
+  slice-element-carrousel .slice-element-carrousel__thumb {
+    transition: none;
+  }
 }

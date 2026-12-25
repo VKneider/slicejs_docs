@@ -30,14 +30,14 @@ export default class LoadingDocumentation extends HTMLElement {
             });
 
             const startBtn = await slice.build("Button", {
-               value: "▶️ Show Loading",
+               value: "Show Loading",
                onClickCallback: () => {
                   loading.start();
                }
             });
 
             const stopBtn = await slice.build("Button", {
-               value: "⏹️ Hide Loading",
+               value: "Hide Loading",
                onClickCallback: () => {
                   loading.stop();
                }
@@ -90,7 +90,7 @@ loading.stop();
             });
 
             const toggleBtn = await slice.build("Button", {
-               value: "🔄 Toggle Loading",
+               value: "Toggle Loading",
                onClickCallback: () => {
                   loading.isActive = !loading.isActive;
                }
@@ -144,7 +144,7 @@ if (loading.isActive) {
             // Card 1
             const card1 = document.createElement("div");
             card1.style.cssText = "background-color: var(--tertiary-background-color); padding: 20px; border-radius: 8px; min-height: 200px; border: 2px solid var(--primary-color);";
-            card1.innerHTML = "<h4 style='color: var(--primary-color); margin: 0 0 10px 0;'>📦 Card 1</h4><p style='color: var(--font-secondary-color); font-size: 0.9em;'>Click button to load data in this card only</p>";
+            card1.innerHTML = "<h4 style='color: var(--primary-color); margin: 0 0 10px 0;'>Card 1</h4><p style='color: var(--font-secondary-color); font-size: 0.9em;'>Click button to load data in this card only</p>";
 
             const loading1 = await slice.build("Loading", {});
             
@@ -162,7 +162,7 @@ if (loading.isActive) {
             // Card 2
             const card2 = document.createElement("div");
             card2.style.cssText = "background-color: var(--tertiary-background-color); padding: 20px; border-radius: 8px; min-height: 200px; border: 2px solid var(--secondary-color);";
-            card2.innerHTML = "<h4 style='color: var(--secondary-color); margin: 0 0 10px 0;'>📦 Card 2</h4><p style='color: var(--font-secondary-color); font-size: 0.9em;'>Click button to load data in this card only</p>";
+            card2.innerHTML = "<h4 style='color: var(--secondary-color); margin: 0 0 10px 0;'>Card 2</h4><p style='color: var(--font-secondary-color); font-size: 0.9em;'>Click button to load data in this card only</p>";
 
             const loading2 = await slice.build("Loading", {});
             
@@ -230,16 +230,16 @@ loading2.stop();
             });
 
             const loadBtn = await slice.build("Button", {
-               value: "📡 Simulate API Call",
+               value: "Simulate API Call",
                onClickCallback: async () => {
                   loading.start();
-                  statusText.textContent = "⏳ Loading data...";
+                  statusText.textContent = "Loading data...";
                   
                   // Simular carga de 3 segundos
                   await new Promise(resolve => setTimeout(resolve, 3000));
                   
                   loading.stop();
-                  statusText.textContent = "✅ Data loaded successfully!";
+                  statusText.textContent = "Data loaded successfully.";
                   
                   setTimeout(() => {
                      statusText.textContent = "Ready";

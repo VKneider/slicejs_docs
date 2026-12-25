@@ -12,6 +12,7 @@ category is app-owned and documents itself in its own `README.md`.
 <!-- slice:generated:components:start -->
 | Component | Type | Files | Docs |
 | --- | --- | --- | --- |
+| Alert | Visual | 3 | `slice docs get components:alert` |
 | Badge | Visual | 3 | `slice docs get components:badge` |
 | Breadcrumbs | Visual | 3 | `slice docs get components:breadcrumbs` |
 | Button | Visual | 3 | `slice docs get components:button` |
@@ -28,9 +29,11 @@ category is app-owned and documents itself in its own `README.md`.
 | Layout | Visual | 3 | `slice docs get components:layout` |
 | Link | Visual | 3 | `slice docs get components:link` |
 | Loading | Visual | 3 | `slice docs get components:loading` |
+| Modal | Visual | 3 | `slice docs get components:modal` |
 | MultiRoute | Visual | 1 | `slice docs get components:multi-route` |
 | Navbar | Visual | 3 | `slice docs get components:navbar` |
 | NotFound | Visual | 3 | `slice docs get components:not-found` |
+| Pagination | Visual | 3 | `slice docs get components:pagination` |
 | Route | Visual | 1 | `slice docs get components:route` |
 | Select | Visual | 3 | `slice docs get components:select` |
 | Switch | Visual | 3 | `slice docs get components:switch` |

@@ -26,7 +26,7 @@
 <div class="callout-block" data-block-id="doc-block-6"></div>
 <h2 id="where-services-live-and-how-to-share-them">Where services live and how to share them</h2>
 <p>Most services are <strong>app-lifetime singletons</strong>. Where to build them, how to share one instance, the <code>singleton: true</code> get-or-create shortcut, Provider Services for global UI, and the cleanup contract all live in one canonical place:</p>
-<p>➡️ <strong><a href="/Documentation/Architecture/Service-Patterns" data-route>Service Patterns</a></strong></p>
+<p>Next: <strong><a href="/Documentation/Architecture/Service-Patterns" data-route>Service Patterns</a></strong></p>
 <p>In short: build app-wide singletons <strong>once</strong> (a composition-root Service) and recover them with <code>slice.getComponent(name)</code>; reach for <code>slice.build('X', { singleton: true })</code> (Service only) when a service can be built from more than one entry point.</p>
 <h2 id="fetchmanager-api">FetchManager API</h2>
 <div class="table-block" data-block-id="doc-block-7"></div>

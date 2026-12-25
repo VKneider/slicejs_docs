@@ -69,7 +69,7 @@ Most services are **app-lifetime singletons**. Where to build them, how to share
 `singleton: true` get-or-create shortcut, Provider Services for global UI, and the cleanup contract
 all live in one canonical place:
 
-➡️ **[Service Patterns](/Documentation/Architecture/Service-Patterns)**
+Next: **[Service Patterns](/Documentation/Architecture/Service-Patterns)**
 
 In short: build app-wide singletons **once** (a composition-root Service) and recover them with
 `slice.getComponent(name)`; reach for `slice.build('X', { singleton: true })` (Service only) when a

@@ -17,7 +17,7 @@ export default class LayoutDocumentation extends HTMLElement {
             
             const label = document.createElement("div");
             label.style.cssText = "background-color: var(--primary-background-color); color: var(--primary-color); padding: 8px 16px; border-radius: 20px; display: inline-block; font-weight: bold; font-size: 0.85em; margin-bottom: 15px;";
-            label.textContent = "📄 VIEW (content)";
+            label.textContent = "VIEW (content)";
             
             const title = document.createElement("h3");
             title.style.cssText = "color: white; margin: 10px 0;";
@@ -61,7 +61,7 @@ const layout = await slice.build("Layout", {
             
             const navbarLabel = document.createElement("div");
             navbarLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--success-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            navbarLabel.textContent = "🔧 LAYOUT (navbar)";
+            navbarLabel.textContent = "LAYOUT (navbar)";
             
             const navbar = await slice.build("Navbar", {
                items: [
@@ -79,7 +79,7 @@ const layout = await slice.build("Layout", {
             
             const contentLabel = document.createElement("div");
             contentLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--primary-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            contentLabel.textContent = "📄 VIEW (content)";
+            contentLabel.textContent = "VIEW (content)";
             
             const content = document.createElement("div");
             content.style.cssText = "padding: 40px; background-color: var(--secondary-background-color); border-radius: 8px; border: 2px solid var(--primary-color);";
@@ -124,7 +124,7 @@ const layout = await slice.build("Layout", {
             
             const navbarLabel = document.createElement("div");
             navbarLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--warning-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            navbarLabel.textContent = "⚙️ Added with onLayOut() #1";
+            navbarLabel.textContent = "Added with onLayOut() #1";
             
             const navbar = await slice.build("Navbar", {
                items: [
@@ -142,11 +142,11 @@ const layout = await slice.build("Layout", {
             
             const sidebarLabel = document.createElement("div");
             sidebarLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--warning-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            sidebarLabel.textContent = "⚙️ Added with onLayOut() #2";
+            sidebarLabel.textContent = "Added with onLayOut() #2";
             
             const sidebar = document.createElement("div");
             sidebar.style.cssText = "background-color: var(--tertiary-background-color); padding: 20px; border-radius: 8px; border: 2px solid var(--warning-color);";
-            sidebar.innerHTML = "<h4 style='color: var(--warning-color); margin: 0 0 15px 0;'>📁 Sidebar Menu</h4><div style='color: var(--font-secondary-color); font-size: 0.9em;'><p style='margin: 5px 0; padding: 8px; background-color: var(--secondary-background-color); border-radius: 4px;'>⚙️ Settings</p><p style='margin: 5px 0; padding: 8px; background-color: var(--secondary-background-color); border-radius: 4px;'>👤 Profile</p><p style='margin: 5px 0; padding: 8px; background-color: var(--secondary-background-color); border-radius: 4px;'>📊 Analytics</p></div>";
+            sidebar.innerHTML = "<h4 style='color: var(--warning-color); margin: 0 0 15px 0;'>Sidebar Menu</h4><div style='color: var(--font-secondary-color); font-size: 0.9em;'><p style='margin: 5px 0; padding: 8px; background-color: var(--secondary-background-color); border-radius: 4px;'>Settings</p><p style='margin: 5px 0; padding: 8px; background-color: var(--secondary-background-color); border-radius: 4px;'>Profile</p><p style='margin: 5px 0; padding: 8px; background-color: var(--secondary-background-color); border-radius: 4px;'>Analytics</p></div>";
             
             sidebarWrapper.appendChild(sidebarLabel);
             sidebarWrapper.appendChild(sidebar);
@@ -157,11 +157,11 @@ const layout = await slice.build("Layout", {
             
             const contentLabel = document.createElement("div");
             contentLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--primary-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            contentLabel.textContent = "📄 VIEW (main content)";
+            contentLabel.textContent = "VIEW (main content)";
             
             const content = document.createElement("div");
             content.style.cssText = "padding: 40px; background-color: var(--secondary-background-color); border-radius: 8px; border: 2px solid var(--primary-color);";
-            content.innerHTML = "<h3 style='color: var(--primary-color); margin-top: 0;'>📊 Main Dashboard</h3><p style='color: var(--font-secondary-color);'><strong>Both navbar and sidebar are fixed</strong> using <code>onLayOut()</code><br><br>They will stay visible even when the view changes.<br>The view is the only part that gets replaced with <code>showing()</code></p>";
+            content.innerHTML = "<h3 style='color: var(--primary-color); margin-top: 0;'>Main Dashboard</h3><p style='color: var(--font-secondary-color);'><strong>Both navbar and sidebar are fixed</strong> using <code>onLayOut()</code><br><br>They will stay visible even when the view changes.<br>The view is the only part that gets replaced with <code>showing()</code></p>";
             
             contentWrapper.appendChild(contentLabel);
             contentWrapper.appendChild(content);
@@ -208,7 +208,7 @@ layout.onLayOut(sidebar);  // ← Fixed element #2
             
             const navbarLabel = document.createElement("div");
             navbarLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--success-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            navbarLabel.textContent = "🔒 FIXED with onLayOut()";
+            navbarLabel.textContent = "FIXED with onLayOut()";
             
             const navbar = await slice.build("Navbar", {
                items: [
@@ -225,11 +225,11 @@ layout.onLayOut(sidebar);  // ← Fixed element #2
             
             const homeLabel = document.createElement("div");
             homeLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--primary-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            homeLabel.textContent = "📄 VIEW - Home Page";
+            homeLabel.textContent = "VIEW - Home Page";
             
             const homePage = document.createElement("div");
             homePage.style.cssText = "padding: 40px; background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%); border-radius: 8px; color: white;";
-            homePage.innerHTML = "<h2 style='margin-top: 0; color: white;'>🏠 Home Page</h2><p style='color: rgba(255,255,255,0.9);'>This is the <strong>Home Page</strong> content in the view area.</p><p style='color: rgba(255,255,255,0.8); font-size: 0.9em;'>Click the buttons below to switch views!</p>";
+            homePage.innerHTML = "<h2 style='margin-top: 0; color: white;'>Home Page</h2><p style='color: rgba(255,255,255,0.9);'>This is the <strong>Home Page</strong> content in the view area.</p><p style='color: rgba(255,255,255,0.8); font-size: 0.9em;'>Click the buttons below to switch views.</p>";
             
             homeWrapper.appendChild(homeLabel);
             homeWrapper.appendChild(homePage);
@@ -240,11 +240,11 @@ layout.onLayOut(sidebar);  // ← Fixed element #2
             
             const aboutLabel = document.createElement("div");
             aboutLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--secondary-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            aboutLabel.textContent = "📄 VIEW - About Page";
+            aboutLabel.textContent = "VIEW - About Page";
             
             const aboutPage = document.createElement("div");
             aboutPage.style.cssText = "padding: 40px; background: linear-gradient(135deg, var(--secondary-color) 0%, var(--primary-color) 100%); border-radius: 8px; color: white;";
-            aboutPage.innerHTML = "<h2 style='margin-top: 0; color: white;'>ℹ️ About Page</h2><p style='color: rgba(255,255,255,0.9);'>This is the <strong>About Page</strong> content in the view area.</p><p style='color: rgba(255,255,255,0.8); font-size: 0.9em;'>Notice the navbar stayed fixed! 🎯</p>";
+            aboutPage.innerHTML = "<h2 style='margin-top: 0; color: white;'>About Page</h2><p style='color: rgba(255,255,255,0.9);'>This is the <strong>About Page</strong> content in the view area.</p><p style='color: rgba(255,255,255,0.8); font-size: 0.9em;'>Notice the navbar stayed fixed.</p>";
             
             aboutWrapper.appendChild(aboutLabel);
             aboutWrapper.appendChild(aboutPage);
@@ -260,20 +260,20 @@ layout.onLayOut(sidebar);  // ← Fixed element #2
             
             const controlLabel = document.createElement("div");
             controlLabel.style.cssText = "position: absolute; top: -30px; left: 0; background-color: var(--success-color); color: white; padding: 6px 12px; border-radius: 4px; font-size: 0.75em; font-weight: bold; z-index: 10;";
-            controlLabel.textContent = "🔒 FIXED with onLayOut()";
+            controlLabel.textContent = "FIXED with onLayOut()";
             
             const buttonContainer = document.createElement("div");
             buttonContainer.style.cssText = "display: flex; gap: 10px; padding: 20px; background-color: var(--tertiary-background-color); border-radius: 8px; border: 2px solid var(--success-color);";
 
             const homeBtn = await slice.build("Button", {
-               value: "🏠 Show Home",
+               value: "Show Home",
                onClickCallback: async () => {
                   await layout.showing(homeWrapper);
                }
             });
 
             const aboutBtn = await slice.build("Button", {
-               value: "ℹ️ Show About",
+               value: "Show About",
                onClickCallback: async () => {
                   await layout.showing(aboutWrapper);
                }
@@ -281,7 +281,7 @@ layout.onLayOut(sidebar);  // ← Fixed element #2
 
             const info = document.createElement("p");
             info.style.cssText = "margin: 0 0 0 20px; color: var(--font-secondary-color); font-size: 0.9em; display: flex; align-items: center;";
-            info.innerHTML = "👈 Click to switch views with <code>showing()</code>";
+            info.innerHTML = "Click to switch views with <code>showing()</code>";
 
             buttonContainer.appendChild(homeBtn);
             buttonContainer.appendChild(aboutBtn);

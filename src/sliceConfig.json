@@ -13,7 +13,7 @@
     },
     "themeManager": {
         "enabled":true,
-        "defaultTheme": "LIGHT",
+        "defaultTheme": "DARK",
         "saveThemeLocally": true,
         "useBrowserTheme": false
     },

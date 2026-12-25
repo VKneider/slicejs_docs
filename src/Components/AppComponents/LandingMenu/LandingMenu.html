@@ -1,17 +1,111 @@
-<div class="intro">
-  <h1>Slice Framework</h1>
-  <div class="info">
-    <h2 style="text-align: center; padding-top: 10px;">Slice.js: Build Your Web App One Slice at a Time.</h2>
-    <div class="hero-actions"></div>
-  </div>
-</div>
-<div class="goToDocs">
-  <p>
-    Introducing Slice.js, a component-based frontend framework built on modern web standards and powered by the simplicity of vanilla JavaScript. 
-    With its modular, component-based architecture, Slice.js streamlines web development, enabling developers who know the core technologies—HTML, CSS, and JavaScript—to build robust, well-organized web applications with ease.
-  </p>
-  <p>
-    Dive into our comprehensive documentation to learn how Slice.js leverages native web components and a clean, 
-    standards-based syntax to simplify your workflow. 
-  </p>
-</div>
+<main class="landing">
+  <section class="landing-hero" aria-labelledby="landing-hero-title">
+    <div class="hero-copy">
+      <div class="hero-brand-row">
+        <img class="hero-mark" src="/images/slicejs-mark-dark.svg" alt="" width="28" height="33" />
+        <span class="hero-version">Slice.js v4.2</span>
+        <span class="hero-license">MIT Open Source</span>
+      </div>
+
+      <h1 id="landing-hero-title" class="hero-title">A framework, not a demo.</h1>
+      <p class="hero-tagline">Build your apps one slice at a time.</p>
+
+      <p class="hero-lede">
+        A lightweight component framework built on native Web Components and plain JavaScript.
+        Explicit lifecycle, Single Responsibility architecture, reusable copy-and-own components,
+        and an agentic CLI with live MCP docs — without hiding the browser.
+      </p>
+
+      <div class="hero-actions"></div>
+
+      <div class="hero-cli" role="region" aria-label="Quick start command">
+        <code class="hero-cli-cmd">npx slicejs-cli init my-app</code>
+        <button type="button" class="hero-cli-copy" aria-label="Copy init command">
+          <span class="hero-cli-copy-icon" aria-hidden="true"></span>
+          <span class="hero-cli-copy-label">Copy</span>
+        </button>
+      </div>
+      <span class="sr-only hero-cli-status" aria-live="polite"></span>
+    </div>
+
+    <div class="hero-workbench" aria-label="Slice.js architecture examples">
+      <div class="workbench-bar">
+        <div class="workbench-tabs" role="tablist" aria-label="Code examples">
+          <button type="button" role="tab" id="tab-component" aria-selected="true" aria-controls="panel-code" data-tab="component" class="workbench-tab is-active">Component</button>
+          <button type="button" role="tab" id="tab-composition" aria-selected="false" aria-controls="panel-code" data-tab="composition" class="workbench-tab">Toolkit</button>
+          <button type="button" role="tab" id="tab-agentic" aria-selected="false" aria-controls="panel-code" data-tab="agentic" class="workbench-tab">CLI &amp; MCP</button>
+        </div>
+        <span class="workbench-file">UserCard.js</span>
+      </div>
+      <div id="panel-code" class="workbench-body" role="tabpanel" aria-labelledby="tab-component"></div>
+      <div class="workbench-foot">
+        <span class="workbench-note">Zero build in dev. Deterministic esbuild chunks for production.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-pillars" aria-labelledby="pillars-heading">
+    <div class="section-header">
+      <h2 id="pillars-heading">Built to be understood and owned</h2>
+      <p>Four engineering commitments shared across the runtime, CLI, component registry, and MCP catalog.</p>
+    </div>
+    <div class="pillars-grid"></div>
+  </section>
+
+  <section class="landing-tradeoffs" aria-labelledby="tradeoffs-heading">
+    <div class="section-header">
+      <h2 id="tradeoffs-heading">Trade-offs chosen on purpose</h2>
+      <p>What defines a framework is what it chooses not to do. Every decision below names its real cost.</p>
+    </div>
+    <div class="tradeoffs-table-wrap">
+      <table class="tradeoffs-table">
+        <thead>
+          <tr>
+            <th scope="col">Decision</th>
+            <th scope="col">Why Slice.js chose it</th>
+            <th scope="col">Explicit cost</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Native Web Components over VDOM</th>
+            <td>The browser already ships Custom Elements and templates. Slice builds on them instead of shipping a second engine.</td>
+            <td>More explicit DOM wiring and boilerplate than JSX.</td>
+          </tr>
+          <tr>
+            <th scope="row">Explicit lifecycle &amp; SRP</th>
+            <td><code>constructor</code>, <code>init</code>, <code>update</code>, and <code>beforeDestroy</code> stay visible. Visual, Service, and Structural layers keep one responsibility each.</td>
+            <td>Requires discipline; the framework does not hide execution order behind implicit magic.</td>
+          </tr>
+          <tr>
+            <th scope="row">Zero-build dev + esbuild prod</th>
+            <td>Standard ES modules run directly in development via <code>slice dev</code>; <code>slice build</code> compiles strict-CSP chunks for production.</td>
+            <td>More HTTP requests in local dev and a real build step before deployment.</td>
+          </tr>
+          <tr>
+            <th scope="row">Structured docs, AGENTS.md &amp; MCP</th>
+            <td>Domain-modular folders, agentic <code>slice doctor --json</code> diagnostics, and live <code>slicejs-mcp</code> catalogs let humans and agents verify APIs instead of guessing.</td>
+            <td>More authoring and version-synchronization discipline across releases.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="footer-brand">
+      <img class="footer-mark" src="/images/slicejs-mark-dark.svg" alt="Slice.js" width="24" height="28" />
+      <div>
+        <div class="footer-title">Slice.js</div>
+        <p class="footer-tagline">Build your apps one slice at a time.</p>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="Slice.js ecosystem">
+      <button type="button" class="footer-link" data-route="/Documentation">Documentation</button>
+      <a class="footer-link" href="https://components.slicejs.com" target="_blank" rel="noopener noreferrer">Components</a>
+      <button type="button" class="footer-link" data-route="/Documentation/CLI">CLI</button>
+      <button type="button" class="footer-link" data-route="/Documentation/Slice-MCP">MCP Server</button>
+      <a class="footer-link" href="https://github.com/VKneider/slice.js" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </footer>
+</main>

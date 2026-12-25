@@ -1,77 +1,314 @@
-/* Encapsulated under the custom element so the details styles never leak. */
+/* Details — one section that folds open, or a group of them. */
 
 slice-details {
-   font-family: var(--font-family);
-   color: var(--font-primary-color);
+  --slice-details-accent: var(--primary-color);
+  --slice-details-bg: var(--slice-surface-raised, var(--primary-background-color, #ffffff));
+  --slice-details-bg-subtle: var(--slice-surface-subtle, var(--secondary-background-color, color-mix(in srgb, var(--slice-details-bg) 93%, var(--slice-details-accent))));
+  --slice-details-text: var(--font-primary-color);
+  --slice-details-muted: var(--font-secondary-color);
+  --slice-details-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-details-border: var(--slice-border-color, var(--slice-border-raised, var(--primary-color-shade)));
+  --slice-details-radius: var(--slice-radius-lg, 12px);
+  --slice-details-shadow: var(--slice-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+  --slice-details-pad-y: 14px;
+  --slice-details-pad-x: var(--slice-surface-pad-md, 1rem);
+  --slice-details-font-family: var(--slice-font-sans, var(--font-family, inherit));
+  --slice-details-title-font: var(--slice-font-display, var(--slice-font-sans, inherit));
+  --slice-details-title-size: var(--slice-text-lg, 1rem);
+  --slice-details-gap: var(--slice-control-gap-lg, 0.625rem);
+
+  display: block;
+  min-width: 0;
+  color: var(--slice-details-text);
+  font-family: var(--slice-details-font-family);
 }
 
-slice-details .details_summary {
-   cursor: pointer;
-   display: flex;
-   align-items: center;
-   border-bottom: var(--slice-border) solid var(--primary-color);
-   padding: 10px;
+/* An author display beats the browser's [hidden] rule, so restate it. */
+slice-details[hidden] {
+  display: none;
 }
 
-slice-details .details_summary .caret {
-   transform: rotate(-90deg);
-   margin-right: 10px;
-   color: var(--primary-color);
+slice-details[data-size='sm'] {
+  --slice-details-pad-y: 10px;
+  --slice-details-pad-x: var(--slice-surface-pad-sm, 0.75rem);
+  --slice-details-title-size: var(--slice-text-md, 0.875rem);
+  --slice-details-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
 }
 
-slice-details .details_title {
-   width: 100%;
-   font-weight: bold;
+slice-details[data-size='lg'] {
+  --slice-details-pad-y: 18px;
+  --slice-details-pad-x: var(--slice-surface-pad-lg, 1.5rem);
+  --slice-details-title-size: var(--slice-text-heading, 1.1rem);
+  --slice-details-radius: var(--slice-radius-lg, 12px);
 }
 
-slice-details .details_text {
-   color: var(--font-secondary-color);
+slice-details .slice-details__list {
+  display: flex;
+  flex-direction: column;
 }
 
-slice-details .details_container {
-   padding-left: 5px;
-   padding: 10px;
-   background-color: var(--secondary-background-color);
-   border-radius: var(--border-radius-slice);
-   visibility: hidden;
-   display: block;
-   height: 0; /* Inicia con altura 0 */
-   overflow: hidden;
-   transition:
-      height 0.3s ease,
-      visibility 0.3s ease; /* Agrega transición a height */
+/* ── Variants ───────────────────────────────────────────────────── */
+
+/* outlined: one border around everything, a divider between sections. */
+slice-details.slice-details--outlined .slice-details__list {
+  border: var(--slice-details-border-width) solid var(--slice-details-border);
+  border-radius: var(--slice-details-radius);
+  background: var(--slice-details-bg);
+  box-shadow: var(--slice-shadow-xs, none);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  overflow: hidden;
 }
 
-slice-details .details_open {
-   height: auto; /* Altura se ajustará automáticamente después de la transición */
-   visibility: visible;
+slice-details.slice-details--outlined .slice-details__item + .slice-details__item,
+slice-details.slice-details--ghost .slice-details__item + .slice-details__item,
+slice-details.slice-details--filled .slice-details__item + .slice-details__item {
+  border-top: var(--slice-details-border-width) solid var(--slice-details-border);
 }
 
-slice-details .symbol {
-   border-radius: 5px;
-   width: 20px;
-   height: 20px;
-   position: relative;
-   transition: transform 0.3s ease;
+/* separated: each section its own bordered box. */
+slice-details.slice-details--separated .slice-details__list {
+  gap: var(--slice-details-gap);
 }
 
-slice-details .symbol::before,
-slice-details .symbol::after {
-   content: '';
-   position: absolute;
-   background-color: var(--primary-color);
-   width: 15px;
-   height: 2px;
-   top: 50%;
-   left: 0;
-   transition: transform 0.5s ease;
+slice-details.slice-details--separated .slice-details__item {
+  border: var(--slice-details-border-width) solid var(--slice-details-border);
+  border-radius: var(--slice-details-radius);
+  background: var(--slice-details-bg);
+  box-shadow: var(--slice-shadow-xs, none);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  overflow: hidden;
+  transition:
+    border-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    box-shadow var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
-slice-details .symbol.plus::after {
-   transform: rotate(90deg);
+slice-details.slice-details--separated .slice-details__item[open] {
+  border-color: color-mix(in srgb, var(--slice-details-border) 40%, var(--slice-details-accent));
+  box-shadow: var(--slice-details-shadow);
 }
 
-slice-details .symbol.minus::before,
-slice-details .symbol.minus::after {
-   transform: rotate(360deg);
+/* filled: a tinted surface. */
+slice-details.slice-details--filled .slice-details__list {
+  border-radius: var(--slice-details-radius);
+  background: color-mix(in srgb, var(--slice-details-bg-subtle) 93%, var(--slice-details-accent));
+  box-shadow: var(--slice-shadow-xs, none);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  overflow: hidden;
+}
+
+slice-details.slice-details--filled .slice-details__item + .slice-details__item {
+  border-top-color: color-mix(in srgb, var(--slice-details-border) 60%, transparent);
+}
+
+/* ghost: dividers only, flush with the text around it. */
+slice-details.slice-details--ghost {
+  --slice-details-pad-x: 2px;
+}
+
+slice-details.slice-details--ghost .slice-details__list {
+  border-top: var(--slice-details-border-width) solid var(--slice-details-border);
+  border-bottom: var(--slice-details-border-width) solid var(--slice-details-border);
+}
+
+/* ── Summary ────────────────────────────────────────────────────── */
+
+slice-details .slice-details__summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--slice-details-pad-y) var(--slice-details-pad-x);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  border-radius: inherit;
+  transition: background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-details .slice-details__summary::-webkit-details-marker {
+  display: none;
+}
+
+slice-details .slice-details__summary::marker {
+  content: '';
+}
+
+slice-details .slice-details__summary:hover {
+  background: color-mix(in srgb, transparent 95%, var(--slice-details-accent));
+}
+
+slice-details .slice-details__summary:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-details-accent));
+  outline-offset: -2px;
+}
+
+slice-details .slice-details__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
+  color: var(--slice-details-accent);
+  background: color-mix(in srgb, var(--slice-details-bg) 88%, var(--slice-details-accent));
+}
+
+slice-details .slice-details__icon[hidden],
+slice-details .slice-details__badge[hidden],
+slice-details .slice-details__subtitle[hidden] {
+  display: none;
+}
+
+slice-details .slice-details__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+slice-details .slice-details__title {
+  font-family: var(--slice-details-title-font);
+  font-size: var(--slice-details-title-size);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+slice-details .slice-details__subtitle {
+  font-size: var(--slice-text-sm, 0.8125rem);
+  line-height: 1.4;
+  color: var(--slice-details-muted);
+}
+
+slice-details .slice-details__badge {
+  display: inline-flex;
+  flex: none;
+}
+
+slice-details .slice-details__marker {
+  display: inline-flex;
+  flex: none;
+  color: var(--slice-details-muted);
+  transition:
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-details .slice-details__item[open] > .slice-details__summary .slice-details__marker {
+  transform: rotate(180deg);
+  color: var(--slice-details-accent);
+}
+
+/* marker: 'plus' — a plus that turns into a minus. */
+slice-details[data-marker='plus'] .slice-details__marker svg {
+  display: none;
+}
+
+slice-details[data-marker='plus'] .slice-details__marker {
+  position: relative;
+  width: 16px;
+  height: 16px;
+}
+
+slice-details[data-marker='plus'] .slice-details__marker::before,
+slice-details[data-marker='plus'] .slice-details__marker::after {
+  content: '';
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  top: 7px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-details[data-marker='plus'] .slice-details__marker::after {
+  transform: rotate(90deg);
+}
+
+slice-details[data-marker='plus'] .slice-details__item[open] > .slice-details__summary .slice-details__marker {
+  transform: none;
+}
+
+slice-details[data-marker='plus'] .slice-details__item[open] > .slice-details__summary .slice-details__marker::after {
+  transform: rotate(0deg);
+}
+
+/* ── Body ───────────────────────────────────────────────────────── */
+
+slice-details .slice-details__item.is-animating > .slice-details__body {
+  overflow: hidden;
+}
+
+slice-details .slice-details__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--slice-details-gap);
+  padding: 0 var(--slice-details-pad-x) var(--slice-details-pad-y);
+}
+
+/* Text lines up with the title when there is an icon beside it. */
+slice-details .slice-details__item:has(> .slice-details__summary .slice-details__icon:not([hidden])) .slice-details__inner {
+  padding-left: calc(var(--slice-details-pad-x) + 44px);
+}
+
+slice-details .slice-details__text {
+  margin: 0;
+  font-size: var(--slice-text-md, 0.875rem);
+  line-height: 1.6;
+  color: var(--slice-details-muted);
+}
+
+slice-details .slice-details__shimmer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--slice-control-gap-md, 0.5rem);
+}
+
+slice-details .slice-details__shimmer span {
+  display: block;
+  height: 11px;
+  border-radius: var(--slice-radius-sm, 6px);
+  background: linear-gradient(90deg,
+      color-mix(in srgb, var(--slice-details-text) 7%, transparent) 0%,
+      color-mix(in srgb, var(--slice-details-text) 13%, transparent) 50%,
+      color-mix(in srgb, var(--slice-details-text) 7%, transparent) 100%);
+  background-size: 200% 100%;
+  animation: slice-details-shimmer 1.3s ease-in-out infinite;
+}
+
+slice-details .slice-details__shimmer span:nth-child(2) { width: 85%; }
+slice-details .slice-details__shimmer span:nth-child(3) { width: 60%; }
+
+@keyframes slice-details-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* ── Disabled ───────────────────────────────────────────────────── */
+
+slice-details .slice-details__item.is-disabled > .slice-details__summary {
+  cursor: not-allowed;
+  opacity: var(--slice-disabled-opacity, 0.55);
+}
+
+slice-details .slice-details__item.is-disabled > .slice-details__summary:hover {
+  background: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  slice-details .slice-details__summary,
+  slice-details.slice-details--separated .slice-details__item,
+  slice-details .slice-details__marker,
+  slice-details .slice-details__marker::before,
+  slice-details .slice-details__marker::after,
+  slice-details .slice-details__shimmer span {
+    transition: none;
+    animation: none;
+  }
 }

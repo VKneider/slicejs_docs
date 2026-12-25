@@ -78,7 +78,7 @@ locale (and those answered by the fallback), and a **keys** switch that calls
 it to find hardcoded strings and keys that never made it to a dictionary.
 
 - **Events** (`alt+shift+e`) — three tabs: **Subscribers** (every event with live subscriber details,
-  an emit counter ⚡, and the emitters that fired it), **Registry** (the declared catalog grouped by
+  an emit counter, and the emitters that fired it), **Registry** (the declared catalog grouped by
   namespace with payload shapes and the static emit/listen graph — see
   [Event Registry](/Documentation/Structural/EventRegistry)), and **History** (reverse-chronological
   feed of all `emit()` calls with their origin and relative timestamps). Use it for "my listener isn't

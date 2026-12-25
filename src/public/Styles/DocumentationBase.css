@@ -33,7 +33,7 @@
 /* A link to /Documentation/page#section scrolls the heading into view below
  * the fixed navbar, not under it. */
 .documentation-content :is(h1, h2, h3, h4)[id] {
-  scroll-margin-top: calc(var(--docs-navbar-height, 74px) + 16px);
+  scroll-margin-top: calc(var(--docs-navbar-height, 64px) + 16px);
 }
 
 /* --- Page meta: breadcrumb + reading time --- */

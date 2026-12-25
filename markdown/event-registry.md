@@ -88,8 +88,8 @@ by event name. Known events enforce their payload; unknown or dynamic events sta
 permissive.
 
 ```typescript title="Typed at compile time"
-slice.events.emit('cart:add', { sku: 'A1', qty: 2 });   // ✅ ok
-slice.events.emit('cart:add', { sku: 'A1' });            // ❌ tsc error: qty is required
+slice.events.emit('cart:add', { sku: 'A1', qty: 2 });   // OK
+slice.events.emit('cart:add', { sku: 'A1' });            // Error: tsc reports qty is required
 slice.events.subscribe('user:login', (u) => u.name);     // u is { id: number; name: string }
 ```
 
@@ -135,13 +135,15 @@ docs/events/
 ├── cart.md           # one page per namespace
 ├── router.md
 ├── diagram.mmd       # Mermaid source
-└── diagram.html      # self-contained HTML + inline SVG
+└── diagram.html      # offline interactive Sugiyama explorer (presets + Draw.io/Excalidraw/SVG/D2 export)
 ```
 
 Each namespace page lists the payload and the emitters/listeners with component, category
 and `file:line`. `index.md` flags declared-but-unused events, used-but-undeclared events,
 names without a namespace, and dynamic sites. The scanner excludes specs, tests and generated
-files. `slice docs check events` is the drift gate. See
+files. `slice docs check events` is the drift gate; for ad-hoc exports (e.g.
+`slice diagram --events --namespace cart -o cart-events.drawio`), see
+[`slice diagram`](/Documentation/CLI#diagram) and
 [Documentation & AGENTS.md](/Documentation/Documentation-System).
 
 ## Debugger panel

@@ -168,7 +168,7 @@ parentDetails.addDetail(childDetails);`,
          async (details) => {
             // Crear Details anidado
             const nestedDetails1 = await slice.build("Details", {
-               title: "🔧 Core Layer",
+               title: "Core Layer",
                text: "Router, Controller, and State Management"
             });
 
@@ -181,7 +181,7 @@ parentDetails.addDetail(childDetails);`,
 
             // Segundo Details anidado
             const nestedDetails2 = await slice.build("Details", {
-               title: "🎨 Visual Layer",
+               title: "Visual Layer",
                text: "UI Components and Styling"
             });
 
@@ -265,7 +265,7 @@ customElements.define("slice-button", Button);`,
             const note = document.createElement("div");
             note.className = "example-note";
             note.innerHTML = `
-               <strong>💡 Best Practice:</strong> Use Static Props to define your component"s 
+               <strong>Best Practice:</strong> Use Static Props to define your component"s 
                API clearly. This provides automatic defaults, type validation, and better 
                debugging experience.
             `;
@@ -407,7 +407,7 @@ details.addDetail(anotherComponent);`,
       if (description) {
          const note = document.createElement("div");
          note.className = "example-note";
-         note.innerHTML = `<strong>💡 Note:</strong> ${description}`;
+         note.innerHTML = `<strong>Note:</strong> ${description}`;
          div.appendChild(note);
       }
 

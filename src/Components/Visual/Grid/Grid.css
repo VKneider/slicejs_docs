@@ -1,16 +1,34 @@
 /* Encapsulated under the custom element so the grid styles never leak. */
 
 slice-grid {
-  background: none;
+  --slice-grid-gap: var(--slice-gutter, 10px);
+  --slice-grid-surface: transparent;
+  --slice-grid-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
+
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: var(--slice-grid-surface);
   background-color: transparent;
 }
 
 slice-grid .grid-container {
   display: grid;
-  grid-template-columns: repeat(1, 1fr);
+  grid-template-columns: repeat(1, minmax(0, 1fr));
   grid-template-rows: repeat(1, 1fr);
-  gap: 10px;
+  gap: var(--slice-grid-gap);
   margin: 0 auto;
   background: none;
   background-color: transparent;
 }
+
+/* A long word or a wide table inside a cell must not push the column wider
+   than its share: grid items default to min-width: auto (their content). */
+slice-grid .grid-container > .grid-item {
+  min-width: 0;
+}
+
+/* Absolute placement keeps the source DOM/focus order intact. */
+slice-grid[hidden] { display: none; }
+slice-grid[data-layout='masonry'] > .grid-container { position: relative; }
+slice-grid[data-layout='masonry'] > .grid-container > .grid-item { min-width: 0; }

@@ -10,7 +10,7 @@ This catalog is generated from `slice.events.register(...)` and the static
 
 | Namespace | Events | Emitters | Listeners | Page | Diagram |
 | --- | --- | --- | --- | --- | --- |
-| router | 1 | 0 | 1 | [router](./router.md) | [diagram](./diagram-router.mmd) |
+| router | 1 | 0 | 3 | [router](./router.md) | [diagram](./diagram-router.mmd) |
 
 ## Diagram
 

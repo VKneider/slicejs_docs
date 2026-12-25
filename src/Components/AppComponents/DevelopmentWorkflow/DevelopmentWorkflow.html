@@ -42,7 +42,7 @@
 <p>See the full <a href="/Documentation/Testing" data-route>Testing (Testing Trophy)</a> guide and <a href="/Documentation/API-Reference" data-route>API Reference</a> for complete examples and helper signatures.</p>
 <h2 id="5-documentation-is-part-of-the-loop">5. Documentation is part of the loop</h2>
 <div class="code-block" data-block-id="doc-block-10"></div>
-<p><code>slice dev</code> regenerates before it starts watching, and <code>slice build</code> runs the drift check for a scaffolded project. Update the Markdown and the component <code>README.md</code> when behavior changes; see <a href="/Documentation/Documentation-System" data-route>Documentation &amp; AGENTS.md</a>.</p>
+<p><code>slice dev</code> regenerates before it starts watching, and <code>slice build</code> runs the drift check for a scaffolded project. Update the Markdown and the component <code>README.md</code> when behavior changes; see <a href="/Documentation/Documentation-System" data-route>Documentation &amp; AGENTS.md</a>. When you want to explore a route's component hierarchy or export architecture/event diagrams on demand (HTML, SVG, Draw.io, Excalidraw, D2, Mermaid), run <code>slice diagram --view / --open</code> — see <a href="/Documentation/CLI#diagram" data-route><code>slice diagram</code></a>.</p>
 <h2 id="6-build-and-serve">6. Build and serve</h2>
 <div class="code-block" data-block-id="doc-block-11"></div>
 <p><code>slice build</code> analyzes what the routes use, bundles and minifies into <code>dist/</code>, copies <code>src/public/</code> to <code>dist/public/</code>, checks the generated docs, and never writes into <code>src/</code>. <code>slice start</code> serves <code>dist/</code>; if the build is missing, it runs <code>slice build</code> first.</p>

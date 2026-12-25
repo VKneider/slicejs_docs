@@ -28,23 +28,32 @@ export default class DocumentationPage extends HTMLElement {
       // Usar la configuración de rutas centralizada
       const routesConfig = documentationRoutes;
 
+      const currentTheme = () => slice.stylesManager?.themeManager?.currentTheme || 'DARK';
+      const logoFor = (theme) => theme === 'LIGHT' ? '/images/slicejs-mark-light.svg' : '/images/slicejs-mark-dark.svg';
+
+      const themeSelector = await slice.build('ThemeSelector');
       const navBar = await slice.build('Navbar', {
          position: 'fixed',
-         logo: {
-            src: '/images/Slice.js-logo.png',
+         variant: 'surface',
+         brand: {
+            src: logoFor(currentTheme()),
+            text: 'Slice.js',
             path: '/',
+            alt: 'Slice.js',
          },
          items: [
             { text: 'Home', path: '/' },
             { text: 'Documentation', path: '/Documentation' },
-            { text: 'Components', path: 'https://components.slicejs.com' },
+            { text: 'Components', href: 'https://components.slicejs.com', target: '_blank' },
          ],
-         buttons: [],
+         actions: [themeSelector],
       });
 
-const themeSelector = await slice.build('ThemeSelector');
-
-      navBar.querySelector('.nav_bar_buttons')?.appendChild(themeSelector);
+      this._onThemeChanged = (event) => {
+         const img = navBar.querySelector('.slice_nav_brand_img, .logo_container img');
+         if (img) img.src = logoFor(event?.detail?.themeName || currentTheme());
+      };
+      document.addEventListener('themeChanged', this._onThemeChanged);
 
 
       // Obtener todas las rutas planas para el MultiRoute
@@ -117,6 +126,13 @@ const themeSelector = await slice.build('ThemeSelector');
       }
 
       this.appendChild(layOut);
+   }
+
+   beforeDestroy() {
+      if (this._onThemeChanged) {
+         document.removeEventListener('themeChanged', this._onThemeChanged);
+         this._onThemeChanged = null;
+      }
    }
 }
 

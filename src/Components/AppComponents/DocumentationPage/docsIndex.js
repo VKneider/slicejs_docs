@@ -90,7 +90,7 @@ const docsIndex = [
   {
     title: 'Documentation',
     route: '/Documentation',
-    description: 'The documentation landing page for Slice.js.',
+    description: 'The documentation hub for Slice.js — guides, SRP architecture, reusable components, CLI, and MCP.',
     section: 'Getting Started',
     group: 'Overview',
     order: 0,

@@ -1,111 +1,301 @@
 /* All rules are scoped under the custom element so the dropdown styles stay
    encapsulated and never leak into / collide with the rest of the app.
 
-   The trigger inherits its text color from the context (`currentColor`): on a
-   primary-colored surface like the Navbar it shows the contrast color, and
-   standalone on the page it shows the normal font color — so it never renders
-   white-on-white. The options menu is always a readable page surface because it
-   floats over page content, not over the trigger's background. */
+   The trigger inherits its text colour from the context (`currentColor`) in the
+   `outlined` and `plain` variants: on a primary-coloured surface like the
+   Navbar it shows the contrast colour, standalone it shows the normal font
+   colour. The menu panels are always a readable page surface: they float over
+   the page, not over the trigger's background. */
 
 slice-dropdown {
-  position: relative; /* anchor for the absolutely-positioned options box */
+  --slice-dropdown-height: var(--slice-control-height-md, 2.5rem);
+  --slice-dropdown-space-x: var(--slice-control-px-md, 0.75rem);
+  --slice-dropdown-gap: var(--slice-control-gap-md, 0.5rem);
+  --slice-dropdown-font-size: var(--slice-control-font-md, 0.875rem);
+  --slice-dropdown-font-family: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-dropdown-radius: var(--slice-action-radius, var(--slice-radius-md, var(--border-radius-slice, 8px)));
+  --slice-dropdown-border-width: var(--slice-action-border-width, var(--slice-border-width, var(--slice-border, 1px)));
+  --slice-dropdown-border-color: var(--slice-action-border-color, transparent);
+  --slice-dropdown-outlined-border: var(--primary-color);
+  --slice-dropdown-shadow: var(--slice-action-shadow, none);
+  --slice-dropdown-shadow-hover: var(--slice-action-shadow-hover, var(--slice-dropdown-shadow));
+  --slice-dropdown-shadow-active: var(--slice-action-shadow-active, none);
+  --slice-dropdown-hover-transform: var(--slice-action-hover-transform, none);
+  --slice-dropdown-active-transform: var(--slice-action-active-transform, none);
+  --slice-dropdown-menu-bg: var(--slice-overlay-bg, var(--slice-surface-raised, var(--primary-background-color)));
+  --slice-dropdown-menu-border-width: var(--slice-overlay-border-width, var(--slice-border-width, var(--slice-border, 1px)));
+  --slice-dropdown-menu-border-color: var(--slice-overlay-border-color, var(--slice-border-color, var(--slice-border-raised, rgba(0, 0, 0, 0.12))));
+  --slice-dropdown-menu-radius: var(--slice-overlay-radius, var(--slice-radius-lg, 12px));
+  --slice-dropdown-menu-shadow: var(--slice-overlay-shadow, var(--slice-shadow-md, 0 10px 28px rgba(0, 0, 0, 0.18)));
+  --slice-dropdown-anchor-width: 0px;
+
+  position: relative;
   display: inline-block;
-  font-family: var(--font-family);
+  font-family: var(--slice-dropdown-font-family);
   color: inherit;
+  vertical-align: middle;
 }
 
+slice-dropdown[hidden] {
+  display: none;
+}
+
+slice-dropdown[data-size='sm'] {
+  --slice-dropdown-height: var(--slice-control-height-sm, 2rem);
+  --slice-dropdown-space-x: var(--slice-control-px-sm, 0.625rem);
+  --slice-dropdown-gap: var(--slice-control-gap-sm, 0.375rem);
+  --slice-dropdown-font-size: var(--slice-control-font-sm, 0.8125rem);
+  --slice-dropdown-radius: calc(var(--slice-action-radius, var(--slice-radius-md, var(--border-radius-slice, 8px))) * 0.75);
+}
+
+slice-dropdown[data-size='lg'] {
+  --slice-dropdown-height: var(--slice-control-height-lg, 3rem);
+  --slice-dropdown-space-x: var(--slice-control-px-lg, 1rem);
+  --slice-dropdown-gap: var(--slice-control-gap-lg, 0.625rem);
+  --slice-dropdown-font-size: var(--slice-control-font-lg, 1rem);
+}
+
+/* ------------------------------------------------------------------ trigger */
+
 slice-dropdown .slice_dropdown {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: var(--slice-dropdown-gap);
+  height: var(--slice-dropdown-height);
+  padding: 0 var(--slice-dropdown-space-x);
+  border: var(--slice-dropdown-border-width) solid transparent;
+  border-radius: var(--slice-dropdown-radius);
+  background: transparent;
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
+  color: inherit;
+  font: inherit;
+  font-size: var(--slice-dropdown-font-size);
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  color: inherit;
-  border-radius: var(--border-radius-slice);
-  border: var(--slice-border) solid var(--primary-color);
-  background-color: transparent;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    box-shadow var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    transform var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
-slice-dropdown .slice_dropdown:hover {
+slice-dropdown .slice_dropdown:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--primary-color));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+slice-dropdown .slice_dropdown[hidden],
+slice-dropdown .slice_dropdown_icon[hidden],
+slice-dropdown .slice_dropdown_label[hidden],
+slice-dropdown .slice_dropdown_caret[hidden] {
+  display: none;
+}
+
+slice-dropdown .slice_dropdown--outlined {
+  border-color: var(--slice-dropdown-outlined-border);
+  box-shadow: var(--slice-dropdown-shadow);
+}
+
+slice-dropdown .slice_dropdown--filled {
+  background-color: var(--primary-color);
+  border-color: var(--slice-dropdown-border-color);
+  color: var(--primary-color-contrast);
+  box-shadow: var(--slice-dropdown-shadow);
+}
+
+slice-dropdown .slice_dropdown--soft {
+  background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
+  color: var(--primary-color);
+  box-shadow: none;
+}
+
+slice-dropdown .slice_dropdown--ghost {
+  color: var(--primary-color);
+  box-shadow: none;
+}
+
+/* A bare trigger for navigation bars: the bar's own text styles, no box. */
+slice-dropdown .slice_dropdown--plain {
+  height: auto;
+  min-height: 0;
+  padding: 4px 2px;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  font-weight: inherit;
+}
+
+slice-dropdown .slice_dropdown--outlined:hover:not(:disabled),
+slice-dropdown .slice_dropdown--filled:hover:not(:disabled) {
+  box-shadow: var(--slice-dropdown-shadow-hover);
+  transform: var(--slice-dropdown-hover-transform);
+}
+
+slice-dropdown .slice_dropdown--outlined:active:not(:disabled),
+slice-dropdown .slice_dropdown--filled:active:not(:disabled) {
+  box-shadow: var(--slice-dropdown-shadow-active);
+  transform: var(--slice-dropdown-active-transform);
+}
+
+slice-dropdown .slice_dropdown--outlined:hover,
+slice-dropdown .slice_dropdown--ghost:hover,
+slice-dropdown.slice_dropdown--open .slice_dropdown--outlined,
+slice-dropdown.slice_dropdown--open .slice_dropdown--ghost {
   background-color: color-mix(in srgb, var(--primary-color) 14%, transparent);
 }
 
-slice-dropdown .slice_dropdown_label {
-  cursor: pointer;
-  color: inherit;
-  white-space: nowrap;
+slice-dropdown .slice_dropdown--soft:hover,
+slice-dropdown.slice_dropdown--open .slice_dropdown--soft {
+  background-color: color-mix(in srgb, var(--primary-color) 26%, transparent);
 }
 
-slice-dropdown .caret {
-  margin-left: 2px;
-  border-top-color: currentColor;
+slice-dropdown .slice_dropdown--filled:hover,
+slice-dropdown.slice_dropdown--open .slice_dropdown--filled {
+  background-color: color-mix(in srgb, var(--primary-color) 86%, black);
 }
+
+slice-dropdown .slice_dropdown--plain:hover,
+slice-dropdown.slice_dropdown--open .slice_dropdown--plain {
+  opacity: 0.85;
+}
+
+slice-dropdown .slice_dropdown:disabled {
+  opacity: var(--slice-disabled-opacity, 0.55);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+slice-dropdown .slice_dropdown:disabled:hover {
+  background-color: transparent;
+}
+
+slice-dropdown .slice_dropdown--filled:disabled:hover {
+  background-color: var(--primary-color);
+}
+
+slice-dropdown .slice_dropdown_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Icon-only trigger: a square button matching the control height. */
+slice-dropdown.slice_dropdown--has-icon .slice_dropdown:has(.slice_dropdown_label[hidden]) {
+  width: var(--slice-dropdown-height);
+  min-width: var(--slice-dropdown-height);
+  padding: 0;
+}
+
+slice-dropdown .slice_dropdown:has(.slice_dropdown_label[hidden]) .slice_dropdown_caret {
+  display: none;
+}
+
+/* The chevron, drawn: no font or icon dependency. */
+slice-dropdown .slice_dropdown_caret {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin: 0 1px 3px 1px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition:
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    margin var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-dropdown.slice_dropdown--open .slice_dropdown_caret {
+  margin: 3px 1px 0 1px;
+  transform: rotate(225deg);
+}
+
+/* -------------------------------------------------------------------- panels
+   Every level of the menu is one of these. Shown as a popover it lives in the
+   top layer; the browser's popover defaults (centred, bordered, Canvas
+   colours) are reset here. `top` / `left` are set by DropDown.js. */
 
 slice-dropdown .slice_dropbox {
-  position: absolute;
-  top: calc(100% + 6px);
+  box-sizing: border-box;
+  position: fixed;
+  inset: auto;
+  top: 0;
   left: 0;
-  z-index: 50;
-  display: flex;
+  z-index: var(--slice-z-dropdown, 1000); /* only matters without the Popover API */
+  display: none;
   flex-direction: column;
-  min-width: 100%;
-  width: max-content;
-  max-width: 280px;
-  padding: 4px;
-  list-style: none;
-  color: var(--font-primary-color);
-  background-color: var(--secondary-background-color);
-  border: var(--slice-border) solid color-mix(in srgb, var(--primary-color) 32%, transparent);
-  border-radius: var(--border-radius-slice);
-  box-shadow:
-    0 14px 30px -10px rgba(0, 0, 0, 0.45),
-    0 2px 6px rgba(0, 0, 0, 0.2);
-  /* closed state */
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(-6px);
-  max-height: 0;
-  overflow: hidden;
-  pointer-events: none;
-  transition:
-    opacity 0.22s ease,
-    transform 0.22s ease,
-    visibility 0s linear 0.22s;
-}
-
-slice-dropdown .slice_dropbox_open {
-  visibility: visible;
-  opacity: 1;
-  transform: translateY(0);
-  max-height: 260px;
+  gap: 1px;
+  min-width: max(190px, var(--slice-dropdown-anchor-width, 0px));
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  margin: 0;
+  padding: 5px;
+  overflow-x: hidden;
   overflow-y: auto;
-  pointer-events: auto;
-  transition:
-    opacity 0.22s ease,
-    transform 0.22s ease;
-}
-
-slice-dropdown .slice_dropbox div {
-  width: 100%;
-}
-
-slice-dropdown .slice_dropbox div a {
-  display: block;
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: calc(var(--border-radius-slice) * 0.8);
+  overscroll-behavior: contain;
   color: var(--font-primary-color);
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.18s ease, color 0.18s ease;
+  font-family: var(--slice-dropdown-font-family);
+  font-size: var(--slice-text-md, 0.875rem);
+  font-weight: 400;
+  line-height: 1.35;
+  text-align: left;
+  /* Same overlay tokens as Select, DatePicker and every other floating surface. */
+  background-color: var(--slice-dropdown-menu-bg);
+  border: var(--slice-dropdown-menu-border-width) solid var(--slice-dropdown-menu-border-color);
+  border-radius: var(--slice-dropdown-menu-radius);
+  box-shadow: var(--slice-dropdown-menu-shadow);
+  backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  -webkit-backdrop-filter: var(--slice-overlay-blur, var(--slice-surface-blur, none));
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transform-origin: top left;
+  transition:
+    opacity var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    transform var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
-slice-dropdown .slice_dropbox div a:hover {
-  color: var(--primary-color-contrast);
-  background-color: var(--primary-color);
+slice-dropdown .slice_dropbox.is-shown {
+  display: flex;
+}
+
+slice-dropdown .slice_dropbox.is-open {
+  opacity: 1;
+  transform: none;
+}
+
+slice-dropdown .slice_dropbox[data-side='top'] {
+  transform-origin: bottom left;
+  transform: translateY(4px) scale(0.98);
+}
+
+slice-dropdown .slice_dropbox--sub,
+slice-dropdown .slice_dropbox--sub[data-side='right'] {
+  transform: translateX(-4px) scale(0.98);
+}
+
+slice-dropdown .slice_dropbox--sub[data-side='left'] {
+  transform-origin: top right;
+  transform: translateX(4px) scale(0.98);
+}
+
+slice-dropdown .slice_dropbox[data-side='stack'] {
+  transform-origin: top left;
+  transform: translateX(10px);
+}
+
+slice-dropdown .slice_dropbox.is-open[data-side] {
+  transform: none;
+}
+
+slice-dropdown .slice_dropbox:focus {
+  outline: none;
 }
 
 slice-dropdown .slice_dropbox::-webkit-scrollbar {
@@ -114,5 +304,259 @@ slice-dropdown .slice_dropbox::-webkit-scrollbar {
 
 slice-dropdown .slice_dropbox::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--primary-color) 35%, transparent);
-  border-radius: 999px;
+  border-radius: var(--slice-radius-full, 9999px);
 }
+
+/* ---------------------------------------------------------------------- items */
+
+slice-dropdown .slice_dropdown_item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--slice-radius-sm, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+/* The focused item IS the highlighted one: the pointer moves focus too, so
+   keyboard and mouse never show two highlights at once. */
+slice-dropdown .slice_dropdown_item:focus,
+slice-dropdown .slice_dropdown_item[aria-expanded='true'] {
+  background-color: color-mix(in srgb, var(--primary-color) 13%, transparent);
+  color: var(--primary-color);
+}
+
+slice-dropdown .slice_dropdown_item--danger {
+  color: var(--danger-color-readable, var(--danger-color, #dc2626));
+}
+
+slice-dropdown .slice_dropdown_item--danger:focus {
+  background-color: color-mix(in srgb, var(--danger-color, #dc2626) 13%, transparent);
+  color: var(--danger-color-readable, var(--danger-color, #dc2626));
+}
+
+slice-dropdown .slice_dropdown_item[aria-disabled='true'] {
+  opacity: var(--slice-disabled-opacity, 0.55);
+  cursor: default;
+}
+
+slice-dropdown .slice_dropdown_item[aria-disabled='true']:focus {
+  background: transparent;
+  color: inherit;
+}
+
+/* Icon column: only reserved when some item of the panel has an icon. */
+slice-dropdown .slice_dropdown_item_icon {
+  flex: none;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--font-secondary-color, currentColor);
+}
+
+slice-dropdown .slice_dropbox--icons .slice_dropdown_item_icon {
+  display: inline-flex;
+}
+
+slice-dropdown .slice_dropdown_item:focus .slice_dropdown_item_icon,
+slice-dropdown .slice_dropdown_item--danger .slice_dropdown_item_icon {
+  color: inherit;
+}
+
+slice-dropdown .slice_dropdown_item_text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+slice-dropdown .slice_dropdown_item_label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+slice-dropdown .slice_dropdown_item_description {
+  margin-top: 1px;
+  color: var(--font-secondary-color, currentColor);
+  font-size: var(--slice-text-xs, 0.75rem);
+  white-space: normal;
+}
+
+slice-dropdown .slice_dropdown_item_shortcut {
+  flex: none;
+  margin-left: 16px;
+  color: var(--font-secondary-color, currentColor);
+  font-family: inherit;
+  font-size: var(--slice-text-xs, 0.75rem);
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+slice-dropdown .slice_dropdown_item_badge {
+  flex: none;
+  min-width: 18px;
+  padding: 1px 7px;
+  border-radius: var(--slice-radius-full, 9999px);
+  background: color-mix(in srgb, var(--primary-color) 16%, transparent);
+  color: var(--primary-color);
+  font-size: 11px;
+  font-weight: var(--slice-font-weight-semibold, 600);
+  text-align: center;
+}
+
+/* Submenu chevron, pointing the way the submenu opens. */
+slice-dropdown .slice_dropdown_item_chevron {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: 8px;
+  margin-right: 2px;
+  border-top: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.7;
+}
+
+/* Stacked submenu (narrow screens): the "‹ Back" row on top. */
+slice-dropdown .slice_dropdown_back {
+  gap: 8px;
+  margin-bottom: 4px;
+  border-bottom: var(--slice-border-width, 1px) solid var(--slice-border-color-subtle, var(--slice-border-raised, rgba(0, 0, 0, 0.12)));
+  border-radius: var(--slice-radius-sm, 6px) var(--slice-radius-sm, 6px) 0 0;
+  color: var(--font-secondary-color, currentColor);
+  font-weight: var(--slice-font-weight-semibold, 600);
+}
+
+slice-dropdown .slice_dropdown_back_chevron {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: 3px;
+  border-bottom: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* Check column: checkbox ticks and radio dots, drawn. */
+slice-dropdown .slice_dropdown_check {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+slice-dropdown .slice_dropdown_item[aria-checked='true'] .slice_dropdown_check--checkbox::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border-right: 2px solid var(--primary-color);
+  border-bottom: 2px solid var(--primary-color);
+  transform: rotate(45deg);
+}
+
+slice-dropdown .slice_dropdown_item[aria-checked='true'] .slice_dropdown_check--radio::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: var(--primary-color);
+}
+
+/* ------------------------------------------------- separators, labels, custom */
+
+slice-dropdown .slice_dropdown_separator {
+  flex: none;
+  height: var(--slice-border-width, 1px);
+  margin: 4px 6px;
+  background: var(--slice-border-color-subtle, var(--slice-border-raised, rgba(0, 0, 0, 0.12)));
+}
+
+slice-dropdown .slice_dropdown_group_label {
+  padding: 8px 10px 4px;
+  color: var(--font-secondary-color, currentColor);
+  font-size: 11px;
+  font-weight: var(--slice-font-weight-semibold, 600);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+slice-dropdown .slice_dropdown_custom {
+  padding: 6px 10px;
+}
+
+slice-dropdown .slice_dropdown_empty,
+slice-dropdown .slice_dropdown_loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  color: var(--font-secondary-color, currentColor);
+  font-size: var(--slice-text-sm, 0.8125rem);
+}
+
+slice-dropdown .slice_dropdown_loading::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border: 2px solid color-mix(in srgb, var(--primary-color) 30%, transparent);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: slice-dropdown-spin 0.7s linear infinite;
+}
+
+@keyframes slice-dropdown-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Touch screens: a finger needs a taller row. */
+@media (pointer: coarse) {
+  slice-dropdown .slice_dropdown_item {
+    min-height: var(--slice-touch-target, 44px);
+  }
+}
+
+/* The motion is decorative: never animate it when the user asked the system
+   to reduce motion. */
+@media (prefers-reduced-motion: reduce) {
+  slice-dropdown .slice_dropdown,
+  slice-dropdown .slice_dropdown_caret,
+  slice-dropdown .slice_dropbox,
+  slice-dropdown .slice_dropdown_item {
+    transition: none;
+  }
+
+  slice-dropdown .slice_dropbox,
+  slice-dropdown .slice_dropbox[data-side],
+  slice-dropdown .slice_dropdown:hover:not(:disabled),
+  slice-dropdown .slice_dropdown:active:not(:disabled) {
+    transform: none;
+  }
+
+  slice-dropdown .slice_dropdown_loading::before {
+    animation: none;
+  }
+}
+
+/* Drilldown keeps ancestor geometry and scroll, while exposing only the active page. */
+slice-dropdown .slice_dropbox--covered { visibility: hidden; pointer-events: none; }

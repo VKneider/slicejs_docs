@@ -15,19 +15,16 @@
 // Before tones, `variant` took the meaning ('success'…). It still does, with a
 // note in the console, so nothing built with the old name breaks.
 
-const TONES = ['neutral', 'accent', 'success', 'warning', 'danger', 'info'];
 const VARIANTS = ['soft', 'filled', 'outlined'];
-const SIZES = ['sm', 'md', 'lg'];
-const SHAPES = ['pill', 'rounded'];
 
 let warnedVariantTone = false;
 
 export default class Badge extends HTMLElement {
    static props = {
-      tone: { type: 'string', default: 'neutral', allowedValues: TONES },
-      variant: { type: 'string', default: 'soft', allowedValues: [...VARIANTS, ...TONES] },
-      size: { type: 'string', default: 'md', allowedValues: SIZES },
-      shape: { type: 'string', default: 'pill', allowedValues: SHAPES },
+      tone: { type: 'string', default: 'neutral', allowedValues: ['neutral', 'accent', 'success', 'warning', 'danger', 'info'] },
+      variant: { type: 'string', default: 'soft', allowedValues: ['soft', 'filled', 'outlined', 'neutral', 'accent', 'success', 'warning', 'danger', 'info'] },
+      size: { type: 'string', default: 'md', allowedValues: ['sm', 'md', 'lg'] },
+      shape: { type: 'string', default: 'pill', allowedValues: ['pill', 'rounded'] },
       label: { type: 'string', default: '' },
       // A count. Wins over `label`, and is capped by `max` ("99+").
       value: { type: 'number', default: null },
@@ -90,13 +87,14 @@ export default class Badge extends HTMLElement {
 
    get tone() { return this._tone; }
    set tone(value) {
-      this._tone = TONES.includes(value) ? value : 'neutral';
+      const { allowedValues, default: fallback } = Badge.props.tone;
+      this._tone = allowedValues.includes(value) ? value : fallback;
       this._paint();
    }
 
    get variant() { return this._appearance; }
    set variant(value) {
-      if (TONES.includes(value)) {
+      if (Badge.props.tone.allowedValues.includes(value)) {
          // The old meaning of `variant`: take it as the tone.
          if (!warnedVariantTone && value !== 'neutral') {
             warnedVariantTone = true;
@@ -110,10 +108,18 @@ export default class Badge extends HTMLElement {
    }
 
    get size() { return this._size; }
-   set size(value) { this._size = SIZES.includes(value) ? value : 'md'; this._paint(); }
+   set size(value) {
+      const { allowedValues, default: fallback } = Badge.props.size;
+      this._size = allowedValues.includes(value) ? value : fallback;
+      this._paint();
+   }
 
    get shape() { return this._shape; }
-   set shape(value) { this._shape = SHAPES.includes(value) ? value : 'pill'; this._paint(); }
+   set shape(value) {
+      const { allowedValues, default: fallback } = Badge.props.shape;
+      this._shape = allowedValues.includes(value) ? value : fallback;
+      this._paint();
+   }
 
    get label() { return this._label; }
    set label(value) { this._label = value == null ? '' : String(value); this._paint(); }

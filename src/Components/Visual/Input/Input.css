@@ -1,26 +1,33 @@
 /* Input. Encapsulated under the element; colours from the theme tokens.
 
-   One field system with Textarea and Select: the same heights, padding,
-   border, focus ring and variants. The floating label and the error shake are
-   SHARED with Textarea: the rules marked "shared" below are repeated, value
-   for value, in Textarea.css (a stylesheet is loaded per component, so they
-   cannot live in one file), and Textarea.spec.js fails if the two drift. */
+   One field system with Textarea, Select and DatePicker: the same heights,
+   padding, border, focus ring and variants. The floating label and the error
+   shake are SHARED with Textarea: the rules marked "shared" below are repeated,
+   value for value, in Textarea.css (a stylesheet is loaded per component, so
+   they cannot live in one file), and Textarea.spec.js fails if the two drift. */
 
 slice-input {
-  --field-height: 42px;
-  --field-pad-x: 12px;
-  --field-font-size: 14px;
-  --field-radius: var(--border-radius-slice, 10px);
-  --field-border: var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color) 18%, transparent));
-  --field-bg: var(--slice-surface-raised, var(--primary-background-color));
-  --field-accent: var(--primary-color);
-  --field-danger: var(--danger-color, #dc2626);
-  --field-muted: var(--font-secondary-color, color-mix(in srgb, var(--font-primary-color) 65%, transparent));
-  --field-icon-size: 18px;
+  --slice-input-height: var(--field-height, var(--slice-control-height-md, 2.5rem));
+  --slice-input-pad-x: var(--field-pad-x, var(--slice-control-px-md, 0.75rem));
+  --slice-input-gap: var(--slice-control-gap-md, 0.5rem);
+  --slice-input-font-size: var(--field-font-size, var(--slice-control-font-md, 0.875rem));
+  --slice-input-font-family: var(--slice-font-sans, var(--font-family, system-ui, sans-serif));
+  --slice-input-radius: var(--field-radius, var(--slice-field-radius, var(--slice-radius-md, var(--border-radius-slice, 8px))));
+  --slice-input-bg: var(--field-bg, var(--slice-field-bg, var(--slice-surface-raised, var(--primary-background-color))));
+  --slice-input-border-width: var(--slice-field-border-width, var(--slice-border-width, var(--slice-border, 1px)));
+  --slice-input-border-color: var(--field-border, var(--slice-field-border-color, var(--slice-border-color, var(--slice-border-raised, color-mix(in srgb, var(--font-primary-color) 18%, transparent)))));
+  --slice-input-border-hover: var(--slice-field-border-hover, color-mix(in srgb, var(--slice-input-accent) 45%, var(--slice-input-border-color)));
+  --slice-input-border-focus: var(--slice-field-border-focus, var(--slice-focus-ring-color, var(--slice-input-accent)));
+  --slice-input-shadow: var(--slice-field-shadow, none);
+  --slice-input-focus-shadow: var(--slice-field-focus-shadow, var(--slice-focus-shadow, 0 0 0 3px color-mix(in srgb, var(--slice-input-accent) 22%, transparent)));
+  --slice-input-accent: var(--field-accent, var(--primary-color));
+  --slice-input-danger: var(--field-danger, var(--danger-color, #dc2626));
+  --slice-input-muted: var(--field-muted, var(--font-secondary-color, color-mix(in srgb, var(--font-primary-color) 65%, transparent)));
+  --slice-input-icon-size: var(--field-icon-size, 18px);
 
   display: block;
-  font-family: var(--font-family);
-  font-size: var(--field-font-size);
+  font-family: var(--slice-input-font-family);
+  font-size: max(var(--slice-input-font-size), var(--slice-field-font-min, 0px));
 }
 
 slice-input[hidden] {
@@ -30,30 +37,34 @@ slice-input[hidden] {
 /* ---------------------------------------------------------------- sizes */
 
 slice-input[data-size='sm'] {
-  --field-height: 32px;
-  --field-pad-x: 10px;
-  --field-font-size: 13px;
-  --field-radius: calc(var(--border-radius-slice, 10px) * 0.8);
-  --field-icon-size: 16px;
+  --slice-input-height: var(--field-height, var(--slice-control-height-sm, 2rem));
+  --slice-input-pad-x: var(--field-pad-x, var(--slice-control-px-sm, 0.625rem));
+  --slice-input-gap: var(--slice-control-gap-sm, 0.375rem);
+  --slice-input-font-size: var(--field-font-size, var(--slice-control-font-sm, 0.8125rem));
+  --slice-input-radius: var(--field-radius, calc(var(--slice-field-radius, var(--slice-radius-md, var(--border-radius-slice, 8px))) * 0.75));
+  --slice-input-icon-size: var(--field-icon-size, 16px);
 }
 
 slice-input[data-size='lg'] {
-  --field-height: 50px;
-  --field-pad-x: 14px;
-  --field-font-size: 16px;
-  --field-icon-size: 20px;
+  --slice-input-height: var(--field-height, var(--slice-control-height-lg, 3rem));
+  --slice-input-pad-x: var(--field-pad-x, var(--slice-control-px-lg, 1rem));
+  --slice-input-gap: var(--slice-control-gap-lg, 0.625rem);
+  --slice-input-font-size: var(--field-font-size, var(--slice-control-font-lg, 1rem));
+  --slice-input-icon-size: var(--field-icon-size, 20px);
 }
 
 /* ------------------------------------------------------------- variants */
 
 slice-input[data-variant='filled'] {
-  --field-bg: color-mix(in srgb, var(--primary-color) 7%, var(--primary-background-color));
-  --field-border: transparent;
+  --slice-input-bg: color-mix(in srgb, var(--primary-color) 7%, var(--primary-background-color));
+  --slice-input-border-color: transparent;
+  --slice-input-shadow: none;
 }
 
 slice-input[data-variant='ghost'] {
-  --field-bg: transparent;
-  --field-border: transparent;
+  --slice-input-bg: transparent;
+  --slice-input-border-color: transparent;
+  --slice-input-shadow: none;
 }
 
 /* --------------------------------------------------------------- layout */
@@ -68,7 +79,7 @@ slice-input .slice_input_wrap {
 /* A floating label rises ABOVE the field: leave it room so it never sits on
    whatever is above the Input. */
 slice-input.slice_input--labelled[data-label-placement='floating'] .slice_input_wrap {
-  padding-top: calc(var(--field-font-size) * 1.15);
+  padding-top: calc(var(--slice-input-font-size) * 1.15);
 }
 
 slice-input .slice_input {
@@ -76,52 +87,58 @@ slice-input .slice_input {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-height: var(--field-height);
-  padding: 0 var(--field-pad-x);
-  border: var(--slice-border, 1px) solid var(--field-border);
-  border-radius: var(--field-radius);
-  background-color: var(--field-bg);
+  gap: var(--slice-input-gap);
+  height: var(--slice-input-height);
+  padding: 0 var(--slice-input-pad-x);
+  border: var(--slice-input-border-width) solid var(--slice-input-border-color);
+  border-radius: var(--slice-input-radius);
+  background-color: var(--slice-input-bg);
+  box-shadow: var(--slice-input-shadow);
+  backdrop-filter: var(--slice-surface-blur, none);
+  -webkit-backdrop-filter: var(--slice-surface-blur, none);
   color: var(--font-primary-color);
   cursor: text;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    box-shadow var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-input .slice_input:hover {
-  border-color: color-mix(in srgb, var(--field-accent) 45%, var(--field-border));
+  border-color: var(--slice-input-border-hover);
 }
 
 slice-input[data-variant='ghost'] .slice_input:hover {
-  background-color: color-mix(in srgb, var(--field-accent) 7%, transparent);
+  background-color: color-mix(in srgb, var(--slice-input-accent) 7%, transparent);
 }
 
 slice-input .slice_input:focus-within {
-  border-color: var(--field-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--field-accent) 22%, transparent);
+  border-color: var(--slice-input-border-focus);
+  box-shadow: var(--slice-input-focus-shadow);
 }
 
 slice-input .slice_input.is-invalid {
-  border-color: var(--field-danger);
+  border-color: var(--slice-input-danger);
 }
 
 slice-input .slice_input.is-invalid:focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--field-danger) 22%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--slice-input-danger) 22%, transparent);
 }
 
 slice-input .slice_input.disabled {
-  opacity: 0.55;
+  opacity: var(--slice-disabled-opacity, 0.55);
   cursor: not-allowed;
 }
 
 slice-input .slice_input.readonly {
-  background-color: var(--tertiary-background-color, var(--field-bg));
+  background-color: var(--tertiary-background-color, var(--slice-input-bg));
   cursor: default;
 }
 
 slice-input .input_area {
   flex: 1 1 auto;
   min-width: 0;
-  height: calc(var(--field-height) - 2px);
+  height: 100%;
   margin: 0;
   padding: 0;
   border: none;
@@ -137,7 +154,7 @@ slice-input .input_area:disabled {
 }
 
 slice-input .input_area::placeholder {
-  color: var(--field-muted);
+  color: var(--slice-input-muted);
   opacity: 0.8;
 }
 
@@ -158,19 +175,19 @@ slice-input .slice_input_icon {
   flex: none;
   display: inline-grid;
   place-items: center;
-  width: var(--field-icon-size);
-  color: var(--field-muted);
-  transition: color 0.15s ease;
+  width: var(--slice-input-icon-size);
+  color: var(--slice-input-muted);
+  transition: color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-input .slice_input:focus-within .slice_input_icon {
-  color: var(--field-accent);
+  color: var(--slice-input-accent);
 }
 
 slice-input .slice_input_prefix,
 slice-input .slice_input_suffix {
   flex: none;
-  color: var(--field-muted);
+  color: var(--slice-input-muted);
   white-space: nowrap;
   user-select: none;
 }
@@ -186,6 +203,7 @@ slice-input .slice_input_placeholder[hidden] {
 }
 
 slice-input .slice_input_clear {
+  position: relative;
   flex: none;
   display: inline-grid;
   place-items: center;
@@ -194,11 +212,13 @@ slice-input .slice_input_clear {
   margin-right: -4px;
   padding: 0;
   border: none;
-  border-radius: 999px;
+  border-radius: var(--slice-radius-full, 9999px);
   background: transparent;
-  color: var(--field-muted);
+  color: var(--slice-input-muted);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 slice-input .slice_input_clear:hover {
@@ -206,12 +226,17 @@ slice-input .slice_input_clear:hover {
   color: var(--font-primary-color);
 }
 
+slice-input .slice_input_clear:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-input-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
 slice-input .slice_eye_icon {
   /* Hidden by default; shown only for secret password inputs. */
   display: none;
   position: relative;
   flex: none;
-  color: var(--field-accent);
+  color: var(--slice-input-accent);
   user-select: none;
   cursor: pointer;
 }
@@ -220,7 +245,13 @@ slice-input .slice_eye_icon {
 slice-input .slice_eye_icon::after {
   content: '';
   position: absolute;
-  inset: -11px calc(-1 * var(--field-pad-x)) -11px -11px;
+  inset: -11px calc(-1 * var(--slice-input-pad-x)) -11px -11px;
+}
+
+slice-input .slice_eye_icon:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-input-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+  border-radius: var(--slice-radius-xs, 4px);
 }
 
 slice-input .slice_eye_icon svg {
@@ -241,11 +272,11 @@ slice-input .slice_eye_icon[aria-pressed='true'] .eye-off {
 slice-input .slice_input_placeholder {
   position: absolute;
   top: 50%;
-  left: var(--field-pad-x);
-  right: var(--field-pad-x);
+  left: var(--slice-input-pad-x);
+  right: var(--slice-input-pad-x);
   padding: 0;
   overflow: hidden;
-  color: var(--field-muted);
+  color: var(--slice-input-muted);
   font-size: 1em;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -254,15 +285,16 @@ slice-input .slice_input_placeholder {
   pointer-events: none;
   transform: translateY(-50%);
   transform-origin: left bottom;
-  transition: top 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    left 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
-    color 0.15s ease;
+  transition:
+    top var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    left var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    transform var(--slice-duration-base, 200ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 /* With an icon, the resting label sits after it. */
 slice-input.slice_input--icon .slice_input_placeholder {
-  left: calc(var(--field-pad-x) + var(--field-icon-size) + 8px);
+  left: calc(var(--slice-input-pad-x) + var(--slice-input-icon-size) + var(--slice-input-gap));
 }
 
 /* Risen: entirely above the field, so the border and the focus ring never run
@@ -271,21 +303,21 @@ slice-input .slice_input_placeholder.slice_input_value,
 slice-input .slice_input_placeholder.slice_input_focus,
 slice-input .slice_input:has(.input_area:autofill) .slice_input_placeholder {
   top: 0;
-  left: var(--field-pad-x);
+  left: var(--slice-input-pad-x);
   transform: translateY(calc(-100% - 5px)) scale(0.82);
 }
 
 slice-input .slice_input_placeholder.slice_input_focus {
-  color: var(--field-accent);
+  color: var(--slice-input-accent);
 }
 
 slice-input .slice_input.is-invalid .slice_input_placeholder {
-  color: var(--field-danger);
+  color: var(--slice-input-danger);
 }
 
 slice-input.slice_input--required .slice_input_placeholder::after {
   content: ' *';
-  color: var(--field-danger);
+  color: var(--slice-input-danger);
 }
 
 /* Above: a plain label in the flow, over the field. */
@@ -295,9 +327,9 @@ slice-input[data-label-placement='above'] .slice_input_placeholder:not([hidden])
   margin-bottom: 6px;
   color: var(--font-primary-color);
   font-size: 0.93em;
-  font-weight: 600;
+  font-weight: var(--slice-font-weight-semibold, 600);
   transform: none;
-  transition: color 0.15s ease;
+  transition: color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
 }
 
 /* ------------------------------------------------------- shake (shared) */
@@ -321,10 +353,10 @@ slice-input .slice_input_footer {
   align-items: flex-start;
   gap: 12px;
   margin-top: 5px;
-  padding: 0 var(--field-pad-x);
-  font-size: 12px;
+  padding: 0 var(--slice-input-pad-x);
+  font-size: var(--slice-text-xs, 0.75rem);
   line-height: 1.35;
-  color: var(--field-muted);
+  color: var(--slice-input-muted);
 }
 
 slice-input .slice_input_message {
@@ -333,7 +365,7 @@ slice-input .slice_input_message {
 }
 
 slice-input .slice_input_message--error {
-  color: var(--field-danger);
+  color: var(--slice-input-danger);
 }
 
 slice-input .slice_input_count {
@@ -342,12 +374,38 @@ slice-input .slice_input_count {
   font-variant-numeric: tabular-nums;
 }
 
+/* Touch / coarse pointer: iOS 16px floor + 44px inner hit targets. */
+@media (pointer: coarse) {
+  slice-input {
+    --slice-field-font-min: 1rem;
+  }
+
+  slice-input .slice_input_clear::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--slice-touch-target, 44px);
+    height: var(--slice-touch-target, 44px);
+    transform: translate(-50%, -50%);
+  }
+
+  slice-input .slice_eye_icon::after {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: var(--slice-touch-target, 44px);
+    height: var(--slice-touch-target, 44px);
+    transform: translate(-50%, -50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   slice-input .slice_input.error {
     animation: none;
   }
 
   slice-input .slice_input_placeholder {
-    transition: color 0.15s ease;
+    transition: color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
   }
 }
