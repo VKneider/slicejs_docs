@@ -15,9 +15,9 @@ slice-landingpage slice-nav-bar .logo_container img {
   width: auto;
 }
 
-.landing_page {
+slice-landingpage .landing_page {
   font-family: var(--font-family);
   color: var(--font-primary-color);
-  overflow-x: hidden;
+  overflow-x: clip;
   padding: 0;
 }

@@ -527,6 +527,36 @@ slice-landing-menu .footer-link:focus-visible {
 @media (max-width: 900px) {
   slice-landing-menu .proof-split-slot slice-split-pane {
     min-height: auto;
+    height: auto;
+  }
+
+  slice-landing-menu .proof-split-slot slice-split-pane > .slice-split-pane__track {
+    flex-direction: column;
+    height: auto;
+  }
+
+  slice-landing-menu .proof-split-slot slice-split-pane > .slice-split-pane__track > .slice-split-pane__panel {
+    flex: 0 0 auto !important;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  slice-landing-menu .proof-split-slot slice-split-pane > .slice-split-pane__track > .slice-split-pane__handle {
+    display: none;
+  }
+
+  slice-landing-menu .proof-pane--code {
+    border-bottom: 1px solid var(--slice-border-color, var(--primary-color-shade));
+  }
+
+  slice-landing-menu .proof-pane--code slice-codevisualizer .codevisualizer {
+    max-height: 260px;
+    overflow: auto;
+  }
+
+  slice-landing-menu .proof-pane {
+    padding: 14px;
   }
 
   slice-landing-menu .tradeoffs-table tbody th {

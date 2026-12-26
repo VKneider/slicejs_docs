@@ -66,6 +66,25 @@ tags: [architecture, services]
   hand-authored page (e.g. `themes.md`).
 - Cross-link other docs with their `route` value (e.g. `[Services](/Documentation/Service)`).
 
+## Landing page rules (`LandingMenu`)
+- **Never hardcode package versions or component counts.** Do not put framework, CLI, MCP, or
+  component library version numbers (e.g., `v4.5`, `CLI v4.9`) or hardcoded component counts in
+  hero metadata, CTAs, badges, or timeline labels. Keep landing copy version-agnostic so releases
+  never require manual maintenance.
+- **Mobile UX for `SplitPane` (`<= 900px`).** Never render a horizontal side-by-side `SplitPane`
+  or keep its `touch-action: none` drag handle active on narrow viewports. Stack panels vertically
+  (`flex-direction: column`, `flex: 0 0 auto`) and hide `.slice-split-pane__handle` so vertical
+  touch scrolling stays native.
+- **Sticky ancestors & `ScrollStory`.** Never apply `overflow-x: hidden` to ancestors of
+  `ScrollStory` (e.g., `.landing_page`); it computes `overflow-y: auto` and breaks `position: sticky`
+  plus scroll tracking. Use `overflow-x: clip` instead.
+- **Hero `AnimatedBackground`.** Keep `controls: false` on landing hero backgrounds so pause chrome
+  does not clutter the composition (motion still respects `prefers-reduced-motion` automatically).
+- **Match generated event diagrams to the locked CLI.** `slice build` runs `checkDocs()` when
+  `AGENTS.md` and `docs/events/index.md` exist. Keep `docs/events/diagram.{html,mmd}` and
+  `diagram-router.mmd` aligned with the `slicejs-cli` version pinned in `pnpm-lock.yaml` so Vercel
+  (`pnpm install --frozen-lockfile && pnpm build`) never fails on `docs.drift`.
+
 ## Notes
 - Like every Slice app, this serves the framework runtime from `node_modules/slicejs-web-framework` —
   framework source edits in the `slice.js` repo are not reflected here until published.

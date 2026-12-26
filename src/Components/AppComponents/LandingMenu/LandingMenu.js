@@ -50,7 +50,7 @@ const panel = await slice.build('OrdersPanel', props, {
 
 const STORY_AGENTIC_CODE = `$ slice doctor --json
 [OK]   sliceConfig.json matches schema
-[OK]   121 components · 0 orphan leaks · AGENTS.md current
+[OK]   All components valid · 0 orphan leaks · AGENTS.md current
 [WARN] route.missing-update  src/Components/Users/UserPage.js:14
        -> Fix: implement async update() for dynamic route params
 
@@ -64,15 +64,18 @@ $ npx slicejs-mcp
 const PROJECT_TREE_ITEMS = [
    {
       value: 'src/',
+      expanded: true,
       items: [
          {
             value: 'Components/',
+            expanded: true,
             items: [
                { value: 'Visual/ (Button, Card, Table, ScrollStory…)' },
                { value: 'Service/ (FetchManager, QueryService…)' },
                { value: 'Structural/ (Router, Context, DevDock)' },
                {
                   value: 'Domains/Orders/',
+                  expanded: true,
                   items: [
                      { value: 'AGENTS.md (domain rules & contracts)' },
                      { value: 'OrderList/ (HTML · CSS · JS)' },
@@ -177,24 +180,24 @@ const EVOLUTION_MILESTONES = [
       target: '_blank'
    },
    {
-      dateLabel: 'v4.2',
+      dateLabel: 'i18n & SEO',
       title: 'Built-In Internationalization & Server SEO',
       text: 'Introduced first-class Translator (slice.t(), reactive locale switching, structured content dictionaries) and automatic server-side SEO head prerendering with sitemap validation.'
    },
    {
-      dateLabel: 'v4.3–v4.4',
+      dateLabel: 'Production',
       title: 'Production Hardening & Static Export',
       text: 'Locked down production static serving, strict CSP enforcement, atomic route transitions, and zero-server static-site export via slice export.'
    },
    {
-      dateLabel: 'v4.5',
+      dateLabel: 'Platform',
       title: 'Complete App Platform & Testing Trophy',
       text: 'Added Error Boundaries (slice.onError), composable navigation guards, unified DevDock with Leak Inspector and live CSS hot-swap, native ESM esbuild code-splitting, 3-tier --slice-* tokens, and official Node/Playwright test harnesses.',
-      badge: 'Runtime v4.5',
+      badge: 'Core Runtime',
       tone: 'accent'
    },
    {
-      dateLabel: 'CLI v4.9',
+      dateLabel: 'Ecosystem',
       title: 'Agentic Tooling, Component Registry & Architecture Diagrams',
       text: 'Shipped slice doctor --json diagnostics, per-domain AGENTS.md generation, live slicejs-mcp runtime inspection, an expanded copy-and-own Visual & Service registry, and zero-dependency interactive architecture/event diagrams exporting to Draw.io, Excalidraw, SVG, D2, and Mermaid.',
       badge: 'Current',
@@ -248,7 +251,7 @@ export default class LandingMenu extends HTMLElement {
 
       const meta = document.createElement('div');
       meta.className = 'hero-meta';
-      meta.innerHTML = `<span>Slice.js v4.5</span><span class="hero-meta-sep" aria-hidden="true">/</span><span>CLI v4.9</span><span class="hero-meta-sep" aria-hidden="true">/</span><span>MIT Open Source</span>`;
+      meta.innerHTML = `<span>Native Web Components</span><span class="hero-meta-sep" aria-hidden="true">/</span><span>Zero Virtual DOM</span><span class="hero-meta-sep" aria-hidden="true">/</span><span>MIT Open Source</span>`;
 
       const title = document.createElement('h1');
       title.id = 'landing-hero-title';
@@ -309,11 +312,11 @@ export default class LandingMenu extends HTMLElement {
 
       const bg = await slice.build('AnimatedBackground', {
          effect: 'grid',
-         intensity: 0.42,
-         overlay: 0.68,
-         speed: 0.7,
+         intensity: 0.65,
+         overlay: 0.46,
+         speed: 1.05,
          minHeight: '540px',
-         controls: true,
+         controls: false,
          content: heroInner
       });
 
@@ -329,7 +332,7 @@ export default class LandingMenu extends HTMLElement {
          eyebrow: '01 / Zero Virtual DOM',
          title: 'Real setters, live DOM.',
          description:
-            'Slice.js maps static props directly to standard JavaScript setters. Edit any field in MiniInspector on the right — the live Callout Custom Element updates immediately without virtual DOM diffing.',
+            'Slice.js maps static props directly to standard JavaScript setters. Edit any field in MiniInspector — the live Callout Custom Element updates immediately without virtual DOM diffing.',
          headingLevel: 2,
          actions: [{ label: 'Read Static Props', href: '/Documentation/Static-Props' }]
       });
@@ -414,6 +417,7 @@ export default class LandingMenu extends HTMLElement {
          stickyOffset: 84,
          stepHeight: '52vh',
          mediaAspectRatio: '16 / 11',
+         animation: 'slide',
          headingLevel: 3,
          navigation: true,
          ariaLabel: 'Slice.js framework capabilities',
@@ -568,7 +572,7 @@ export default class LandingMenu extends HTMLElement {
             eyebrow: '04 / Evolution',
             title: 'From university project to complete platform.',
             description:
-               'Born in academia, published in a peer-reviewed journal, and continuously hardened across four major versions with routing, i18n, DevDock, native esbuild bundling, diagrams, and MCP.',
+               'Born in academia, published in a peer-reviewed journal, and continuously hardened with routing, i18n, DevDock, native esbuild bundling, diagrams, and MCP.',
             headingLevel: 2
          }),
          slice.build('Timeline', {
