@@ -11,7 +11,7 @@
 export const CARD = { width: 1200, height: 630 };
 
 /** Bump when the layout logic (not the CSS) changes. */
-export const CARD_VERSION = '1';
+export const CARD_VERSION = '2';
 
 const esc = (value) => String(value ?? '')
   .replace(/&/g, '&amp;')
@@ -42,9 +42,9 @@ export const CARD_CSS = `
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
-    font-family: "Source Sans 3", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-    background: #fefbff;
-    color: #1a0b2e;
+    font-family: "IBM Plex Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #09141b;
+    color: #ecf5f9;
     -webkit-font-smoothing: antialiased;
   }
   .card {
@@ -61,7 +61,7 @@ export const CARD_CSS = `
     position: absolute;
     inset: 0 0 auto 0;
     height: 6px;
-    background: #9333ea;
+    background: #22a6d4;
   }
   .eyebrow {
     display: flex;
@@ -71,13 +71,13 @@ export const CARD_CSS = `
     font-weight: 700;
     letter-spacing: 3.2px;
     text-transform: uppercase;
-    color: #9333ea;
+    color: #38c6f4;
   }
   .eyebrow .dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #9333ea;
+    background: #22a6d4;
   }
   h1 {
     font-size: 54px;
@@ -92,7 +92,7 @@ export const CARD_CSS = `
     margin-top: 9px;
     font-size: 19px;
     font-weight: 600;
-    color: #6b46c1;
+    color: #38c6f4;
   }
   .stage {
     flex: 1;
@@ -104,8 +104,8 @@ export const CARD_CSS = `
     overflow: hidden;
     padding: 26px;
     border-radius: 18px;
-    border: 1px solid #ece6f7;
-    background: #fefbff;
+    border: 1px solid #244054;
+    background: #10202b;
   }
   .stage[data-kind="page"] {
     padding: 0;
@@ -125,7 +125,7 @@ export const CARD_CSS = `
   .copy {
     font-size: 23px;
     line-height: 1.5;
-    color: #4a3a63;
+    color: #8ba8ba;
     max-width: 940px;
     display: -webkit-box;
     -webkit-line-clamp: 4;
@@ -138,9 +138,9 @@ export const CARD_CSS = `
     justify-content: space-between;
     font-size: 15px;
     font-weight: 600;
-    color: #9a8cb5;
+    color: #7e9eb2;
   }
-  footer .brand { color: #6b46c1; }
+  footer .brand { color: #38c6f4; }
 `;
 
 /**

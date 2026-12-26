@@ -34,7 +34,7 @@ export default class NavBarDocumentation extends HTMLElement {
          this.querySelector(".logoNavbar"),
          {
             logo: {
-               src: "/images/Slice.js-logo.png",
+               src: "/images/Slice.js-logo.svg",
                path: "/"
             },
             items: [
@@ -44,7 +44,7 @@ export default class NavBarDocumentation extends HTMLElement {
          },
          `{
    logo: {
-      src: "/images/Slice.js-logo.png",
+      src: "/images/Slice.js-logo.svg",
       path: "/"
    },
    items: [
@@ -62,7 +62,7 @@ export default class NavBarDocumentation extends HTMLElement {
          this.querySelector(".fullNavbar"),
          {
             logo: {
-               src: "/images/Slice.js-logo.png",
+               src: "/images/Slice.js-logo.svg",
                path: "/"
             },
             items: [
@@ -81,7 +81,7 @@ export default class NavBarDocumentation extends HTMLElement {
          },
          `{
    logo: {
-      src: "/images/Slice.js-logo.png",
+      src: "/images/Slice.js-logo.svg",
       path: "/"
    },
    items: [
@@ -108,7 +108,7 @@ export default class NavBarDocumentation extends HTMLElement {
          {
             position: "fixed",
             logo: {
-               src: "/images/Slice.js-logo.png",
+               src: "/images/Slice.js-logo.svg",
                path: "/"
             },
             items: [
@@ -118,7 +118,7 @@ export default class NavBarDocumentation extends HTMLElement {
          `{
    position: "fixed",
    logo: {
-      src: "/images/Slice.js-logo.png",
+      src: "/images/Slice.js-logo.svg",
       path: "/"
    },
    items: [
@@ -136,7 +136,7 @@ export default class NavBarDocumentation extends HTMLElement {
          {
             direction: "reverse",
             logo: {
-               src: "/images/Slice.js-logo.png",
+               src: "/images/Slice.js-logo.svg",
                path: "/"
             },
             items: [
@@ -146,7 +146,7 @@ export default class NavBarDocumentation extends HTMLElement {
          `{
    direction: "reverse",
    logo: {
-      src: "/images/Slice.js-logo.png",
+      src: "/images/Slice.js-logo.svg",
       path: "/"
    },
    items: [

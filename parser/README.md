@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/VKneider/slicejs_docs/master/src/images/Slice.js-logo.svg" alt="Slice.js logo" width="120" />
+  <img src="https://raw.githubusercontent.com/VKneider/slicejs_docs/master/src/public/images/Slice.js-logo.svg" alt="Slice.js logo" width="120" />
   <h3>Slice.js Markdown Parser</h3>
   <p>Converts markdown files into Slice.js components for the documentation site</p>
 </div>

@@ -318,9 +318,9 @@ const captureRoute = async (page, baseUrl, route) => {
   }
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.evaluate(() => {
-    document.documentElement.setAttribute('data-theme', 'LIGHT');
-    document.documentElement.setAttribute('data-slice-theme', 'LIGHT');
-    document.documentElement.style.colorScheme = 'light';
+    document.documentElement.setAttribute('data-theme', 'Dark');
+    document.documentElement.setAttribute('data-slice-theme', 'Dark');
+    document.documentElement.style.colorScheme = 'dark';
   });
   await waitForStableDom(page);
   await page.waitForTimeout(150);
@@ -413,17 +413,20 @@ const generate = async () => {
     const browser = await chromium.launch();
     try {
       const captureContext = await browser.newContext({
-        viewport: { width: 1440, height: 960 },
+        viewport: { width: 1200, height: 900 },
         deviceScaleFactor: DEVICE_SCALE,
-        colorScheme: 'light',
+        colorScheme: 'dark',
         reducedMotion: 'reduce',
         locale: 'en-US',
         timezoneId: 'UTC'
       });
+      await captureContext.addInitScript(() => {
+        try { localStorage.setItem('sliceTheme', 'Dark'); } catch (_) {}
+      });
       const cardContext = await browser.newContext({
         viewport: CARD,
         deviceScaleFactor: 1,
-        colorScheme: 'light',
+        colorScheme: 'dark',
         reducedMotion: 'reduce',
         locale: 'en-US'
       });
