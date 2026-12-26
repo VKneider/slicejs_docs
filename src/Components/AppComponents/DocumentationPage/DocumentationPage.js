@@ -51,8 +51,13 @@ export default class DocumentationPage extends HTMLElement {
 
       const syncNavLogo = (themeName) => {
          const img = navBar.querySelector('.slice_nav_brand_img, .logo_container img');
-         if (img) img.src = logoFor(themeName || currentTheme());
+         if (img) {
+            img.src = logoFor(themeName || currentTheme());
+            img.width = 24;
+            img.height = 28;
+         }
       };
+      syncNavLogo();
 
       this._onThemeChanged = (event) => {
          syncNavLogo(event?.detail?.themeName || event?.theme);

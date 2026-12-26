@@ -214,21 +214,84 @@ export default class LandingMenu extends HTMLElement {
       this.debuggerProps = [];
       this._onThemeChanged = null;
       this._copyTimers = new Map();
+      this._disposed = false;
+      this._sectionObserver = null;
+      this._idleTimers = new Set();
    }
 
    async init() {
       await this._buildHero();
-      await this._buildSetterProof();
-      await this._buildScrollStory();
-      await this._buildEcosystem();
-      await this._buildEvolution();
-      await this._buildTradeoffsAndCta();
 
       this._bindCopyButtons();
       this._bindInternalRoutes();
+
+      this._hydrateBelowFold([
+         ['.landing-proof', () => this._buildSetterProof()],
+         ['.landing-story', () => this._buildScrollStory()],
+         ['.landing-ecosystem', () => this._buildEcosystem()],
+         ['.landing-evolution', () => this._buildEvolution()],
+         ['.landing-tradeoffs', () => this._buildTradeoffsAndCta()]
+      ]);
+   }
+
+   _hydrateBelowFold(entries) {
+      const pending = new Map();
+      const runTask = async (key) => {
+         const fn = pending.get(key);
+         if (!fn || this._disposed) return;
+         pending.delete(key);
+         await fn();
+      };
+
+      const targets = [];
+      for (const [selector, fn] of entries) {
+         const el = this.querySelector(selector);
+         if (!el) continue;
+         pending.set(selector, fn);
+         targets.push([selector, el]);
+      }
+
+      if (typeof IntersectionObserver === 'function' && targets.length > 0) {
+         this._sectionObserver = new IntersectionObserver(
+            (observed) => {
+               for (const item of observed) {
+                  if (!item.isIntersecting) continue;
+                  const sel = item.target.dataset.landingSectionKey;
+                  this._sectionObserver?.unobserve(item.target);
+                  if (sel) runTask(sel);
+               }
+            },
+            { rootMargin: '450px 0px' }
+         );
+         for (const [sel, el] of targets) {
+            el.dataset.landingSectionKey = sel;
+            this._sectionObserver.observe(el);
+         }
+      }
+
+      const drainNext = () => {
+         if (this._disposed || pending.size === 0) return;
+         const nextKey = pending.keys().next().value;
+         const timer = setTimeout(async () => {
+            this._idleTimers.delete(timer);
+            await runTask(nextKey);
+            if (!this._disposed && pending.size > 0) drainNext();
+         }, 45);
+         this._idleTimers.add(timer);
+      };
+      drainNext();
    }
 
    beforeDestroy() {
+      this._disposed = true;
+      if (this._sectionObserver) {
+         this._sectionObserver.disconnect();
+         this._sectionObserver = null;
+      }
+      for (const timer of this._idleTimers) {
+         clearTimeout(timer);
+      }
+      this._idleTimers.clear();
       for (const timer of this._copyTimers.values()) {
          clearTimeout(timer);
       }

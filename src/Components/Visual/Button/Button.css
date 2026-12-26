@@ -196,13 +196,13 @@ slice-button .slice_button--filled {
 
 slice-button .slice_button--outlined {
   background-color: transparent;
-  color: var(--primary-color);
+  color: var(--primary-color-readable, var(--primary-color));
   border-color: var(--slice-button-outlined-border);
 }
 
 slice-button .slice_button--ghost {
   background-color: transparent;
-  color: var(--primary-color);
+  color: var(--primary-color-readable, var(--primary-color));
   border-color: transparent;
   box-shadow: none;
   backdrop-filter: none;
@@ -211,7 +211,7 @@ slice-button .slice_button--ghost {
 
 slice-button .slice_button--soft {
   background-color: color-mix(in srgb, var(--primary-color) 16%, transparent);
-  color: var(--primary-color);
+  color: var(--primary-color-readable, var(--primary-color));
   border-color: transparent;
   box-shadow: none;
 }

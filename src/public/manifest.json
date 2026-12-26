@@ -1,15 +1,37 @@
 {
   "name": "Slice.js Documentation",
-  "short_name": "Slice.js Docs",
+  "short_name": "Slice.js",
+  "description": "Native Web Components framework documentation, guides, CLI, and MCP reference.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#F8F4FF",
-  "theme_color": "#F8F4FF",
+  "background_color": "#09141b",
+  "theme_color": "#09141b",
+  "categories": ["developer tools", "documentation"],
   "icons": [
     {
-      "src": "/images/og-image.png",
-      "sizes": "192x192 512x512",
-      "type": "image/png"
+      "src": "/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/images/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
