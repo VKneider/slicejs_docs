@@ -80,7 +80,7 @@ slice-codevisualizer .copy-button {
   border: none;
   border-radius: var(--slice-code-visualizer-copy-radius);
   cursor: pointer;
-  opacity: 0.85;
+  opacity: 1;
   transition:
     opacity var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
     background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
