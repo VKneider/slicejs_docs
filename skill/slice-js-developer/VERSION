@@ -1,9 +1,13 @@
 slice-js-developer
-version: 1.51.0
+version: 1.52.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.52.0
+  Add media & image selection guidance (`Image` vs native `<picture>`/`<img>` vs `Avatar` vs `Icon`/inline `<svg>`): added `Image`, `ImageCompare`, and `ImageCropper` to `references/visual-catalog.md` and `references/component-selection.md`, added a clear decision matrix covering content/CDN/gallery media (`Image` with `sources`, `loader`+`widths`, `placeholder`, `fallbackSrc`, `zoomable`+`galleryGroup`, and `loading: 'eager'` + `fetchPriority: 'high'` when above the fold) vs critical LCP landing heroes (native `<picture>` in HTML) vs ultra-dense 100+ thumbnail tables (plain `<img>`) vs logos/icons (`Icon`/inline `<svg>`) vs people (`Avatar`), updated the image gallery recipe, and documented the `.local` mDNS Local Network Access pitfall (use `data:image/png;base64,invalid` for broken-image demos/tests).
+  - SKILL.md, references/component-selection.md, references/visual-catalog.md, VERSION, ../manifest.json.
 
 1.51.0
   Document on-demand architecture & event diagrams (`slice diagram`) and upgraded offline interactive Sugiyama event explorer (`docs/events/diagram.html`): added guidance in `references/documentation.md` and `references/config-theming-cli.md` covering `--view`, `--component`, `--events`, `--namespace`, `--exclude`, `--include-tests`, the 6 shared visual/export presets (`slice-engineering`, `slice-minimal`, `drawio-classic`, `sketch-board` with hand-drawn SVG strokes, `blueprint-cad`, `monochrome-print`), WYSIWYG aspect-ratio-aware multi-format export (`html`, `svg`, `png`, `drawio`, `excalidraw`, `d2`, `mmd`, `ascii`, `json`), and the opt-in rule that component diagrams (`docs/components/*`) are on-demand tools not enforced by `slice docs check` or `slice build`.

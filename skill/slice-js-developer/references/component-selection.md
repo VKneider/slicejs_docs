@@ -210,14 +210,30 @@ asks before an irreversible action. Do not use a confirm dialog for something yo
 | --- | --- | --- | --- |
 | `Modal` | A focused task, a form, a detail, a drawer, a bottom sheet, a command palette surface. | A quick confirmation (`ConfirmActionModal`) or an image (`Lightbox`). | `Form`, `Card`, `Table` |
 | `ConfirmActionModal` | A yes/no decision with a consequence. | A long form or a multi-step task (`Modal`). | `Button`, `ToastProvider` |
-| `Lightbox` | Images at full size; zoom, pan, captions, thumbnails, swipe. | A hero image or a card preview. | `ElementCarrousel`, `Grid` |
+| `Lightbox` | Images at full size; zoom, pan, captions, thumbnails, swipe. | A hero image or a card preview. | `Image`, `ElementCarrousel`, `Grid` |
+| `Image` | Content, product, card, article, banner, or user-uploaded media needing zero-CLS framing (`preset`/`aspectRatio`), AVIF/WebP `<picture>` (`sources`), CDN `srcset` (`loader`+`widths`), placeholder/fallback/retry, or 1-prop Lightbox zoom (`zoomable`+`galleryGroup`). | Critical above-the-fold LCP landing heroes (use native `<picture>`), ultra-dense 100+ thumbnail tables (use plain `<img>`), logos/icons (`Icon`/inline `<svg>`), or people (`Avatar`). | `Grid`, `Card`, `Lightbox`, `ElementCarrousel` |
+| `ImageCompare` | Interactive before/after visual comparison slider. | A regular single image or gallery (`Image`/`Lightbox`). | `Card`, `SectionHeader` |
+| `ImageCropper` | Interactive image cropping (avatar upload, cover framing) with zoom and aspect lock. | Read-only display (`Image`/`Avatar`). | `FileUpload`, `Modal`, `Avatar` |
 | `DropDown` | A menu of actions/links. | A form value (`Select`) or rich interactive content (compose a popover). | `Button`, `Table` |
 | `ToolTip` | A short hint/label for an icon or truncated text. | Long content, links, or anything the user must interact with. | `Button`, `Icon` |
-| `ElementCarrousel` | A small set of panels/images to cycle. | A gallery of many images that should be browsed in a grid. | `Lightbox`, `Quote` |
+| `ElementCarrousel` | A small set of panels/images to cycle. | A gallery of many images that should be browsed in a grid. | `Image`, `Lightbox`, `Quote` |
 
 **Modal vs ConfirmActionModal vs Lightbox vs Drawer.** All are overlays. `Modal` is the general
 surface; `ConfirmActionModal` is a constrained decision; `Lightbox` is media; `Modal layout:
 'drawer'` is a side panel, not a navigation menu (that is `SideMenu`).
+
+**Image vs native `<picture>`/`<img>` vs Avatar vs Icon.** Pick by rendering cost and job, not habit:
+
+| Case | Use | Why |
+| --- | --- | --- |
+| Content, product, card, article, banner, attachment, or user-uploaded media | **`Image`** (`slice get Image`) | Zero-CLS `preset`/`aspectRatio`, native `<picture>` via `sources` (AVIF/WebP + fallback) or CDN `loader` + `widths`, `placeholder` (`skeleton`/`blur`), `fallbackSrc` + `retryable`, and 1-prop `zoomable` + `galleryGroup` Lightbox. When used above the fold, set `loading: 'eager'` and `fetchPriority: 'high'` (default is `'lazy'`). |
+| Critical above-the-fold LCP hero artwork on public landing/marketing pages | **Native `<picture>` + `<img>` in HTML** | Static `<source type="image/avif">`, `<source type="image/webp">`, and `<img width height fetchpriority="high" decoding="async">` let the browser discover and fetch the LCP asset immediately without waiting for JS + `await slice.build('Image', ...)`. |
+| Ultra-dense tables or lists (100–500+ tiny thumbnails in one viewport) | **Plain `<img loading="lazy" width height>`** | Avoids instantiating hundreds of Custom Elements per viewport when placeholder, retry, and Lightbox are not needed. |
+| Brand marks, logos, and UI glyphs | **`Icon` or inline `<svg>`** | Resolution-independent, instant paint, and theme-reactive (`fill="currentColor"`). Never wrap small vector icons in `Image`. |
+| People, authors, team members | **`Avatar` / `AvatarGroup`** | Handles initials fallback, circular sizing, and presence indicator. |
+| Before/after comparison or user cropping | **`ImageCompare` / `ImageCropper`** | Dedicated interaction models; do not hand-roll over `Image`. |
+
+*Error-demo / test pitfall:* never use fake `.local` hostnames (such as `https://invalid.example.local/...`) to demo or test `Image` error/fallback states — Chrome treats `.local` as mDNS Local Network Access and triggers a LAN permission prompt on HTTPS sites. Use `data:image/png;base64,invalid` for deterministic, zero-network broken-image demos and tests.
 
 ## Services
 
@@ -249,6 +265,9 @@ surface; `ConfirmActionModal` is a constrained decision; `Lightbox` is media; `M
 | Quote or Callout? | Someone said it? Quote. A note/tip nobody said? Callout. |
 | Timeline or DataList? | Events in time? Timeline. Records to search, filter or act on? DataList. |
 | Avatar or Icon? | A person/group? Avatar. An action or a meaning? Icon. |
+| Image or native `<picture>`/`<img>`? | Content/card/gallery/CDN media needing zero-CLS, fallback/retry, or zoom? `Image`. Critical above-the-fold LCP hero or 100+ tiny table thumbnails? Native `<picture>`/`<img>`. |
+| Image or Avatar? | Photos, products, banners, attachments? `Image`. People/teams with initials fallback and presence? `Avatar`. |
+| Image or Icon / inline `<svg>`? | Raster/responsive media? `Image`. Logos, brand marks, UI glyphs? `Icon` or inline `<svg>`. |
 | Toast or Alert? | Floating and temporary? Toast. In place and persistent? Alert. |
 | Card or FeatureList? | One object with actions? Card. A list of benefits/items? FeatureList. |
 | Card or DataList? | One object in a layout? Card. Many records with search/actions? DataList. |
@@ -279,7 +298,7 @@ if it repeats.
 
 | Job | Today | If it repeats |
 | --- | --- | --- |
-| Image gallery | `ElementCarrousel` or `Grid` of `<figure>` + `Lightbox.attach()` | A thin `Gallery` facade over both, with `srcset`, `alt`, `caption`, `thumb`. |
+| Image gallery | `Grid` of `Image` (`zoomable: true`, `galleryGroup`) or `ElementCarrousel` + `Lightbox.attach()` | Already covered by `Image` + `Lightbox`; only wrap when product-specific filtering or metadata repeats. |
 | Command palette | `Modal layout: 'top'` + `Input` + `DataList`/`TreeView` + `ShortcutService` | `CommandPalette` with async commands, keyboard model and empty states. |
 | Persistent notifications | `ToastProvider` for transient + `DataList`/`Modal` for the inbox | Product-specific; do not add a generic inbox. |
 | Charts | external chart library inside a `Card` | Do not build a chart engine. |

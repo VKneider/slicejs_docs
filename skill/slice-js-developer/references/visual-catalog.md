@@ -39,6 +39,9 @@ _Verified against v4.x (the `VERSION` `targets` range) and `slicejs-components`.
 | **Grid** | Responsive grid container |
 | **Heatmap** | Activity over time or 2D intensity matrix |
 | **Icon** | Official SVG icon renderer |
+| **Image** | Responsive `<picture>`/`<img>` wrapper with aspect-ratio presets (zero CLS), AVIF/WebP `sources`, CDN `loader` + `widths` `srcset`, skeleton/blur placeholder, `fallbackSrc` + retry, and 1-prop `zoomable` + `galleryGroup` Lightbox |
+| **ImageCompare** | Interactive before/after image comparison slider |
+| **ImageCropper** | Interactive image cropping control (aspect ratio, zoom, export) |
 | **Input** | Single-line text, email, password, number, or search field with label & validation |
 | **JsonViewer** | Collapsible inspector for API payloads and JSON configs |
 | **Layout** | Top-level page shell layout (header, sidebar, main, aside, footer) |
