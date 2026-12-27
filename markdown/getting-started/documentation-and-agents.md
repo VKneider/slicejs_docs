@@ -284,6 +284,19 @@ When working in those repositories:
 - regenerate the component agent manifest and OG/SEO artifacts when the page is public;
 - update the framework docs and the shared skill when guidance changes.
 
+## Diagnostics: `slice doctor` vs `slice-js-developer` skill
+
+Slice projects separate **framework invariants** from **opinionated app conventions** across four distinct layers so rules do not duplicate or fight each other:
+
+| Layer | Responsibility | Examples | Who runs it |
+| --- | --- | --- | --- |
+| **`slice doctor`** (`slicejs-cli`) | Universal Slice invariants (near-zero false positives via Babel AST/CSS), project/deploy hygiene, consultable catalog (`rules`/`explain`), multi-format output (`toon`, `json`, `sarif`, `md`), and deterministic `--fix` repairs. | `component.query-before-attach`, `component.set-props-not-last`, `component.unawaited-build`, `component.unsafe-innerhtml-clear`, `component.unsafe-innerhtml-xss`, `component.detached-update-isconnected`, `route.colon-param`, `route.history-bypass`, `css.hidden-overridden-by-display`, `docs.drift`, `server.express5-sendfile-abs` | Humans, CI (`--strict` / `--format sarif`), and coding agents (`--format toon`) — works even without the skill installed |
+| **`slice-js-developer` skill** (`SKILL.md`, `references/`, `scripts/`) | Mental model, component selection, opinionated app modularization audits, UI component adoption guidance, scaffolds, and upstream contribution workflows. | `audit-architecture.mjs` (`*.view.js`, pure `src/lib/`, >450L/>800L thresholds), `audit-native-elements.mjs` (`<button>` vs `Visual/Button`, `<table>` vs `Visual/Table`), `codemod.mjs` scaffolds, `contribute.mjs` (`// slice-local:` audits + PR drafts) | Coding agents during design, implementation, and refactoring |
+| **`slice lint` / `slice typecheck`** | Generic JavaScript syntax/style hygiene (ESLint) and static TypeScript checking (`tsc --noEmit`) against generated declarations. | Unused variables, undefined globals, `slice.build()` prop & event payload type mismatches | Editor, pre-commit, CI |
+| **Project-owned tests** | Domain- and product-specific invariants that belong only to one app. | Required tour registrations, domain store contracts, product E2E journeys | Project test suite (`node --test`, Playwright) |
+
+**Graduation rule:** if an experimental check in the skill proves universal across all Slice apps with near-zero false positives, it graduates into `slice doctor` (implemented with Babel AST) and is retired from the skill scripts with an explicit redirect message so agents and humans always have one authoritative source.
+
 ## Why this helps agents
 
 - The root guide is small and points to the nearest category.

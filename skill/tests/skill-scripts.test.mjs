@@ -107,24 +107,18 @@ describe('audit-native-elements.mjs', () => {
       assert.ok(rules.includes('native-dialog'));
       assert.ok(rules.includes('native-select'));
       assert.ok(rules.includes('native-file-input'));
-      assert.ok(rules.includes('native-internal-link'));
       assert.ok(rules.includes('native-button'));
       assert.ok(rules.includes('native-confirm'));
-      assert.ok(rules.includes('router-history-bypass'));
       assert.ok(rules.includes('native-blob-download'));
+
+      // Promoted to `slice doctor` (AST/HTML-backed) — must NOT be duplicated here
+      assert.ok(!rules.includes('native-internal-link'), 'native-internal-link graduated to slice doctor');
+      assert.ok(!rules.includes('router-history-bypass'), 'router-history-bypass graduated to slice doctor');
 
       // Ignored & safe cases must not appear
       assert.ok(!rules.includes('native-table'));
       assert.ok(!rules.includes('native-input'));
       assert.ok(!result.findings.some((f) => f.file.includes('Visual/Button')));
-      assert.ok(
-        !result.findings.some((f) => f.file.includes('LandingView.html') && f.rule === 'native-internal-link'),
-        'JS-intercepted internal links must not be flagged',
-      );
-      assert.ok(
-        !result.findings.some((f) => f.file.includes('LandingView.js') && f.rule === 'router-history-bypass'),
-        'same-path hash cleanup replaceState must not be flagged',
-      );
 
       const dialogFinding = result.findings.find((f) => f.rule === 'native-dialog');
       assert.equal(dialogFinding.installHint, 'installed: Modal');
@@ -200,23 +194,22 @@ describe('audit-architecture.mjs', () => {
       const result = auditArchitecture(project);
       const rules = new Set(result.findings.map((f) => f.rule));
 
-      assert.ok(rules.has('loading-missing-delay'));
       assert.ok(rules.has('impure-lib'));
       assert.ok(rules.has('no-view-js'));
       assert.ok(rules.has('pure-sibling-file'));
-      assert.ok(rules.has('unsafe-innerhtml-xss'));
-      assert.ok(rules.has('detached-update-isconnected'));
       assert.ok(rules.has('redundant-singleton-check'));
       assert.ok(rules.has('duplicate-tooltip-title'));
 
-      // Checks moved to `slice doctor` must NOT be duplicated by audit-architecture.mjs
+      // Checks moved to `slice doctor` or retired must NOT be duplicated by audit-architecture.mjs
       assert.ok(!rules.has('unsafe-innerhtml-clear'), 'unsafe-innerhtml-clear now lives in slice doctor');
       assert.ok(!rules.has('route-missing-update'), 'route-missing-update now lives in slice doctor');
+      assert.ok(!rules.has('unsafe-innerhtml-xss'), 'unsafe-innerhtml-xss now lives in slice doctor');
+      assert.ok(!rules.has('detached-update-isconnected'), 'detached-update-isconnected now lives in slice doctor');
+      assert.ok(!rules.has('loading-missing-delay'), 'loading-missing-delay retired (v4.x defaults)');
 
-      assert.ok(
-        !result.findings.some((f) => f.file.includes('ReportsPage.js') && f.rule === 'unsafe-innerhtml-xss'),
-        'all-escaped esc()/ic() template must not trigger XSS warning',
-      );
+      // Invoking retired rules explicitly produces a clear redirect to `slice doctor`
+      assert.throws(() => auditArchitecture(project, { rule: 'unsafe-innerhtml-xss' }), /slice doctor/);
+      assert.throws(() => auditArchitecture(project, { rule: 'detached-update-isconnected' }), /slice doctor/);
     } finally {
       fs.rmSync(project, { recursive: true, force: true });
     }
@@ -245,31 +238,25 @@ describe('codemod.mjs', () => {
     try {
       const dry = runCodemods(project, { all: true, write: false });
       assert.equal(dry.mode, 'dry-run');
-      assert.ok(dry.changes.length >= 5);
+      assert.ok(dry.changes.length >= 3);
       // static-props is opt-in and must not run under --all
       assert.ok(!dry.codemodsRun.includes('static-props'));
+
+      // Retired codemods emit explicit redirects to `slice doctor --fix`
+      assert.throws(() => runCodemods(project, { only: ['route-params'] }), /slice doctor --fix --only route\.colon-param/);
+      assert.throws(() => runCodemods(project, { only: ['swap-children'] }), /slice doctor --fix --only component\.unsafe-innerhtml-clear/);
+      assert.throws(() => runCodemods(project, { only: ['router-navigate'] }), /slice doctor --fix --only route\.history-bypass/);
 
       const applied = runCodemods(project, { all: true, write: true });
       assert.equal(applied.mode, 'write');
       assert.ok(applied.changes.every((c) => c.applied));
-
-      const routes = fs.readFileSync(path.join(project, 'src/routes.js'), 'utf8');
-      assert.match(routes, /\/users\/\$\{id\}\/posts\/\$\{postId\}/);
 
       const html = fs.readFileSync(path.join(project, 'src/Components/AppComponents/UserPage/UserPage.html'), 'utf8');
       assert.ok(!/\btitle=/.test(html));
       assert.match(html, /aria-label="Delete item"/);
 
       const js = fs.readFileSync(path.join(project, 'src/Components/AppComponents/UserPage/UserPage.js'), 'utf8');
-      assert.match(js, /slice\.controller\.destroyByContainer\(this\.\$list\);/);
-      assert.match(js, /this\.\$list\.replaceChildren\(\);/);
       assert.ok(!/getComponent\('api'\)/.test(js));
-      assert.match(js, /slice\.router\.navigate\('\/users\/42', \{ replace: true \}\)/);
-      assert.match(
-        js,
-        /history\.replaceState\(null, '', window\.location\.pathname \+ window\.location\.search\)/,
-        'hash cleanup replaceState must be left untouched',
-      );
 
       const cfg = JSON.parse(fs.readFileSync(path.join(project, 'src/sliceConfig.json'), 'utf8'));
       assert.equal(cfg.loading.delayMs, 150);

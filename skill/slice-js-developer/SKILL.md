@@ -231,7 +231,7 @@ build compiles, bundles and emits `dist/`.
 | Route written `:id` instead of `${id}` (never matches) | warns | warns |
 | Component CSS selectors not scoped under the component tag (CSS is global; `/* slice:unscoped */` opts out) | warns | — |
 | `destroy()`/`dispose()`/`teardown()` never called, global listener without `removeEventListener`, `async beforeDestroy`, unsafe `innerHTML = ''` clear without `destroyByContainer` (`component.unsafe-innerhtml-clear`), dynamic leaf route view missing `update()` (`route.missing-update`) | warns | warns |
-| Agentic actionable findings (`[code]`, `file:line`, `→ Fix:`, `How to proceed`) + `slice doctor --json` | default + `--json` | default |
+| Agentic actionable findings (`[code]`, `file:line`, `→ Fix:`, `How to proceed`), `--format text\|json\|toon\|sarif\|md` (`--json` alias), `--strict`, deterministic `--fix` (`--dry-run`, `--only`), and consultable `slice doctor rules` / `explain <code>` | default + flags/subcommands | default |
 | `type: "any"`, `required` without default, `slice.build()` of an unregistered name, folder without `<Name>.js` | warns | warns |
 | Prop metadata written as a genuinely dynamic expression or mutable `let`/`var` (`type: getType()`, `allowedValues: getSizes()`, `static props = getProps()`): `types generate` falls back to `any` (`prop.computed-metadata`). Top-level `const`, `Object.freeze`, spreads, `Object.keys`/`Object.values`, pure array transforms, union `type` arrays (`['string', 'object']`), and relative `export const`/`export default` imports ARE resolved statically. | warns | warns |
 | Installed npm packages, structure, port, lockfiles, SEO, package manager | reports | — |
@@ -298,25 +298,40 @@ Examples (use the user's language):
 
 ---
 
+## Responsibilities: `slice doctor` vs this skill vs project tests
+
+Keep checks in their owning layer (never duplicate `slice doctor` rules in skill scripts):
+
+| Layer | Owns | When to run |
+| --- | --- | --- |
+| **`slice doctor`** (`slicejs-cli`) | Universal Slice invariants (AST lifecycle, XSS, CSS `[hidden]`/scoping, routing, events, Express 5, tooling drift), consultable `rules`/`explain`, multi-format output (`--format toon\|json\|sarif\|md`), and deterministic `--fix` (artifacts + surgical AST rewrites). | Always — CI, humans, and coding agents (`slice doctor --format toon`, `slice doctor --fix --dry-run`). |
+| **`slice-js-developer` skill (`scripts/`)** | Mental model, component selection, opinionated app modularization (`audit-architecture.mjs`), UI registry adoption (`audit-native-elements.mjs`), opinionated codemods/scaffolds (`codemod.mjs`), and copy-and-own / upstream drafts (`contribute.mjs`). | During architecture reviews, UI polish, refactoring, and upstream contributions. |
+| **`slice lint` / `slice typecheck`** | Generic JS lint (ESLint) and prop/event type checks (`tsc --noEmit`). | Before build / in CI. |
+| **Project tests** | Product-specific contracts (custom registries, tour coverage, domain E2E flows). | Project test runner. |
+
+**Graduation rule:** universal, near-zero-false-positive checks graduate from skill scripts into `slice doctor` (AST-backed) and are retired from `scripts/` with explicit redirect messages.
+
 ## Automated Audits & Codemods (`scripts/`)
 
 Zero-dependency Node ESM tools shipped alongside this skill (works in any Slice.js project, auto-detects `src/sliceConfig.json` or `frontend/src/sliceConfig.json`, skips `Visual/`/`Service/`/`shared/` registry folders):
 
 ```bash
-# 1. Detect native HTML controls (<dialog>, <button>, <select>, <input>, <textarea>, <table>, internal <a>)
-#    and raw browser APIs (window.confirm/prompt/alert, history.replaceState, URL.createObjectURL)
+# 1. Detect native HTML controls (<dialog>, <button>, <select>, <input>, <textarea>, <table>)
+#    and raw browser APIs (window.confirm/prompt/alert, URL.createObjectURL)
 #    that should use Slice registry components — reports [installed] vs [run: slice get <Name>]:
 node <skill-dir>/scripts/audit-native-elements.mjs --path . --format text
 
 # 2. Audit app-level modularization (*.view.js, impure sibling files, impure src/lib/, monolithic >450L/>800L),
-#    XSS boundaries (unescaped innerHTML templates), detached MultiRoute .isConnected, duplicate title+data-tooltip,
-#    and loading.delayMs — strictly complementary to `slice doctor` (which owns unsafe innerHTML='' clears and missing route update()):
+#    redundant singleton wrappers, and duplicate title+data-tooltip — strictly complementary to `slice doctor`
+#    (which natively owns AST lifecycle/XSS/routing/CSS invariants, `slice doctor rules --format toon`,
+#    `slice doctor explain <code>`, and deterministic `slice doctor --fix`):
 node <skill-dir>/scripts/audit-architecture.mjs --path . --format text
 
-# 3. Preview and apply safe, idempotent codemods (dry-run by default; add --write to apply):
+# 3. Preview and apply opinionated codemods & scaffolds (dry-run by default; add --write to apply).
+#    Deterministic AST fixes (route-params, swap-children, router-navigate) live natively in `slice doctor --fix`:
 node <skill-dir>/scripts/codemod.mjs --list
 node <skill-dir>/scripts/codemod.mjs --all --path .                    # dry-run preview
-node <skill-dir>/scripts/codemod.mjs --only swap-children,singleton-build,route-params,tooltip-dedupe,loading-delay,router-navigate --path . --write
+node <skill-dir>/scripts/codemod.mjs --only singleton-build,tooltip-dedupe --path . --write
 node <skill-dir>/scripts/codemod.mjs --only scaffold-swap-helper,scaffold-arch-test --path . --write
 
 # 4. Audit local Visual/ & Service/ overrides (sync overwrite risks + upstream PR readiness)

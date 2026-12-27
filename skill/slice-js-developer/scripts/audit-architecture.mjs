@@ -15,7 +15,6 @@ import {
   isIgnored,
   lineOfIndex,
   parseArgs,
-  readJsonSafe,
   relPath,
   resolveSliceProject,
   stripHtmlCommentsPreserveLines,
@@ -25,10 +24,10 @@ import {
 
 const HELP = `Usage: node audit-architecture.mjs [options]
 
-Audit Slice.js modularization, XSS boundaries, and MultiRoute traps in
-app-owned code. Strictly complementary to \`slice doctor\` (does not duplicate
-CLI checks for config rules, prop types, CSS scope, routes syntax,
-route.missing-update, component.unsafe-innerhtml-clear, or beforeDestroy).
+Audit Slice.js app-level modularization conventions (folder boundaries, pure
+siblings, pure src/lib/, component size thresholds, redundant singleton checks,
+duplicate tooltips). Strictly complementary to \`slice doctor\`, which natively
+owns AST lifecycle, security (XSS), CSS, and routing invariants.
 
 Options:
   --path <dir>            Project root (auto-detects src/sliceConfig.json)
@@ -37,86 +36,13 @@ Options:
   --fail-on <level>       Exit 1 on: error, warn (default: none)
   --help                  Show this help`;
 
-function extractMethodBlock(cleaned, methodName) {
-  const re = new RegExp(`(^|\\n)[ \\t]*(?:async\\s+)?${methodName}\\s*\\([^)]*\\)\\s*\\{`, 'm');
-  const m = re.exec(cleaned);
-  if (!m) return null;
-  const openBrace = m.index + m[0].length - 1;
-  let depth = 1;
-  let quote = null;
-  for (let i = openBrace + 1; i < cleaned.length; i += 1) {
-    const ch = cleaned[i];
-    if (quote) {
-      if (ch === '\\') {
-        i += 1;
-        continue;
-      }
-      if (ch === quote) quote = null;
-      continue;
-    }
-    if (ch === "'" || ch === '"' || ch === '`') {
-      quote = ch;
-      continue;
-    }
-    if (ch === '{') depth += 1;
-    else if (ch === '}') {
-      depth -= 1;
-      if (depth === 0) {
-        return {
-          body: cleaned.slice(openBrace + 1, i),
-          bodyStart: openBrace + 1,
-        };
-      }
-    }
-  }
-  return null;
-}
-
-function allInterpolationsEscaped(templateLiteral) {
-  const inner = templateLiteral.slice(1, -1);
-  const exprs = [];
-  let i = 0;
-  while (i < inner.length) {
-    if (inner[i] === '\\') {
-      i += 2;
-      continue;
-    }
-    if (inner[i] === '$' && inner[i + 1] === '{') {
-      let depth = 1;
-      const start = i + 2;
-      let j = start;
-      while (j < inner.length && depth > 0) {
-        if (inner[j] === '{') depth += 1;
-        else if (inner[j] === '}') depth -= 1;
-        j += 1;
-      }
-      exprs.push(inner.slice(start, j - 1).trim());
-      i = j;
-      continue;
-    }
-    i += 1;
-  }
-  if (exprs.length === 0) return true;
-  const safeCallRe = /^(?:(?:this\.)?(?:_?html\.)?(?:esc|escapeHtml|sanitize|sanitizeRichText)|(?:this\.)?(?:_?icons\.)?svg|ic)\s*\(/i;
-  return exprs.every((expr) => safeCallRe.test(expr));
-}
-
-function checkConfig(projectRoot, configPath, findings) {
-  if (!configPath) return;
-  const cfg = readJsonSafe(configPath);
-  if (!cfg) return;
-  const rel = relPath(projectRoot, configPath);
-
-  if (cfg.loading?.enabled === true && cfg.loading.delayMs === undefined) {
-    findings.push({
-      file: rel,
-      line: 1,
-      severity: 'warn',
-      rule: 'loading-missing-delay',
-      message: 'loading.enabled is true without delayMs (Visual/Loading defaults to 0ms and flashes on fast routes). Set "delayMs": 150, "minVisibleMs": 300.',
-    });
-  }
-}
+const RETIRED_RULES = Object.freeze({
+  'unsafe-innerhtml-clear': 'Moved to `slice doctor` (AST-backed, fixable): run `slice doctor --fix --only component.unsafe-innerhtml-clear` or `slice doctor explain component.unsafe-innerhtml-clear`.',
+  'route-missing-update': 'Moved to `slice doctor` (AST-backed): run `slice doctor explain route.missing-update`.',
+  'unsafe-innerhtml-xss': 'Moved to `slice doctor` (AST-backed): run `slice doctor explain component.unsafe-innerhtml-xss`.',
+  'detached-update-isconnected': 'Moved to `slice doctor` (AST-backed): run `slice doctor explain component.detached-update-isconnected`.',
+  'loading-missing-delay': 'Retired: Slice v4.x defaults app-level Loading to delayMs: 150, minVisibleMs: 300 automatically.'
+});
 
 function checkLibDir(projectRoot, srcDir, findings) {
   const libDir = path.join(srcDir, 'lib');
@@ -238,41 +164,7 @@ function checkJsFile(projectRoot, file, findings) {
     });
   }
 
-  // 4. Interpolated innerHTML without esc / HtmlService.sanitize (potential XSS)
-  const xssRe = /\.innerHTML\s*[+]?=\s*(`(?:\\[\s\S]|[^`\\])*`)/g;
-  let xm;
-  while ((xm = xssRe.exec(cleaned)) !== null) {
-    const tpl = xm[1];
-    if (!tpl.includes('${')) continue;
-    const line = lineOfIndex(cleaned, xm.index);
-    if (isIgnored(raw, line, 'unsafe-innerhtml-xss')) continue;
-    if (allInterpolationsEscaped(tpl)) continue;
-    findings.push({
-      file: rel,
-      line,
-      severity: 'error',
-      rule: 'unsafe-innerhtml-xss',
-      message: 'Interpolated template assigned to `.innerHTML` without `HtmlService.sanitize(...)` or `esc(...)`. Use `textContent` for plain text or sanitize rich HTML.',
-    });
-  }
-
-  // 5. Detached MultiRoute/Router update() trap: .isConnected checked inside update()
-  const updateBlock = extractMethodBlock(cleaned, 'update');
-  if (updateBlock && /\.isConnected\b/.test(updateBlock.body)) {
-    const localIdx = updateBlock.body.search(/\.isConnected\b/);
-    const line = lineOfIndex(cleaned, updateBlock.bodyStart + localIdx);
-    if (!isIgnored(raw, line, 'detached-update-isconnected')) {
-      findings.push({
-        file: rel,
-        line,
-        severity: 'error',
-        rule: 'detached-update-isconnected',
-        message: 'Checking `.isConnected` inside `update()` fails under MultiRoute/Router (cached views run `update()` while detached). Check `child.parentElement === container` instead.',
-      });
-    }
-  }
-
-  // 6. Redundant singleton ternary: slice.getComponent(...) ?? await slice.build(..., { singleton: true ... })
+  // 4. Redundant singleton ternary: slice.getComponent(...) ?? await slice.build(..., { singleton: true ... })
   const singletonRe = /\bslice\.(?:controller\.)?getComponent\s*\([^)]+\)\s*(?:\?\?|\|\|)\s*\(?\s*await\s+slice\.build\s*\(/g;
   let sm;
   while ((sm = singletonRe.exec(cleaned)) !== null) {
@@ -287,7 +179,7 @@ function checkJsFile(projectRoot, file, findings) {
     });
   }
 
-  // 7. Duplicate title + data-tooltip in JS strings/attributes
+  // 5. Duplicate title + data-tooltip in JS strings/attributes
   const dupTipRe = /title\s*=\s*["'][^"']+["'][^>]*data-tooltip\s*=|data-tooltip\s*=\s*["'][^"']+["'][^>]*title\s*=/gi;
   let dt;
   while ((dt = dupTipRe.exec(cleaned)) !== null) {
@@ -327,11 +219,15 @@ function checkHtmlFile(projectRoot, file, findings) {
 }
 
 export function auditArchitecture(targetDir = process.cwd(), options = {}) {
-  const { projectRoot, srcDir, configPath } = resolveSliceProject(targetDir);
+  const ruleFilter = options.rule || null;
+  if (ruleFilter && RETIRED_RULES[ruleFilter]) {
+    throw new Error(`Rule "${ruleFilter}" was retired from audit-architecture.mjs. ${RETIRED_RULES[ruleFilter]}`);
+  }
+
+  const { projectRoot, srcDir } = resolveSliceProject(targetDir);
   const componentsDir = path.join(srcDir, 'Components');
 
   const findings = [];
-  checkConfig(projectRoot, configPath, findings);
   checkLibDir(projectRoot, srcDir, findings);
   checkComponentFolders(projectRoot, componentsDir, findings);
 
@@ -349,7 +245,6 @@ export function auditArchitecture(targetDir = process.cwd(), options = {}) {
     }
   }
 
-  const ruleFilter = options.rule || null;
   const filtered = ruleFilter ? findings.filter((f) => f.rule === ruleFilter) : findings;
 
   const summary = {
@@ -375,15 +270,20 @@ if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}` || proc
   const rule = typeof flags.rule === 'string' ? flags.rule : null;
   const failOn = typeof flags['fail-on'] === 'string' ? flags['fail-on'] : 'none';
 
-  const result = auditArchitecture(target, { rule });
-  console.log(
-    formatFindings(result.findings, {
-      format,
-      title: 'Slice.js Architecture & Lifecycle Audit',
-      summary: result.summary,
-    }),
-  );
+  try {
+    const result = auditArchitecture(target, { rule });
+    console.log(
+      formatFindings(result.findings, {
+        format,
+        title: 'Slice.js Architecture & Modularization Audit',
+        summary: result.summary,
+      }),
+    );
 
-  if (failOn === 'warn' && result.findings.length > 0) process.exit(1);
-  if (failOn === 'error' && result.summary.errors > 0) process.exit(1);
+    if (failOn === 'warn' && result.findings.length > 0) process.exit(1);
+    if (failOn === 'error' && result.summary.errors > 0) process.exit(1);
+  } catch (err) {
+    console.error(`Error: ${err.message}`);
+    process.exit(1);
+  }
 }

@@ -97,7 +97,10 @@ slice doctor && slice lint && slice typecheck
 ```
 
 - **`slice doctor`** is the fast static check: config, component files, routes, prop definitions,
-  imports, SEO and common lifecycle mistakes. It exits 0 with warnings and 1 on failures.
+  imports, SEO, events, tooling, and common lifecycle/CSS/XSS mistakes. It exits 0 with warnings
+  and 1 on failures (pass `--strict` to fail on warnings too). Use `slice doctor --fix --dry-run` /
+  `slice doctor --fix` for deterministic repairs, `slice doctor rules` / `explain <code>` to inspect
+  any rule, and `--format toon|json|sarif|md` for coding agents or CI.
 - **`slice lint`** runs ESLint with the shared Slice config.
 - **`slice typecheck`** runs the project's own TypeScript against the generated declarations.
 

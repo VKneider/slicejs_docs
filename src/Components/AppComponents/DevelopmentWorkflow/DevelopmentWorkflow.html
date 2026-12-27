@@ -33,7 +33,7 @@
 <p>The full flag list is in <a href="/Documentation/CLI" data-route>CLI Commands</a>.</p>
 <h2 id="3-check-before-you-build">3. Check before you build</h2>
 <div class="code-block" data-block-id="doc-block-8"></div>
-<ul><li><strong><code>slice doctor</code></strong> is the fast static check: config, component files, routes, prop definitions, imports, SEO and common lifecycle mistakes. It exits 0 with warnings and 1 on failures.</li><li><strong><code>slice lint</code></strong> runs ESLint with the shared Slice config.</li><li><strong><code>slice typecheck</code></strong> runs the project's own TypeScript against the generated declarations.</li></ul>
+<ul><li><strong><code>slice doctor</code></strong> is the fast static check: config, component files, routes, prop definitions, imports, SEO, events, tooling, and common lifecycle/CSS/XSS mistakes. It exits 0 with warnings and 1 on failures (pass <code>--strict</code> to fail on warnings too). Use <code>slice doctor --fix --dry-run</code> / <code>slice doctor --fix</code> for deterministic repairs, <code>slice doctor rules</code> / <code>explain &lt;code&gt;</code> to inspect any rule, and <code>--format toon|json|sarif|md</code> for coding agents or CI.</li><li><strong><code>slice lint</code></strong> runs ESLint with the shared Slice config.</li><li><strong><code>slice typecheck</code></strong> runs the project's own TypeScript against the generated declarations.</li></ul>
 <p>Doctor does not compile or bundle. It can prove the project is structurally sound; it cannot prove that esbuild resolves the whole graph. That is what <code>slice build</code> is for.</p>
 <div class="details-block" data-block-id="doc-block-9"></div>
 <h2 id="4-test-your-app-testing-trophy">4. Test your app (Testing Trophy)</h2>

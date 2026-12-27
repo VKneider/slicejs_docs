@@ -143,55 +143,10 @@ function makeChange(file, projectRoot, codemod, before, after, details) {
   };
 }
 
-// 1. swap-children: replace unsafe `expr.innerHTML = ''` with destroyByContainer + replaceChildren
-function transformSwapChildren(ctx) {
-  const changes = [];
-  const files = walkFiles(ctx.componentsDir, {
-    extensions: new Set(['.js', '.mjs']),
-    skipRegistry: true,
-    componentsDir: ctx.componentsDir,
-  });
+// Note: `swap-children`, `route-params`, and `router-navigate` graduated to
+// `slice doctor --fix` (AST offset-based) in slicejs-cli. See RETIRED_CODEMODS.
 
-  const lineRe = /^([ \t]*)([a-zA-Z_$][\w$.?]*)\.innerHTML\s*=\s*(?:''|""|``)\s*;?[ \t]*$/;
-
-  for (const file of files) {
-    const raw = fs.readFileSync(file, 'utf8');
-    if (!/\bslice\.build\s*\(/.test(raw)) continue;
-    const eol = detectEol(raw);
-    const lines = raw.split(/\r?\n/);
-    const out = [];
-    let count = 0;
-
-    for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i];
-      const m = line.match(lineRe);
-      if (m && !isIgnored(raw, i + 1, 'unsafe-innerhtml-clear')) {
-        const [, indent, expr] = m;
-        const escapedExpr = expr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const alreadyDestroyedInClass = new RegExp(`\\b(?:destroyByContainer|swapChildren)\\s*\\(\\s*${escapedExpr}\\b`).test(raw);
-        const prevWindow = lines.slice(Math.max(0, i - 4), i).join('\n');
-        if (!alreadyDestroyedInClass && !/\b(destroyByContainer|destroyComponent|swapChildren)\b/.test(prevWindow)) {
-          out.push(`${indent}slice.controller.destroyByContainer(${expr});`);
-          out.push(`${indent}${expr}.replaceChildren();`);
-          count += 1;
-          continue;
-        }
-      }
-      out.push(line);
-    }
-
-    if (count > 0) {
-      changes.push(
-        makeChange(file, ctx.projectRoot, 'swap-children', raw, out.join(eol), [
-          `Replaced ${count} unsafe .innerHTML = '' clear(s) with destroyByContainer + replaceChildren()`,
-        ]),
-      );
-    }
-  }
-  return changes;
-}
-
-// 2. singleton-build: simplify `slice.getComponent(x) ?? await slice.build(Name, { singleton: true, ... })`
+// 1. singleton-build: simplify `slice.getComponent(x) ?? await slice.build(Name, { singleton: true, ... })`
 function transformSingletonBuild(ctx) {
   const changes = [];
   const files = walkFiles(ctx.srcDir, {
@@ -221,29 +176,7 @@ function transformSingletonBuild(ctx) {
   return changes;
 }
 
-// 3. route-params: convert Express-style `:param` to Slice `${param}` in src/routes.js
-function transformRouteParams(ctx) {
-  const routesPath = path.join(ctx.srcDir, 'routes.js');
-  if (!fs.existsSync(routesPath)) return [];
-  const raw = fs.readFileSync(routesPath, 'utf8');
-  let count = 0;
-
-  const next = raw.replace(/(\bpath\s*:\s*)(['"])(\/[^'"]*?)\2/g, (full, prefix, quote, routePath) => {
-    if (!/\/:[A-Za-z_][\w-]*/.test(routePath)) return full;
-    const converted = routePath.replace(/\/:([A-Za-z_][\w-]*)/g, (_m, param) => `/\${${param}}`);
-    count += 1;
-    return `${prefix}${quote}${converted}${quote}`;
-  });
-
-  if (count === 0) return [];
-  return [
-    makeChange(routesPath, ctx.projectRoot, 'route-params', raw, next, [
-      `Converted ${count} route path(s) from :param to Slice \${param} syntax`,
-    ]),
-  ];
-}
-
-// 4. tooltip-dedupe: remove duplicate `title="..."` when `data-tooltip="..."` is present
+// 2. tooltip-dedupe: remove duplicate `title="..."` when `data-tooltip="..."` is present
 function transformTooltipDedupe(ctx) {
   const changes = [];
   const files = walkFiles(ctx.componentsDir, {
@@ -355,44 +288,7 @@ function transformLoadingDelay(ctx) {
   ];
 }
 
-// 7. router-navigate: replace simple history.replaceState/pushState with slice.router.navigate
-function transformRouterNavigate(ctx) {
-  const changes = [];
-  const files = walkFiles(ctx.componentsDir, {
-    extensions: new Set(['.js', '.mjs']),
-    skipRegistry: true,
-    componentsDir: ctx.componentsDir,
-  });
-
-  const re = /\b(?:window\.)?history\.(replaceState|pushState)\s*\(\s*(?:\{\s*\}|null)\s*,\s*(?:''|"")\s*,\s*([^)]+)\)/g;
-
-  for (const file of files) {
-    const raw = fs.readFileSync(file, 'utf8');
-    let count = 0;
-    const next = raw.replace(re, (full, method, urlExpr, offset) => {
-      const line = lineOfIndex(raw, offset);
-      if (isIgnored(raw, line, 'router-history-bypass')) return full;
-      const trimmed = urlExpr.trim();
-      // Skip same-path hash/search cleanup (`window.location.pathname + window.location.search`)
-      if (method === 'replaceState' && /\blocation\.pathname\b/.test(trimmed)) return full;
-      count += 1;
-      return method === 'replaceState'
-        ? `slice.router.navigate(${trimmed}, { replace: true })`
-        : `slice.router.navigate(${trimmed})`;
-    });
-
-    if (count > 0) {
-      changes.push(
-        makeChange(file, ctx.projectRoot, 'router-navigate', raw, next, [
-          `Replaced ${count} history.pushState/replaceState call(s) with slice.router.navigate()`,
-        ]),
-      );
-    }
-  }
-  return changes;
-}
-
-// 8. scaffold-swap-helper: create src/lib/swapChildren.js
+// 5. scaffold-swap-helper: create src/lib/swapChildren.js
 function scaffoldSwapHelper(ctx) {
   const target = path.join(ctx.srcDir, 'lib', 'swapChildren.js');
   if (fs.existsSync(target) && !ctx.force) return [];
@@ -418,24 +314,18 @@ function scaffoldArchTest(ctx) {
   ];
 }
 
+export const RETIRED_CODEMODS = Object.freeze({
+  'swap-children': 'Moved to `slice doctor --fix --only component.unsafe-innerhtml-clear` (AST-backed).',
+  'route-params': 'Moved to `slice doctor --fix --only route.colon-param` (AST-backed).',
+  'router-navigate': 'Moved to `slice doctor --fix --only route.history-bypass` (AST-backed).'
+});
+
 export const CODEMODS = [
-  {
-    name: 'swap-children',
-    kind: 'transform',
-    description: "Replace unsafe `el.innerHTML = ''` with `destroyByContainer(el); el.replaceChildren();`",
-    run: transformSwapChildren,
-  },
   {
     name: 'singleton-build',
     kind: 'transform',
     description: 'Simplify `slice.getComponent(id) ?? await slice.build(Name, { singleton: true })` to direct `await slice.build(...)`',
     run: transformSingletonBuild,
-  },
-  {
-    name: 'route-params',
-    kind: 'transform',
-    description: 'Convert Express-style `:param` routes in `src/routes.js` to Slice `${param}` syntax',
-    run: transformRouteParams,
   },
   {
     name: 'tooltip-dedupe',
@@ -452,14 +342,8 @@ export const CODEMODS = [
   {
     name: 'loading-delay',
     kind: 'transform',
-    description: 'Add `delayMs: 150, minVisibleMs: 300` to `sliceConfig.json` when `loading.enabled` is true',
+    description: 'Add `delayMs: 150, minVisibleMs: 300` to `sliceConfig.json` when `loading.enabled` is true (legacy <4.x apps)',
     run: transformLoadingDelay,
-  },
-  {
-    name: 'router-navigate',
-    kind: 'transform',
-    description: 'Replace `history.replaceState/pushState({}, "", url)` with `slice.router.navigate(...)`',
-    run: transformRouterNavigate,
   },
   {
     name: 'scaffold-swap-helper',
@@ -482,6 +366,11 @@ export function runCodemods(targetDir = process.cwd(), { only = null, all = fals
 
   let selected;
   if (only && only.length > 0) {
+    const retired = only.filter((n) => Boolean(RETIRED_CODEMODS[n]));
+    if (retired.length > 0) {
+      const hints = retired.map((n) => `${n}: ${RETIRED_CODEMODS[n]}`).join(' | ');
+      throw new Error(`Retired codemod(s): ${hints}`);
+    }
     const requested = new Set(only);
     selected = CODEMODS.filter((c) => requested.has(c.name));
     const unknown = only.filter((n) => !CODEMODS.some((c) => c.name === n));

@@ -2,7 +2,7 @@
 
 <div class="doc-page-meta">
   <div class="doc-breadcrumb" data-block-id="doc-block-1"></div>
-  <span class="doc-reading-time">5 min read</span>
+  <span class="doc-reading-time">6 min read</span>
 </div>
 
 <div class="doc-title-bar">
@@ -74,6 +74,10 @@
 <p><code>slicejs-components</code> and <code>slicejs_docs</code> are documentation sites. Their Markdown source lives in <code>src/markdown/</code> or <code>markdown/</code> and their parsers generate the pages. That pipeline does not apply to apps.</p>
 <p>When working in those repositories:</p>
 <ul><li>edit the Markdown source, never the generated pages;</li><li>run the repo's docs generator;</li><li>regenerate the component agent manifest and OG/SEO artifacts when the page is public;</li><li>update the framework docs and the shared skill when guidance changes.</li></ul>
+<h2 id="diagnostics-slice-doctor-vs-slice-js-developer-skill">Diagnostics: <code>slice doctor</code> vs <code>slice-js-developer</code> skill</h2>
+<p>Slice projects separate <strong>framework invariants</strong> from <strong>opinionated app conventions</strong> across four distinct layers so rules do not duplicate or fight each other:</p>
+<div class="table-block" data-block-id="doc-block-12"></div>
+<p><strong>Graduation rule:</strong> if an experimental check in the skill proves universal across all Slice apps with near-zero false positives, it graduates into <code>slice doctor</code> (implemented with Babel AST) and is retired from the skill scripts with an explicit redirect message so agents and humans always have one authoritative source.</p>
 <h2 id="why-this-helps-agents">Why this helps agents</h2>
 <ul><li>The root guide is small and points to the nearest category.</li><li>The category guide explains the boundary and links the component docs.</li><li>The component README explains the contract and gotchas.</li><li>The event catalog is generated from the actual call sites, so it cannot silently drift.</li><li><code>slice docs check</code> catches stale generated docs before a build or PR.</li></ul>
 <p>The result is documentation that is local, discoverable and current — not a second README nobody reads.</p>

@@ -189,14 +189,8 @@ const BROWSER_API_RULES = [
     kind: 'Service',
     reason: 'Consider Service/FileDownloadService instead of manual Blob + URL.createObjectURL download boilerplate.',
   },
-  {
-    rule: 'router-history-bypass',
-    pattern: /\b(?:window\.)?history\.(?:pushState|replaceState)\s*\(/g,
-    severity: 'high',
-    recommended: ['slice.router.navigate'],
-    kind: 'Runtime',
-    reason: 'Calling history.pushState/replaceState bypasses Slice Router (desyncs activeRoute, titles, and router:change). Use slice.router.navigate(path, { replace: true }).',
-  },
+  // Note: `router-history-bypass` and `native-internal-link` graduated to
+  // `slice doctor` (AST/HTML-backed: `route.history-bypass` and `route.native-internal-link`).
   {
     rule: 'router-location-pathname',
     pattern: /\bwindow\.location\.pathname\b/g,
@@ -269,31 +263,7 @@ function scanHtmlTags(rawSource, cleanedSource, relFile, registryMap, findings, 
       message: `<input> found — ${spec.reason}`,
     });
   }
-
-  // 3. Internal SPA links <a href="/..."> without target="_blank", download, or JS click interception
-  if (hasJsRouterIntercept) return;
-  const anchorRe = /<a(?=[\s>])([^>]*)>/gi;
-  let am;
-  while ((am = anchorRe.exec(cleanedSource)) !== null) {
-    const attrs = am[1] || '';
-    if (/\btarget\s*=\s*["']?_blank["']?/i.test(attrs)) continue;
-    if (/\bdownload\b/i.test(attrs)) continue;
-    const hrefMatch = attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i);
-    if (!hrefMatch) continue;
-    const href = hrefMatch[1].trim();
-    if (!href.startsWith('/') || href.startsWith('//') || href.startsWith('/api/')) continue;
-    const line = lineOfIndex(cleanedSource, am.index);
-    if (isIgnored(rawSource, line, 'native-internal-link')) continue;
-    findings.push({
-      file: relFile,
-      line,
-      severity: 'high',
-      rule: 'native-internal-link',
-      recommended: ['Link'],
-      installHint: installHintFor(['Link'], 'Visual', registryMap),
-      message: `Internal <a href="${href}"> triggers a full page reload — use Visual/Link or intercept click with slice.router.navigate().`,
-    });
-  }
+  // Note: internal `<a href="/...">` detection moved to `slice doctor` (`route.native-internal-link`).
 }
 
 function scanJsFile(rawSource, relFile, registryMap, findings) {

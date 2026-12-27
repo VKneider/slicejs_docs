@@ -1,9 +1,16 @@
 slice-js-developer
-version: 1.52.0
+version: 1.53.0
 targets: slicejs-web-framework ^4.2.x
 
 CHANGELOG
 =========
+
+1.53.0
+  Align skill with upgraded `slice doctor` (deterministic `--fix`, consultable `rules`/`explain`, `--format toon|sarif|md|json|text`, `--strict`, and promoted AST diagnostics):
+  - Retired `detached-update-isconnected`, `unsafe-innerhtml-xss`, and `loading-missing-delay` from `scripts/audit-architecture.mjs`, and `router-history-bypass` + `native-internal-link` from `scripts/audit-native-elements.mjs` (all promoted rules now run natively in `slice doctor` via Babel AST/HTML with explicit redirect notices if retired IDs are invoked).
+  - Retired `swap-children`, `route-params`, and `router-navigate` from `scripts/codemod.mjs` with explicit redirect messages pointing to `slice doctor --fix --only <code...>`.
+  - Updated `SKILL.md` and `references/config-theming-cli.md` to reference `slice doctor rules --format toon`, `slice doctor explain <code>`, and `slice doctor --fix [--dry-run] [--only]`.
+  - SKILL.md, references/config-theming-cli.md, scripts/audit-architecture.mjs, scripts/audit-native-elements.mjs, scripts/codemod.mjs, VERSION, ../manifest.json.
 
 1.52.0
   Add media & image selection guidance (`Image` vs native `<picture>`/`<img>` vs `Avatar` vs `Icon`/inline `<svg>`): added `Image`, `ImageCompare`, and `ImageCropper` to `references/visual-catalog.md` and `references/component-selection.md`, added a clear decision matrix covering content/CDN/gallery media (`Image` with `sources`, `loader`+`widths`, `placeholder`, `fallbackSrc`, `zoomable`+`galleryGroup`, and `loading: 'eager'` + `fetchPriority: 'high'` when above the fold) vs critical LCP landing heroes (native `<picture>` in HTML) vs ultra-dense 100+ thumbnail tables (plain `<img>`) vs logos/icons (`Icon`/inline `<svg>`) vs people (`Avatar`), updated the image gallery recipe, and documented the `.local` mDNS Local Network Access pitfall (use `data:image/png;base64,invalid` for broken-image demos/tests).

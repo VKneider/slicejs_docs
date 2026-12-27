@@ -680,12 +680,35 @@ build would be blocked, doctor fails too, with the same message.
 Below the summary table, `slice doctor` (and `slice build` / `slice docs check`) prints **agentic
 actionable findings by default**: every blocking error and advisory warning includes its stable
 `[rule.code]`, exact `file:line` location, a concrete `→ Fix:` instruction, and a numbered **How to
-proceed** plan. Pass `--json` to emit machine-readable `{ ok, summary, checks, findings, nextSteps }`.
+proceed** plan.
 
-```bash title="Run diagnostics"
+`slice doctor` also ships a **consultable rule catalog**, **deterministic auto-fixes**, and
+**multi-format output** (including Token-Oriented Object Notation `toon` for coding agents and
+`sarif` 2.1.0 for GitHub Code Scanning):
+
+| Flag / Subcommand | Purpose |
+| --- | --- |
+| `--format <text\|json\|toon\|sarif\|md>` | Choose output format (`text` by default; `toon` minimizes LLM token usage on tabular findings; `sarif` integrates with GitHub Code Scanning; `md` renders PR-ready Markdown). |
+| `--json` | Backward-compatible alias for `--format json`. |
+| `--fix` | Apply deterministic artifact repairs (`docs.drift`, `seo.sitemap-stale`, `types.missing`, `components.js` rescan) and surgical AST fixes (`route.colon-param`, `component.unsafe-innerhtml-clear`, `route.history-bypass`), then re-verify. |
+| `--dry-run` | Preview planned fixes without writing to disk (use with `--fix`). |
+| `--only <code1,code2>` | Restrict `--fix` to specific rule codes. |
+| `--strict` | Exit with code `1` when advisory warnings are present (useful as a strict CI gate). |
+| `slice doctor rules` | List every diagnostic rule (`--category`, `--severity`, `--fixable`, `--format text\|json\|toon\|md`). |
+| `slice doctor explain <code>` | Show why a rule matters, before/after examples, and exact remediation (`--format text\|json\|toon\|md`). |
+
+```bash title="Run diagnostics, inspect rules, and apply deterministic fixes"
 npm run slice:doctor
-slice doctor --json
+slice doctor --format toon
+slice doctor --format sarif > doctor.sarif
+slice doctor --strict
+slice doctor --fix --dry-run
+slice doctor --fix --only route.colon-param,component.unsafe-innerhtml-clear
+slice doctor rules --fixable --format toon
+slice doctor explain component.unsafe-innerhtml-clear
 ```
+
+See [Diagnostics: `slice doctor` vs `slice-js-developer` skill](/Documentation/Documentation-System) for the full responsibility split between `slice doctor`, the coding-agent skill, `slice lint`, and project tests.
 
 ## lint
 Runs the project's ESLint with the config it declares. The CLI does not bundle ESLint: install it in
