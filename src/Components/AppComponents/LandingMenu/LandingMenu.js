@@ -1,5 +1,37 @@
-const COPY_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-const CHECK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+const DOCS_AGENT_PROMPT = [
+   'Set up a Slice.js application in this workspace following the official workflow:',
+   '1. Scaffold the project with `npx slicejs-cli init my-app` (or inspect the existing Slice.js repository).',
+   '2. Install the official agent skill with `npx slicejs-cli skill add` so Slice lifecycle, static props, and modularization rules are loaded.',
+   '3. Configure `slicejs-mcp` (`npx -y slicejs-mcp`) to query authoritative framework (`slice_framework_*`) and component (`slice_components_*`) docs.',
+   '4. Read the generated `AGENTS.md` and category guides before writing components, and validate changes with `slice doctor` and `slice docs check`.'
+].join('\n');
+
+const DOCS_SETUP_ITEMS = [
+   {
+      id: 'cli',
+      label: 'CLI',
+      kind: 'command',
+      icon: 'terminal',
+      content: 'npx slicejs-cli init my-app',
+      hint: 'Scaffolds a routed Slice.js app with AGENTS.md, themes, and zero-build dev server.'
+   },
+   {
+      id: 'skill',
+      label: 'Agent Skill',
+      kind: 'command',
+      icon: 'code',
+      content: 'npx slicejs-cli skill add',
+      hint: 'Installs the official slice-js-developer skill into .claude/skills/.'
+   },
+   {
+      id: 'prompt',
+      label: 'AI Prompt',
+      kind: 'prompt',
+      icon: 'wand-magic-sparkles',
+      content: DOCS_AGENT_PROMPT,
+      hint: 'Paste into Claude Code, Cursor, Codex, OpenCode, or any AI coding agent.'
+   }
+];
 
 const SETTER_PROOF_CODE = `export default class Callout extends HTMLElement {
   static props = {
@@ -213,7 +245,6 @@ export default class LandingMenu extends HTMLElement {
       slice.controller.setComponentProps(this, props);
       this.debuggerProps = [];
       this._onThemeChanged = null;
-      this._copyTimers = new Map();
       this._disposed = false;
       this._sectionObserver = null;
       this._idleTimers = new Set();
@@ -222,7 +253,6 @@ export default class LandingMenu extends HTMLElement {
    async init() {
       await this._buildHero();
 
-      this._bindCopyButtons();
       this._bindInternalRoutes();
 
       this._hydrateBelowFold([
@@ -292,10 +322,6 @@ export default class LandingMenu extends HTMLElement {
          clearTimeout(timer);
       }
       this._idleTimers.clear();
-      for (const timer of this._copyTimers.values()) {
-         clearTimeout(timer);
-      }
-      this._copyTimers.clear();
       if (slice.controller?.destroyByContainer) {
          slice.controller.destroyByContainer(this);
       }
@@ -333,7 +359,7 @@ export default class LandingMenu extends HTMLElement {
       const actions = document.createElement('div');
       actions.className = 'hero-actions';
 
-      const [docsBtn, componentsBtn, githubIcon] = await Promise.all([
+      const [docsBtn, componentsBtn, githubIcon, heroSetup] = await Promise.all([
          slice.build('Button', {
             value: 'Read the Documentation',
             variant: 'filled',
@@ -347,6 +373,12 @@ export default class LandingMenu extends HTMLElement {
          slice.build('Icon', {
             name: 'github',
             size: '16px'
+         }),
+         slice.build('AgentSetup', {
+            variant: 'outlined',
+            size: 'sm',
+            ariaLabel: 'Quick start command or AI agent setup prompt',
+            items: DOCS_SETUP_ITEMS
          })
       ]);
 
@@ -359,19 +391,11 @@ export default class LandingMenu extends HTMLElement {
 
       actions.append(docsBtn, componentsBtn, githubLink);
 
-      const cliWrap = document.createElement('div');
-      cliWrap.className = 'cli-bar';
-      cliWrap.setAttribute('role', 'region');
-      cliWrap.setAttribute('aria-label', 'Quick start command');
-      cliWrap.innerHTML = `
-         <code class="cli-cmd">npx slicejs-cli init my-app</code>
-         <button type="button" class="cli-copy" data-cli-copy aria-label="Copy init command">
-            <span class="cli-copy-icon" aria-hidden="true"></span>
-            <span class="cli-copy-label">Copy</span>
-         </button>
-      `;
+      const setupWrap = document.createElement('div');
+      setupWrap.className = 'hero-setup-slot';
+      setupWrap.appendChild(heroSetup);
 
-      heroInner.append(emblem, meta, title, subtitle, lede, actions, cliWrap);
+      heroInner.append(emblem, meta, title, subtitle, lede, actions, setupWrap);
 
       const bg = await slice.build('AnimatedBackground', {
          effect: 'grid',
@@ -667,6 +691,7 @@ export default class LandingMenu extends HTMLElement {
 
    async _buildTradeoffsAndCta() {
       const headerSlot = this.querySelector('.tradeoffs-header-slot');
+      const ctaSetupSlot = this.querySelector('.cta-setup-slot');
       const ctaBtnSlot = this.querySelector('.cta-btn-slot');
 
       if (headerSlot) {
@@ -680,6 +705,16 @@ export default class LandingMenu extends HTMLElement {
          headerSlot.appendChild(header);
       }
 
+      if (ctaSetupSlot) {
+         const ctaSetup = await slice.build('AgentSetup', {
+            variant: 'outlined',
+            size: 'sm',
+            ariaLabel: 'Quick start command or AI agent setup prompt',
+            items: DOCS_SETUP_ITEMS
+         });
+         ctaSetupSlot.appendChild(ctaSetup);
+      }
+
       if (ctaBtnSlot) {
          const btn = await slice.build('Button', {
             value: 'Read the Documentation',
@@ -688,39 +723,6 @@ export default class LandingMenu extends HTMLElement {
          });
          ctaBtnSlot.appendChild(btn);
       }
-   }
-
-   _bindCopyButtons() {
-      const statusSlot = this.querySelector('.cli-status');
-      this.querySelectorAll('[data-cli-copy]').forEach((btn) => {
-         const iconSlot = btn.querySelector('.cli-copy-icon');
-         const labelSlot = btn.querySelector('.cli-copy-label');
-         const cmd = btn.closest('.cli-bar')?.querySelector('.cli-cmd')?.textContent?.trim() || 'npx slicejs-cli init my-app';
-         if (iconSlot) iconSlot.innerHTML = COPY_SVG;
-
-         btn.addEventListener('click', async () => {
-            try {
-               await navigator.clipboard?.writeText(cmd);
-            } catch {
-               // Ignore clipboard permission errors
-            }
-            if (iconSlot) iconSlot.innerHTML = CHECK_SVG;
-            if (labelSlot) labelSlot.textContent = 'Copied';
-            if (statusSlot) statusSlot.textContent = 'Command copied to clipboard.';
-            btn.classList.add('is-copied');
-
-            const prev = this._copyTimers.get(btn);
-            if (prev) clearTimeout(prev);
-            const timer = setTimeout(() => {
-               if (iconSlot) iconSlot.innerHTML = COPY_SVG;
-               if (labelSlot) labelSlot.textContent = 'Copy';
-               if (statusSlot) statusSlot.textContent = '';
-               btn.classList.remove('is-copied');
-               this._copyTimers.delete(btn);
-            }, 1800);
-            this._copyTimers.set(btn, timer);
-         });
-      });
    }
 
    _bindInternalRoutes() {

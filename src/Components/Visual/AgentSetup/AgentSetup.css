@@ -1,0 +1,375 @@
+/* AgentSetup — compact CLI command and AI agent setup prompt switcher with one-click copy. */
+
+slice-agent-setup {
+  --slice-agent-setup-bg: var(--slice-surface-subtle, var(--secondary-background-color, #f4f4f6));
+  --slice-agent-setup-surface: var(--slice-surface, var(--primary-background-color, #ffffff));
+  --slice-agent-setup-border-width: var(--slice-border-width, var(--slice-border, 1px));
+  --slice-agent-setup-border-color: var(--slice-border-color, var(--primary-color-shade, #d4d4d8));
+  --slice-agent-setup-border-subtle: var(--slice-border-color-subtle, var(--slice-border-color, #e4e4e7));
+  --slice-agent-setup-radius: var(--slice-radius-md, var(--border-radius-slice, 8px));
+  --slice-agent-setup-radius-sm: var(--slice-radius-sm, 6px);
+  --slice-agent-setup-shadow: var(--slice-shadow-xs, none);
+  --slice-agent-setup-ink: var(--font-primary-color, #18181b);
+  --slice-agent-setup-muted: var(--font-secondary-color, #52525b);
+  --slice-agent-setup-accent: var(--primary-color, #7c3aed);
+  --slice-agent-setup-accent-ink: var(--primary-color-readable, var(--primary-color, #7c3aed));
+  --slice-agent-setup-success: var(--success-color, #16a34a);
+  --slice-agent-setup-success-ink: var(--success-color-readable, var(--success-color, #16a34a));
+  --slice-agent-setup-font-sans: var(--slice-font-sans, var(--font-family, inherit));
+  --slice-agent-setup-font-mono: var(--slice-font-mono, var(--font-family-code, ui-monospace, SFMono-Regular, Menlo, monospace));
+  --slice-agent-setup-pad-x: var(--slice-surface-pad-sm, 12px);
+  --slice-agent-setup-pad-y: 10px;
+  --slice-agent-setup-code-size: var(--slice-text-sm, 0.84rem);
+  --slice-agent-setup-prompt-size: var(--slice-text-sm, 0.83rem);
+  --slice-agent-setup-tab-size: var(--slice-text-xs, 0.78rem);
+  --slice-agent-setup-max-width: 100%;
+
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--slice-agent-setup-max-width);
+  min-width: 0;
+  font-family: var(--slice-agent-setup-font-sans);
+  color: var(--slice-agent-setup-ink);
+}
+
+slice-agent-setup[hidden] {
+  display: none;
+}
+
+/* ── Variants & Sizes ───────────────────────────────────────────── */
+
+slice-agent-setup[data-variant='soft'] {
+  --slice-agent-setup-bg: color-mix(in srgb, var(--slice-agent-setup-accent) 6%, var(--slice-agent-setup-surface));
+  --slice-agent-setup-border-color: color-mix(in srgb, var(--slice-agent-setup-accent) 22%, transparent);
+  --slice-agent-setup-border-subtle: color-mix(in srgb, var(--slice-agent-setup-accent) 14%, transparent);
+}
+
+slice-agent-setup[data-variant='filled'] {
+  --slice-agent-setup-bg: var(--slice-surface-raised, var(--secondary-background-color, #f4f4f6));
+  --slice-agent-setup-shadow: var(--slice-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+}
+
+slice-agent-setup[data-size='sm'] {
+  --slice-agent-setup-pad-x: 10px;
+  --slice-agent-setup-pad-y: 8px;
+  --slice-agent-setup-code-size: 0.79rem;
+  --slice-agent-setup-prompt-size: 0.78rem;
+  --slice-agent-setup-tab-size: 0.74rem;
+}
+
+/* ── Shell ──────────────────────────────────────────────────────── */
+
+slice-agent-setup .slice-agent-setup__shell {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--slice-agent-setup-radius);
+  border: var(--slice-agent-setup-border-width) solid var(--slice-agent-setup-border-color);
+  background: var(--slice-agent-setup-bg);
+  box-shadow: var(--slice-agent-setup-shadow);
+  overflow: hidden;
+  text-align: left;
+}
+
+/* ── Header: segmented tabs + copy action ───────────────────────── */
+
+slice-agent-setup .slice-agent-setup__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--slice-control-gap-md, 8px);
+  padding: 6px 6px 6px 8px;
+  border-bottom: var(--slice-agent-setup-border-width) solid var(--slice-agent-setup-border-subtle);
+  background: color-mix(in srgb, var(--slice-agent-setup-surface) 45%, var(--slice-agent-setup-bg));
+}
+
+slice-agent-setup .slice-agent-setup__tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--slice-agent-setup-radius-sm);
+  background: color-mix(in srgb, var(--slice-agent-setup-ink) 5%, transparent);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+slice-agent-setup .slice-agent-setup__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+slice-agent-setup .slice-agent-setup__tabs[hidden] {
+  display: none;
+}
+
+slice-agent-setup .slice-agent-setup__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 9px;
+  border: var(--slice-agent-setup-border-width) solid transparent;
+  border-radius: calc(var(--slice-agent-setup-radius-sm) - 1px);
+  background: transparent;
+  color: var(--slice-agent-setup-muted);
+  font-family: var(--slice-agent-setup-font-sans);
+  font-size: var(--slice-agent-setup-tab-size);
+  font-weight: var(--slice-font-weight-medium, 500);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-agent-setup .slice-agent-setup__tab:hover {
+  color: var(--slice-agent-setup-ink);
+}
+
+slice-agent-setup .slice-agent-setup__tab.is-active {
+  background: var(--slice-agent-setup-surface);
+  color: var(--slice-agent-setup-ink);
+  border-color: var(--slice-agent-setup-border-subtle);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  box-shadow: var(--slice-shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.06));
+}
+
+slice-agent-setup .slice-agent-setup__tab:focus-visible,
+slice-agent-setup .slice-agent-setup__copy:focus-visible,
+slice-agent-setup .slice-agent-setup__toggle:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--slice-focus-ring-color, var(--slice-agent-setup-accent));
+  outline-offset: var(--slice-focus-ring-offset, 2px);
+}
+
+slice-agent-setup .slice-agent-setup__tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+slice-agent-setup .slice-agent-setup__tab-icon[hidden] {
+  display: none;
+}
+
+slice-agent-setup .slice-agent-setup__tab.is-active .slice-agent-setup__tab-icon {
+  color: var(--slice-agent-setup-accent-ink);
+}
+
+/* ── Copy button ────────────────────────────────────────────────── */
+
+slice-agent-setup .slice-agent-setup__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 10px;
+  margin-inline-start: auto;
+  border-radius: var(--slice-agent-setup-radius-sm);
+  border: var(--slice-agent-setup-border-width) solid var(--slice-agent-setup-border-color);
+  background: var(--slice-agent-setup-surface);
+  color: var(--slice-agent-setup-ink);
+  font-family: var(--slice-agent-setup-font-sans);
+  font-size: var(--slice-agent-setup-tab-size);
+  font-weight: var(--slice-font-weight-medium, 500);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    background-color var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+    transform var(--slice-duration-fast, 120ms) var(--slice-ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+
+slice-agent-setup .slice-agent-setup__copy:hover {
+  border-color: var(--slice-agent-setup-accent);
+  color: var(--slice-agent-setup-accent-ink);
+}
+
+slice-agent-setup .slice-agent-setup__copy:active {
+  transform: scale(0.97);
+}
+
+slice-agent-setup .slice-agent-setup__copy.is-copied {
+  border-color: var(--slice-agent-setup-success);
+  color: var(--slice-agent-setup-success-ink);
+  background: color-mix(in srgb, var(--slice-agent-setup-success) 8%, var(--slice-agent-setup-surface));
+}
+
+slice-agent-setup .slice-agent-setup__copy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── Panel Body ─────────────────────────────────────────────────── */
+
+slice-agent-setup .slice-agent-setup__panel {
+  box-sizing: border-box;
+  padding: var(--slice-agent-setup-pad-y) var(--slice-agent-setup-pad-x);
+  min-width: 0;
+}
+
+slice-agent-setup .slice-agent-setup__command-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+slice-agent-setup .slice-agent-setup__command-row[hidden] {
+  display: none;
+}
+
+slice-agent-setup .slice-agent-setup__prefix {
+  font-family: var(--slice-agent-setup-font-mono);
+  font-size: var(--slice-agent-setup-code-size);
+  font-weight: var(--slice-font-weight-semibold, 600);
+  color: var(--slice-agent-setup-accent-ink);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+slice-agent-setup .slice-agent-setup__prefix[hidden] {
+  display: none;
+}
+
+slice-agent-setup .slice-agent-setup__command {
+  font-family: var(--slice-agent-setup-font-mono);
+  font-size: var(--slice-agent-setup-code-size);
+  line-height: 1.5;
+  color: var(--slice-agent-setup-ink);
+  white-space: nowrap;
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+
+/* ── Prompt view ────────────────────────────────────────────────── */
+
+slice-agent-setup .slice-agent-setup__prompt-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+slice-agent-setup .slice-agent-setup__prompt-wrap[hidden] {
+  display: none;
+}
+
+slice-agent-setup .slice-agent-setup__prompt {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  font-family: var(--slice-agent-setup-font-sans);
+  font-size: var(--slice-agent-setup-prompt-size);
+  line-height: 1.55;
+  color: var(--slice-agent-setup-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: transparent;
+  border: 0;
+}
+
+slice-agent-setup .slice-agent-setup__prompt-wrap.is-collapsible:not(.is-expanded) .slice-agent-setup__prompt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  max-height: 4.8em;
+}
+
+slice-agent-setup .slice-agent-setup__toggle {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: var(--slice-radius-xs, 4px);
+  background: transparent;
+  color: var(--slice-agent-setup-accent-ink);
+  font-family: var(--slice-agent-setup-font-sans);
+  font-size: var(--slice-agent-setup-tab-size);
+  font-weight: var(--slice-font-weight-medium, 500);
+  cursor: pointer;
+}
+
+slice-agent-setup .slice-agent-setup__toggle:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+slice-agent-setup .slice-agent-setup__toggle[hidden] {
+  display: none;
+}
+
+slice-agent-setup .slice-agent-setup__toggle-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ── Hint line & SR status ──────────────────────────────────────── */
+
+slice-agent-setup .slice-agent-setup__hint {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: var(--slice-agent-setup-border-width) solid var(--slice-agent-setup-border-subtle);
+  font-size: var(--slice-text-xs, 0.76rem);
+  line-height: 1.45;
+  color: var(--slice-agent-setup-muted);
+}
+
+slice-agent-setup .slice-agent-setup__hint[hidden] {
+  display: none;
+}
+
+slice-agent-setup .slice-agent-setup__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Touch & Reduced Motion ─────────────────────────────────────── */
+
+@media (pointer: coarse) {
+  slice-agent-setup .slice-agent-setup__tab,
+  slice-agent-setup .slice-agent-setup__copy {
+    min-height: var(--slice-touch-target, 44px);
+  }
+}
+
+@media (max-width: 640px) {
+  slice-agent-setup .slice-agent-setup__header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  slice-agent-setup .slice-agent-setup__tab,
+  slice-agent-setup .slice-agent-setup__copy {
+    transition: none;
+  }
+
+  slice-agent-setup .slice-agent-setup__copy:active {
+    transform: none;
+  }
+}

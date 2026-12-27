@@ -12,6 +12,7 @@ category is app-owned and documents itself in its own `README.md`.
 <!-- slice:generated:components:start -->
 | Component | Type | Files | Docs |
 | --- | --- | --- | --- |
+| AgentSetup | Visual | 3 | `slice docs get components:agent-setup` |
 | Alert | Visual | 3 | `slice docs get components:alert` |
 | AnimatedBackground | Visual | 4 | [README](./AnimatedBackground/README.md) |
 | Avatar | Visual | 3 | `slice docs get components:avatar` |

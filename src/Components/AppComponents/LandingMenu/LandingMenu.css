@@ -152,72 +152,17 @@ slice-landing-menu .hero-github-link:focus-visible {
   outline-offset: 2px;
 }
 
-/* Shared Copyable CLI Bar */
-slice-landing-menu .cli-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
+/* AgentSetup slots (hero + closing CTA) */
+slice-landing-menu .hero-setup-slot {
+  width: 100%;
+  max-width: 560px;
   margin-top: 1.35rem;
-  padding: 5px 5px 5px 15px;
-  max-width: 100%;
-  border-radius: var(--slice-radius-md, 8px);
-  background: var(--secondary-background-color);
-  border: 1px solid var(--slice-border-color, var(--primary-color-shade));
 }
 
-slice-landing-menu .cli-bar--closing {
-  margin-top: 0;
-}
-
-slice-landing-menu .cli-cmd {
-  font-family: var(--slice-font-mono, var(--font-family-code));
-  font-size: 0.85rem;
-  color: var(--font-primary-color);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-slice-landing-menu .cli-copy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 11px;
-  border-radius: var(--slice-radius-sm, 6px);
-  border: 1px solid var(--slice-border-color, var(--primary-color-shade));
-  background: var(--primary-background-color);
-  color: var(--font-primary-color);
-  font-family: var(--slice-font-sans, var(--font-family));
-  font-size: 0.78rem;
-  font-weight: 500;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: border-color 140ms ease, color 140ms ease, transform 120ms ease;
-}
-
-slice-landing-menu .cli-copy:hover {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-}
-
-slice-landing-menu .cli-copy:active {
-  transform: scale(0.96);
-}
-
-slice-landing-menu .cli-copy:focus-visible {
-  outline: var(--slice-focus-ring-width, 2px) solid var(--primary-color);
-  outline-offset: 2px;
-}
-
-slice-landing-menu .cli-copy.is-copied {
-  border-color: var(--success-color);
-  color: var(--success-color);
-}
-
-slice-landing-menu .cli-copy-icon {
-  display: inline-flex;
-  align-items: center;
+slice-landing-menu .cta-setup-slot {
+  flex: 1 1 360px;
+  min-width: 0;
+  max-width: 520px;
 }
 
 /* ── Shared Section Rhythm ────────────────────────────────────────────────── */
@@ -446,7 +391,9 @@ slice-landing-menu .cta-desc {
 slice-landing-menu .cta-controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: flex-end;
+  flex: 1 1 420px;
   gap: 12px;
 }
 
@@ -578,7 +525,6 @@ slice-landing-menu .footer-link:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   slice-landing-menu .hero-github-link,
-  slice-landing-menu .cli-copy,
   slice-landing-menu .footer-link {
     transition: none;
   }
