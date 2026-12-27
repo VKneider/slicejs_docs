@@ -1,6 +1,21 @@
 import fs from 'fs';
 import path from 'path';
 
+const NodeAsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+
+// Precompile :::script blocks into real async functions at build time so
+// generated documentation pages run cleanly under strict CSP (script-src 'self',
+// no 'unsafe-eval') and support top-level `await` inside script blocks.
+const compileInlineScript = (content) => {
+  const source = typeof content === 'string' ? content : '';
+  try {
+    new NodeAsyncFunction('component', 'slice', 'document', `'use strict';\n${source}\n`);
+    return `async function (component, slice, document) {\n${source}\n}`;
+  } catch (error) {
+    return `async function () {\n  throw new SyntaxError(${JSON.stringify(error.message)});\n}`;
+  }
+};
+
 const pascalCase = (value) => {
   return value
     .replace(/[^a-zA-Z0-9]+/g, ' ')
@@ -215,9 +230,10 @@ const generateJs = (componentClass, jsBlocks, tagName, markdownPath = '', markdo
       }`;
       }
       if (block.type === 'script') {
+        const runner = compileInlineScript(block.content);
         return `      {
          try {
-            const fn = new Function('component', 'slice', 'document', ${JSON.stringify(block.content)});
+            const fn = ${runner};
             await fn(this, slice, document);
          } catch (error) {
             console.warn('Inline script failed:', error);
