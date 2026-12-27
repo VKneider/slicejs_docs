@@ -12,11 +12,11 @@ importers:
         specifier: ^4.21.0
         version: 4.22.2
       slicejs-cli:
-        specifier: ^4.8.0
-        version: 4.8.0
+        specifier: ^4.10.0
+        version: 4.10.0
       slicejs-web-framework:
-        specifier: ^4.5.0
-        version: 4.5.0
+        specifier: ^4.5.3
+        version: 4.5.3
 
 packages:
 
@@ -905,13 +905,17 @@ packages:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
     engines: {node: '>=14'}
 
-  slicejs-cli@4.8.0:
-    resolution: {integrity: sha512-NyeBZVUXoHJ3akbL/ZzYoaJqfRS3d9DKXVRRGHQHyMLvvNVloGbzc+gAgkWFhCNvn8+FR07NVtXEvDk5FYyMIQ==}
+  slicejs-cli@4.10.0:
+    resolution: {integrity: sha512-jdzuRmHRrurTM8X2k82rBtBtG6Eyt4hjy37JtpLyS8sLqcivFGNFsnmg3v6XlOB4PRb8EUUtzWiTH/5arpfboQ==}
     engines: {node: '>=20.0.0'}
     hasBin: true
 
   slicejs-web-framework@4.5.0:
     resolution: {integrity: sha512-fb6hd4DDgSEAVOireQdlNqVpSs8UtQTJsPRDT/6e0O021d7TjycPMkZrtSTxMNrmZsKP0hwMdsKkgCxXpC1xmw==}
+    engines: {node: '>=20'}
+
+  slicejs-web-framework@4.5.3:
+    resolution: {integrity: sha512-OxWG/Ig1LXRTwhUyTEctIOZLitbGJ3tF/+dTozz+ARq47WMX7INKLjftg+KGn9F9qQ7q1x8nRKYS3Y38m+gxmQ==}
     engines: {node: '>=20'}
 
   source-map-support@0.5.21:
@@ -1809,7 +1813,7 @@ snapshots:
 
   signal-exit@4.1.0: {}
 
-  slicejs-cli@4.8.0:
+  slicejs-cli@4.10.0:
     dependencies:
       '@babel/parser': 7.29.7
       '@babel/traverse': 7.29.7
@@ -1833,6 +1837,15 @@ snapshots:
       - supports-color
 
   slicejs-web-framework@4.5.0:
+    dependencies:
+      compression: 1.8.1
+      es-module-lexer: 2.3.2
+      esbuild: 0.28.2
+      express: 4.22.2
+    transitivePeerDependencies:
+      - supports-color
+
+  slicejs-web-framework@4.5.3:
     dependencies:
       compression: 1.8.1
       es-module-lexer: 2.3.2

@@ -1,43 +1,3791 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-style="engineering" data-preset="slice-engineering">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Slice events</title>
+<title>Slice.js · Event Graph</title>
 <style>
-:root { color-scheme: light dark; font-family: ui-sans-serif, system-ui, sans-serif; }
-body { margin: 0 auto; max-width: 1180px; padding: 32px; line-height: 1.5; }
-table { border-collapse: collapse; width: 100%; margin: 16px 0 32px; }
-th, td { border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); padding: 8px; text-align: left; }
-section { margin-top: 36px; }
-svg { width: 100%; height: auto; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 12px; }
-rect { fill: color-mix(in srgb, currentColor 8%, transparent); stroke: color-mix(in srgb, currentColor 24%, transparent); }
-text { fill: currentColor; font-size: 12px; }
-line { stroke: color-mix(in srgb, currentColor 35%, transparent); stroke-width: 1.5; }
-.event rect { fill: color-mix(in srgb, #7c3aed 18%, transparent); }
-.emitter rect { fill: color-mix(in srgb, #2563eb 12%, transparent); stroke: color-mix(in srgb, #2563eb 32%, transparent); }
-.listener rect { fill: color-mix(in srgb, #059669 12%, transparent); stroke: color-mix(in srgb, #059669 32%, transparent); }
-.col { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; fill: color-mix(in srgb, currentColor 55%, transparent); }
-code { font-family: ui-monospace, SFMono-Regular, monospace; }
+
+/* =========================================================================
+   SLICE.JS OFFICIAL SYSTEM — DEEP OCEAN & PETROL + EXPORT PRESETS
+   ========================================================================= */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --bg: #09141b;
+  --bg-grid-minor: rgba(56, 198, 244, 0.055);
+  --bg-grid-major: rgba(56, 198, 244, 0.11);
+  --surface: #10202b;
+  --surface-raised: #182d3c;
+  --surface-hover: #1f394b;
+  --border: #244054;
+  --border-subtle: rgba(236, 245, 249, 0.10);
+  --border-strong: rgba(34, 166, 212, 0.45);
+
+  --text: #ecf5f9;
+  --text-secondary: #8ba8ba;
+  --text-muted: #648092;
+
+  --primary: #22a6d4;
+  --primary-bright: #38c6f4;
+  --primary-soft: rgba(34, 166, 212, 0.14);
+  --secondary: #14b8a6;
+  --secondary-soft: rgba(20, 184, 166, 0.14);
+  --warning: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+
+  --mark-color: #ecf5f9;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.34), 0 3px 10px rgba(0, 0, 0, 0.38);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.42), 0 12px 28px -8px rgba(0, 0, 0, 0.52);
+
+  --c-route: #38c6f4;
+  --c-route-bg: #0d2736;
+  --c-route-text: #38c6f4;
+  --c-shell: #22a6d4;
+  --c-shell-bg: #112a3a;
+  --c-comp: #22a6d4;
+  --c-comp-bg: #10202b;
+  --c-visual: #6e94aa;
+  --c-visual-bg: #0d1b24;
+  --c-service: #14b8a6;
+  --c-service-bg: #0c2627;
+  --c-dynamic: #f59e0b;
+  --c-dynamic-bg: #261e0f;
+  --c-cycle: #ef4444;
+  --c-edge: #3b586b;
+  --c-upstream: #38c6f4;
+  --c-downstream: #14b8a6;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f6fafc;
+  --bg-grid-minor: rgba(14, 116, 144, 0.065);
+  --bg-grid-major: rgba(14, 116, 144, 0.13);
+  --surface: #ffffff;
+  --surface-raised: #ebf3f7;
+  --surface-hover: #ddeaf1;
+  --border: #c8dce6;
+  --border-subtle: rgba(15, 33, 45, 0.09);
+  --border-strong: rgba(14, 116, 144, 0.38);
+
+  --text: #0f212d;
+  --text-secondary: #4a6577;
+  --text-muted: #64748b;
+
+  --primary: #0e7490;
+  --primary-bright: #0e7490;
+  --primary-soft: rgba(14, 116, 144, 0.10);
+  --secondary: #0f766e;
+  --secondary-soft: rgba(15, 118, 110, 0.10);
+  --warning: #d97706;
+  --warning-soft: rgba(217, 119, 6, 0.11);
+  --danger: #dc2626;
+  --danger-soft: rgba(220, 38, 38, 0.10);
+
+  --mark-color: #0e7490;
+  --shadow-sm: 0 1px 2px rgba(15, 33, 45, 0.05), 0 3px 10px rgba(15, 33, 45, 0.07);
+  --shadow-md: 0 4px 12px rgba(15, 33, 45, 0.09), 0 12px 28px -8px rgba(15, 33, 45, 0.14);
+
+  --c-route: #0e7490;
+  --c-route-bg: #e3f4f9;
+  --c-route-text: #0e7490;
+  --c-shell: #0284c7;
+  --c-shell-bg: #e8f5fc;
+  --c-comp: #0e7490;
+  --c-comp-bg: #ffffff;
+  --c-visual: #5c7a8c;
+  --c-visual-bg: #f1f6f9;
+  --c-service: #0f766e;
+  --c-service-bg: #e6f6f3;
+  --c-dynamic: #d97706;
+  --c-dynamic-bg: #fef7e6;
+  --c-cycle: #dc2626;
+  --c-edge: #93aebf;
+  --c-upstream: #0284c7;
+  --c-downstream: #0f766e;
+}
+
+/* Additional curated presets */
+:root[data-preset="blueprint-cad"] {
+  --bg: #0a192f;
+  --bg-grid-minor: rgba(100, 255, 218, 0.055);
+  --bg-grid-major: rgba(100, 255, 218, 0.13);
+  --surface: #112240;
+  --surface-raised: #1b3155;
+  --border: #2d4b73;
+  --border-strong: rgba(100, 255, 218, 0.42);
+  --text: #e6f1ff;
+  --text-secondary: #a8b2d1;
+  --text-muted: #8892b0;
+  --primary: #57cbff;
+  --primary-bright: #64ffda;
+  --primary-soft: rgba(100, 255, 218, 0.12);
+  --secondary: #64ffda;
+  --c-route: #64ffda;
+  --c-route-bg: #112240;
+  --c-route-text: #64ffda;
+  --c-shell: #57cbff;
+  --c-shell-bg: #13284a;
+  --c-comp: #57cbff;
+  --c-comp-bg: #112240;
+  --c-visual: #5c7a99;
+  --c-visual-bg: #0e1e38;
+  --c-service: #64ffda;
+  --c-service-bg: #0d2938;
+  --c-dynamic: #ffd166;
+  --c-dynamic-bg: #2a2212;
+  --c-cycle: #ff6b6b;
+  --c-edge: #5678a0;
+  --c-upstream: #57cbff;
+  --c-downstream: #64ffda;
+}
+
+:root[data-preset="drawio-classic"] {
+  --bg: #ffffff;
+  --bg-grid-minor: rgba(148, 163, 184, 0.14);
+  --bg-grid-major: rgba(148, 163, 184, 0.28);
+  --surface: #ffffff;
+  --surface-raised: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --border: #cbd5e1;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: #6c8ebf;
+  --text: #1f2937;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --primary: #4a7ebb;
+  --primary-bright: #3b6ea5;
+  --primary-soft: rgba(108, 142, 191, 0.14);
+  --secondary: #82b366;
+  --mark-color: #3b6ea5;
+  --c-route: #6c8ebf;
+  --c-route-bg: #dae8fc;
+  --c-route-text: #1e3a5f;
+  --c-shell: #d6b656;
+  --c-shell-bg: #fff2cc;
+  --c-comp: #6c8ebf;
+  --c-comp-bg: #ffffff;
+  --c-visual: #8c8c8c;
+  --c-visual-bg: #f5f5f5;
+  --c-service: #82b366;
+  --c-service-bg: #d5e8d4;
+  --c-dynamic: #d79b00;
+  --c-dynamic-bg: #ffe6cc;
+  --c-cycle: #b85450;
+  --c-edge: #475569;
+  --c-upstream: #4a7ebb;
+  --c-downstream: #4d8b55;
+}
+
+:root[data-preset="sketch-board"] {
+  --font-sans: "Virgil", "Segoe Print", "Bradley Hand", "Comic Sans MS", system-ui, sans-serif;
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --surface-raised: #f3efe8;
+  --border: #d6cfc2;
+  --border-strong: #94a3b8;
+  --text: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --primary: #0369a1;
+  --primary-bright: #0369a1;
+  --primary-soft: rgba(3, 105, 161, 0.10);
+  --secondary: #15803d;
+  --mark-color: #1e293b;
+  --c-route: #1d4ed8;
+  --c-route-bg: #dbeafe;
+  --c-route-text: #1e3a8a;
+  --c-shell: #0369a1;
+  --c-shell-bg: #e0f2fe;
+  --c-comp: #334155;
+  --c-comp-bg: #ffffff;
+  --c-visual: #64748b;
+  --c-visual-bg: #f1f5f9;
+  --c-service: #15803d;
+  --c-service-bg: #dcfce7;
+  --c-dynamic: #b45309;
+  --c-dynamic-bg: #fef3c7;
+  --c-cycle: #b91c1c;
+  --c-edge: #64748b;
+  --c-upstream: #1d4ed8;
+  --c-downstream: #15803d;
+}
+
+:root[data-preset="monochrome-print"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-raised: #f3f4f6;
+  --border: #d1d5db;
+  --border-strong: #111827;
+  --text: #111827;
+  --text-secondary: #374151;
+  --text-muted: #6b7280;
+  --primary: #111827;
+  --primary-bright: #111827;
+  --primary-soft: rgba(17, 24, 39, 0.08);
+  --secondary: #374151;
+  --mark-color: #111827;
+  --c-route: #111827;
+  --c-route-bg: #111827;
+  --c-route-text: #ffffff;
+  --c-shell: #111827;
+  --c-shell-bg: #f9fafb;
+  --c-comp: #111827;
+  --c-comp-bg: #ffffff;
+  --c-visual: #6b7280;
+  --c-visual-bg: #f3f4f6;
+  --c-service: #111827;
+  --c-service-bg: #ffffff;
+  --c-dynamic: #374151;
+  --c-dynamic-bg: #f9fafb;
+  --c-cycle: #000000;
+  --c-edge: #4b5563;
+  --c-upstream: #111827;
+  --c-downstream: #374151;
+}
+
+
+* { box-sizing: border-box; }
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  min-height: 46px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  margin-right: 2px;
+}
+
+.brand-mark { width: 19px; height: 22px; color: var(--mark-color); flex-shrink: 0; }
+.brand-wordmark { font-weight: 700; font-size: 14px; letter-spacing: -0.025em; color: var(--text); line-height: 1; }
+.brand-wordmark .js { color: var(--primary-bright); }
+.brand-slash { color: var(--border); font-weight: 400; font-size: 15px; margin: 0 1px; }
+.brand-project { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.brand-counts {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+}
+
+.sep { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
+.spacer { flex: 1; }
+
+select, input[type="search"], button { font: inherit; color: var(--text); }
+
+.ctrl-select, .ctrl-input {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  outline: none;
+  font-size: 12px;
+  transition: border-color 120ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 120ms;
+}
+
+.ctrl-select:focus, .ctrl-input:focus {
+  border-color: var(--primary-bright);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  transition: background 120ms, border-color 120ms, color 120ms;
+}
+
+.ctrl-btn:hover { background: var(--surface-raised); color: var(--text); }
+.ctrl-btn.active { background: var(--primary-soft); border-color: var(--border-strong); color: var(--primary-bright); }
+.ctrl-btn.warn { border-color: var(--warning); color: var(--warning); background: var(--warning-soft); }
+.ctrl-btn.danger { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+.ctrl-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+.seg-group {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.seg-group button {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.seg-group button.active { background: var(--surface-raised); color: var(--primary-bright); }
+
+.slice-canvas-surface {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--bg-grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid-minor) 1px, transparent 1px),
+    linear-gradient(to right, var(--bg-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid-major) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+}
+
+:root[data-style="minimal"] .slice-canvas-surface { background-image: none; }
+
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app { display: flex; flex-direction: column; width: 100%; height: 100%; }
+.ctrl-input { width: 154px; font-family: var(--font-mono); font-size: 11.5px; }
+.ctrl-input::placeholder { color: var(--text-muted); font-family: var(--font-sans); }
+#ns-select { max-width: 204px; font-family: var(--font-mono); font-size: 11.5px; }
+
+.search-wrap { position: relative; }
+.search-dropdown {
+  position: absolute;
+  top: 34px;
+  left: 0;
+  width: 280px;
+  max-height: 300px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  z-index: 40;
+  display: none;
+}
+.search-dropdown.open { display: block; }
+.search-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+.search-item:last-child { border-bottom: 0; }
+.search-item:hover { background: var(--surface-raised); }
+
+.workspace { position: relative; flex: 1; display: flex; overflow: hidden; }
+.canvas-wrap { position: relative; flex: 1; overflow: hidden; cursor: grab; }
+.canvas-wrap.dragging { cursor: grabbing; }
+svg#diagram-svg { width: 100%; height: 100%; display: block; user-select: none; }
+
+.edge-path { fill: none; stroke: var(--c-edge); stroke-width: 1.5; transition: opacity 120ms, stroke 120ms, stroke-width 120ms; }
+.edge-path.kind-emit { stroke: var(--c-shell); stroke-width: 1.7; }
+.edge-path.kind-listen { stroke: var(--c-service); stroke-dasharray: 4 3; stroke-width: 1.6; }
+.edge-path.kind-dynamic { stroke: var(--c-dynamic); stroke-dasharray: 4 3; }
+.edge-path.is-cycle { stroke: var(--c-cycle); stroke-width: 2.2; stroke-dasharray: 6 3; }
+
+.group-rect { fill: var(--primary-soft); fill-opacity: 0.28; stroke: var(--c-shell); stroke-opacity: 0.4; stroke-dasharray: 5 4; stroke-width: 1.1; }
+.group-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; fill: var(--c-shell); }
+
+.node-group { cursor: pointer; transition: opacity 120ms; }
+.node-box { fill: var(--surface); stroke: var(--border); stroke-width: 1.4; transition: stroke 120ms, stroke-width 120ms; }
+.node-group.kind-event .node-box { fill: var(--c-route-bg); stroke: var(--c-route); stroke-width: 1.8; }
+.node-group.kind-emitter .node-box { fill: var(--c-shell-bg); stroke: var(--c-shell); }
+.node-group.kind-listener .node-box { fill: var(--c-service-bg); stroke: var(--c-service); }
+.node-group.kind-both .node-box { fill: var(--c-visual-bg); stroke: var(--border-strong); }
+.node-group.kind-dynamic .node-box { fill: var(--c-dynamic-bg); stroke: var(--c-dynamic); stroke-dasharray: 4 3; }
+
+.node-group:hover .node-box { stroke: var(--primary-bright); stroke-width: 2; }
+.node-group.is-selected .node-box { stroke: var(--primary-bright); stroke-width: 2.4; }
+.node-group.is-upstream .node-box { stroke: var(--c-upstream); stroke-width: 2; }
+.node-group.is-downstream .node-box { stroke: var(--c-downstream); stroke-width: 2; }
+.node-group.is-dimmed { opacity: 0.16; }
+.edge-group.is-dimmed { opacity: 0.12; }
+.edge-group.is-upstream .edge-path { stroke: var(--c-upstream); stroke-width: 2.2; opacity: 1; }
+.edge-group.is-downstream .edge-path { stroke: var(--c-downstream); stroke-width: 2.2; opacity: 1; }
+
+.node-accent { rx: 2; }
+.node-title { font-size: 12.5px; font-weight: 600; fill: var(--text); }
+.node-group.kind-event .node-title { font-family: var(--font-mono); font-size: 12px; font-weight: 600; fill: var(--c-route-text, var(--c-route)); }
+.node-sub { font-family: var(--font-mono); font-size: 10px; fill: var(--text-muted); }
+.node-badge-pill { fill: var(--surface-raised); stroke: var(--border); stroke-width: 1; }
+.node-badge-pill.warn-pill { fill: var(--warning-soft); stroke: var(--warning); }
+.node-badge-text { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; fill: var(--warning); }
+
+/* Minimal preset */
+:root[data-style="minimal"] .brand-counts,
+:root[data-style="minimal"] .node-accent,
+:root[data-style="minimal"] .node-badge-pill,
+:root[data-style="minimal"] .node-badge-text,
+:root[data-style="minimal"] .minimap,
+:root[data-style="minimal"] .legend-card {
+  display: none;
+}
+:root[data-style="minimal"] .node-box { stroke-width: 1.1; }
+:root[data-style="minimal"] .node-group.kind-event .node-box { stroke-width: 1.4; }
+:root[data-style="minimal"] .node-sub { font-family: var(--font-sans); font-size: 10.5px; opacity: 0.78; }
+:root[data-style="minimal"] .edge-path { stroke-width: 1.25; }
+:root[data-style="minimal"] .group-rect { stroke-dasharray: none; fill-opacity: 0.14; stroke-opacity: 0.2; }
+:root[data-preset="drawio-classic"] .node-box { filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.10)); }
+:root[data-preset="sketch-board"] .node-sketch-stroke { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-preset="sketch-board"] .edge-path { stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.65; }
+
+.hud-bottom-left { position: absolute; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 15; }
+.zoom-bar, .legend-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); }
+.zoom-bar { display: inline-flex; align-items: center; padding: 3px; gap: 2px; width: fit-content; }
+.zoom-bar button { height: 26px; min-width: 28px; padding: 0 7px; border: 0; border-radius: 5px; background: transparent; cursor: pointer; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+.zoom-bar button:hover { background: var(--surface-raised); color: var(--text); }
+.zoom-pct { font-size: 11px; font-family: var(--font-mono); color: var(--text-muted); padding: 0 6px; min-width: 44px; text-align: center; }
+
+.legend-card { padding: 7px 10px; display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--text-secondary); }
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; border: 1.5px solid currentColor; }
+.swatch.pill { border-radius: 99px; }
+.swatch.dashed { border-style: dashed; }
+
+.minimap { position: absolute; right: 14px; bottom: 14px; width: 192px; height: 120px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-sm); overflow: hidden; z-index: 15; cursor: pointer; }
+.minimap svg { width: 100%; height: 100%; display: block; }
+.minimap-viewport { fill: var(--primary-soft); stroke: var(--primary-bright); stroke-width: 1.4; }
+
+.inspector { width: 344px; max-width: 92vw; background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; z-index: 18; transition: width 150ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 150ms; }
+.inspector.hidden { width: 0; border-left: 0; opacity: 0; pointer-events: none; }
+.insp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 14px; border-bottom: 1px solid var(--border); }
+.insp-title { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; margin: 5px 0 3px; word-break: break-word; }
+.insp-file { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); word-break: break-all; }
+.insp-body { flex: 1; overflow-y: auto; padding: 14px 14px 20px; display: flex; flex-direction: column; gap: 14px; }
+.insp-section h4 { margin: 0 0 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+
+.chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); font-family: var(--font-mono); font-size: 11px; cursor: pointer; color: var(--text); }
+.chip:hover { border-color: var(--primary-bright); color: var(--primary-bright); }
+.chip.static { cursor: default; }
+.chip.emit { border-color: var(--primary); color: var(--primary-bright); background: var(--primary-soft); }
+.chip.listen { border-color: var(--secondary); color: var(--secondary); background: var(--secondary-soft); }
+.chip.warn { border-color: var(--warning); color: var(--warning); background: var(--warning-soft); }
+
+.props-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.props-table th, .props-table td { padding: 5px 6px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+.props-table th { color: var(--text-muted); font-family: var(--font-mono); font-size: 10.5px; }
+.props-table code { font-family: var(--font-mono); font-size: 11px; color: var(--primary-bright); }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stat-box { padding: 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border-subtle); }
+.stat-val { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+.stat-lbl { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+.menu-wrap { position: relative; }
+.dropdown-menu { position: absolute; top: 34px; right: 0; min-width: 196px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: var(--shadow-md); padding: 4px; display: none; z-index: 40; }
+.dropdown-menu.open { display: block; }
+.dropdown-menu button { display: block; width: 100%; text-align: left; padding: 7px 10px; border: 0; border-radius: 5px; background: transparent; cursor: pointer; font-size: 12px; color: var(--text); }
+.dropdown-menu button:hover { background: var(--surface-raised); color: var(--primary-bright); }
+
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(16px); padding: 8px 14px; border-radius: 6px; background: var(--surface-raised); border: 1px solid var(--border-strong); color: var(--text); font-family: var(--font-mono); font-size: 11.5px; box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 150ms, transform 150ms; z-index: 60; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.empty-state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; color: var(--text-muted); font-family: var(--font-mono); font-size: 13px; }
 </style>
 </head>
 <body>
 <!-- Generated by `slice docs generate events`. Do not edit by hand. -->
-<h1>Slice events</h1>
-<p>Generated from <code>slice.events.register(...)</code> and static emit/subscribe sites. The machine manifest is <a href="../../src/slice-events.generated.js"><code>src/slice-events.generated.js</code></a>.</p>
-<table><thead><tr><th>Namespace</th><th>Events</th><th>Graph</th></tr></thead><tbody>
-<tr><td>router</td><td>1</td><td><a href="#ns-router">graph</a></td></tr>
-</tbody></table>
-<p>Declared events: 0. Total events: 1.</p>
-<section id="ns-router">
-<h2>router</h2>
-<svg viewBox="0 0 1100 142" role="img" aria-label="router event graph: emitters on the left, listeners on the right">
-<text class="col" x="20" y="20">Emitters</text>
-<text class="col" x="440" y="20">Event</text>
-<text class="col" x="900" y="20">Listeners</text>
-<line x1="660" y1="76" x2="900" y2="46" /><line x1="660" y1="76" x2="900" y2="76" /><line x1="660" y1="76" x2="900" y2="106" />
-<g class="listener"><rect x="900" y="34" width="180" height="24" rx="6" /><text x="908" y="50">Layout</text></g><g class="listener"><rect x="900" y="64" width="180" height="24" rx="6" /><text x="908" y="80">Navbar</text></g><g class="listener"><rect x="900" y="94" width="180" height="24" rx="6" /><text x="908" y="110">TreeView</text></g><g class="event"><rect x="440" y="60" width="220" height="32" rx="16" /><text x="452" y="81">router:change</text></g>
+<div class="app">
+  <header class="toolbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 100 118" fill="none" role="img" aria-label="Slice.js"><path fill="currentColor" d="M9 22 C35 4 65 4 91 22 C93 23.4 93.4 26 92 28 L87.5 34.5 C64 19 36 19 12.5 34.5 L8 28 C6.6 26 7 23.4 9 22 Z" /><path fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" d="M16 39 C38 25 62 25 84 39 C74.5 58 64 76.5 62 92 L62 98.5 A 5.25 5.25 0 0 1 51.5 98.5 L51.5 93 A 2.75 2.75 0 0 0 46 93 L46 107.5 A 5.5 5.5 0 0 1 35 107.5 L35 90 C33.8 75 24.5 57.5 16 39 Z M38 50 m-7.5 0 a7.5 7.5 0 1 0 15 0 a7.5 7.5 0 1 0 -15 0 M61 58 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M45.5 73 m-6.5 0 a6.5 6.5 0 1 0 13 0 a6.5 6.5 0 1 0 -13 0" /></svg>
+      <span class="brand-wordmark">Slice<span class="js">.js</span></span>
+      <span class="brand-slash">/</span>
+      <span class="brand-project">events</span>
+      <span class="brand-counts" id="live-counts"></span>
+    </div>
+
+    <span class="sep"></span>
+
+    <select id="ns-select" class="ctrl-select" title="Filter namespace"></select>
+
+    <div class="search-wrap">
+      <input id="search-input" class="ctrl-input" type="search" placeholder="Find event (/)" autocomplete="off">
+      <div id="search-dropdown" class="search-dropdown"></div>
+    </div>
+
+    <span class="sep"></span>
+
+    <button id="btn-dynamic" class="ctrl-btn" title="Toggle dynamic runtime event sites">Dynamic</button>
+
+    <div class="seg-group" title="Layout direction">
+      <button id="dir-lr" type="button">LR</button>
+      <button id="dir-td" type="button">TD</button>
+    </div>
+
+    <select id="preset-select" class="ctrl-select" title="Visual &amp; export preset">
+      <option value="slice-engineering">Slice Engineering</option>
+      <option value="slice-minimal">Slice Minimal</option>
+      <option value="drawio-classic">Draw.io Classic</option>
+      <option value="sketch-board">Sketch Board</option>
+      <option value="blueprint-cad">Blueprint CAD</option>
+      <option value="monochrome-print">Monochrome Print</option>
+    </select>
+
+    <span class="spacer"></span>
+
+    <button id="btn-drift" class="ctrl-btn" style="display:none"></button>
+
+    <button id="btn-theme" class="ctrl-btn" title="Switch Dark / Light theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+      <span id="theme-label">Light</span>
+    </button>
+
+    <div class="menu-wrap">
+      <button id="btn-export" class="ctrl-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Export</span>
+      </button>
+      <div id="export-menu" class="dropdown-menu">
+        <button type="button" data-export="copy-png">Copy PNG to clipboard</button>
+        <button type="button" data-export="png">Download PNG (2×)</button>
+        <button type="button" data-export="svg">Download SVG</button>
+        <button type="button" data-export="drawio">Download Draw.io (.drawio)</button>
+        <button type="button" data-export="excalidraw">Download Excalidraw</button>
+        <button type="button" data-export="mmd">Copy Mermaid (.mmd)</button>
+        <button type="button" data-export="d2">Copy D2 (.d2)</button>
+        <button type="button" data-export="json">Download Graph JSON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <div class="canvas-wrap slice-canvas-surface" id="canvas-wrap">
+      <svg id="diagram-svg" viewBox="0 0 492 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Slice.js event graph">
+        <defs>
+          <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--c-edge)" /></marker>
+          <marker id="arrow-shell" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--c-shell)" /></marker>
+          <marker id="arrow-service" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--c-service)" /></marker>
+          <marker id="arrow-dynamic" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--c-dynamic)" /></marker>
+          <marker id="arrow-cycle" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--c-cycle)" /></marker>
+          <marker id="arrow-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--c-upstream)" /></marker>
+          <marker id="arrow-down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="var(--c-downstream)" /></marker>
+        </defs>
+        <g id="viewport">
+          <g id="layer-groups"></g>
+          <g id="layer-edges"><g class="edge-group" data-edge-id="e:router:change-&gt;c:Layout:listen"><path class="edge-path kind-listen" d="M 200 141.6 L 206.6 141.6 Q 212 141.6 212 136.2 L 212 83 Q 212 75 220 75 L 276 75" /></g><g class="edge-group" data-edge-id="e:router:change-&gt;c:Navbar:listen"><path class="edge-path kind-listen" d="M 200 155 L 276 155" /></g><g class="edge-group" data-edge-id="e:router:change-&gt;c:TreeView:listen"><path class="edge-path kind-listen" d="M 200 168.4 L 256 168.4 Q 264 168.4 264 176.4 L 264 229.6 Q 264 235 269.4 235 L 276 235" /></g></g>
+          <g id="layer-nodes"><g class="node-group kind-listener listener" data-node-id="c:Layout"><rect class="node-box" x="276" y="48" width="168" height="54" rx="6" /><text class="node-title" x="294" y="71" text-anchor="start">Layout</text></g><g class="node-group kind-listener listener" data-node-id="c:Navbar"><rect class="node-box" x="276" y="128" width="168" height="54" rx="6" /><text class="node-title" x="294" y="151" text-anchor="start">Navbar</text></g><g class="node-group kind-listener listener" data-node-id="c:TreeView"><rect class="node-box" x="276" y="208" width="168" height="54" rx="6" /><text class="node-title" x="294" y="231" text-anchor="start">TreeView</text></g><g class="node-group kind-event event" data-node-id="e:router:change"><rect class="node-box" x="48" y="134" width="152" height="42" rx="21" /><text class="node-title" x="124" y="159" text-anchor="middle">router:change</text></g></g>
+          <g id="layer-overlays"></g>
+        </g>
+      </svg>
+
+      <div id="empty-state" class="empty-state" style="display:none">No events registered.</div>
+
+      <div class="hud-bottom-left">
+        <div class="legend-card" id="legend-card">
+          <span class="legend-item"><span class="swatch" style="color:var(--c-shell);background:var(--c-shell-bg)"></span>Emitter</span>
+          <span class="legend-item"><span class="swatch pill" style="color:var(--c-route);background:var(--c-route-bg)"></span>Event</span>
+          <span class="legend-item"><span class="swatch" style="color:var(--c-service);background:var(--c-service-bg)"></span>Listener</span>
+          <span class="legend-item"><span class="swatch" style="color:var(--c-visual);background:var(--c-visual-bg)"></span>Both</span>
+          <span class="legend-item"><span class="swatch dashed" style="color:var(--c-dynamic);background:var(--c-dynamic-bg)"></span>Dynamic</span>
+        </div>
+        <div class="zoom-bar">
+          <button type="button" id="zoom-out" title="Zoom out (-)">−</button>
+          <span class="zoom-pct" id="zoom-pct">100%</span>
+          <button type="button" id="zoom-in" title="Zoom in (+)">+</button>
+          <button type="button" id="zoom-fit" title="Fit to screen (0)">Fit</button>
+          <button type="button" id="zoom-reset" title="Reset 100%">1:1</button>
+        </div>
+      </div>
+
+      <div class="minimap" id="minimap" title="Click to pan">
+        <svg id="minimap-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+    </div>
+
+    <aside class="inspector hidden" id="inspector">
+      <div class="insp-header">
+        <div>
+          <span class="chip static" id="insp-kind"></span>
+          <div class="insp-title" id="insp-title"></div>
+          <div class="insp-file" id="insp-file"></div>
+        </div>
+        <button type="button" class="ctrl-btn" id="insp-close" title="Close (Esc)">✕</button>
+      </div>
+      <div class="insp-body" id="insp-body"></div>
+    </aside>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /**
+ * Zero-dependency layered DAG layout engine (Sugiyama + orthogonal channel routing
+ * + weakly-connected component 2D shelf packing + dense-layer sub-row folding).
+ *
+ * Pure ESM with no Node.js built-in imports so the exact same module runs inside
+ * `slicejs-cli` (unit tests, deterministic layout checks) AND gets inlined into
+ * the standalone offline `diagram.html` viewer for instant client-side re-layout.
+ */
+
+const DEFAULT_OPTIONS = {
+  direction: 'TD', // 'TD' (top-down) | 'LR' (left-right)
+  layerGap: 76,
+  nodeGap: 26,
+  dummyGap: 10,
+  padding: 48,
+  cornerRadius: 8,
+  channelTrackGap: 10,
+  maxNodesPerLayer: 'auto', // 'auto' | number (0 or Infinity disables folding)
+  subRowGap: 36,
+  foldedColGap: 34,
+  componentGap: 56
+};
+
+const NODE_HEIGHT_BY_KIND = {
+  route: 44,
+  shell: 60,
+  component: 56,
+  visual: 50,
+  service: 52,
+  dynamic: 52,
+  event: 42,
+  emitter: 54,
+  listener: 54,
+  both: 54
+};
+
+const MIN_WIDTH_BY_KIND = {
+  route: 146,
+  shell: 188,
+  component: 172,
+  visual: 146,
+  service: 164,
+  dynamic: 176,
+  event: 152,
+  emitter: 168,
+  listener: 168,
+  both: 168
+};
+
+const MAX_NODE_WIDTH = 272;
+
+function estimateNodeSize(node) {
+  const kind = node.kind || 'component';
+  const label = String(node.label || node.name || node.id || '');
+  const sizeSuffix = node.codeSize > 0
+    ? (node.codeSize < 1024 ? ` · ${node.codeSize} B` : ` · ${(node.codeSize / 1024).toFixed(1)} KB`)
+    : '';
+  const sublabel = `${String(node.sublabel || node.category || '')}${sizeSuffix}`;
+  const badgeCount = Array.isArray(node.badges) ? node.badges.length : (node.isShared ? 1 : 0);
+
+  const titleWidth = Math.ceil(label.length * 7.6) + 52;
+  const subWidth = sublabel ? Math.ceil(sublabel.length * 6.0) + 34 : 0;
+  const badgeBonus = badgeCount > 0 ? Math.min(badgeCount * 24, 56) : 0;
+
+  const minW = MIN_WIDTH_BY_KIND[kind] || 164;
+  const width = typeof node.width === 'number'
+    ? node.width
+    : Math.max(minW, Math.min(MAX_NODE_WIDTH, Math.max(titleWidth + badgeBonus, subWidth)));
+  const height = typeof node.height === 'number'
+    ? node.height
+    : (NODE_HEIGHT_BY_KIND[kind] || 56);
+
+  return { width, height };
+}
+
+/**
+ * Converts a polyline of points into a crisp SVG path with rounded corners.
+ */
+function pointsToRoundedSvgPath(points, radius = 8) {
+  if (!points || points.length === 0) return '';
+  if (points.length === 1) return `M ${r1(points[0].x)} ${r1(points[0].y)}`;
+
+  // Remove consecutive duplicate / collinear points first.
+  const clean = [];
+  for (const pt of points) {
+    const prev = clean[clean.length - 1];
+    if (prev && Math.abs(prev.x - pt.x) < 0.5 && Math.abs(prev.y - pt.y) < 0.5) continue;
+    clean.push({ x: pt.x, y: pt.y });
+  }
+  const simplified = [];
+  for (let i = 0; i < clean.length; i++) {
+    if (i > 0 && i < clean.length - 1) {
+      const a = clean[i - 1];
+      const b = clean[i];
+      const c = clean[i + 1];
+      const collinearX = Math.abs(a.x - b.x) < 0.5 && Math.abs(b.x - c.x) < 0.5;
+      const collinearY = Math.abs(a.y - b.y) < 0.5 && Math.abs(b.y - c.y) < 0.5;
+      if (collinearX || collinearY) continue;
+    }
+    simplified.push(clean[i]);
+  }
+
+  if (simplified.length <= 2 || radius <= 0) {
+    return simplified
+      .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${r1(pt.x)} ${r1(pt.y)}`)
+      .join(' ');
+  }
+
+  const parts = [`M ${r1(simplified[0].x)} ${r1(simplified[0].y)}`];
+  for (let i = 1; i < simplified.length - 1; i++) {
+    const prev = simplified[i - 1];
+    const curr = simplified[i];
+    const next = simplified[i + 1];
+
+    const dx1 = curr.x - prev.x;
+    const dy1 = curr.y - prev.y;
+    const len1 = Math.hypot(dx1, dy1);
+
+    const dx2 = next.x - curr.x;
+    const dy2 = next.y - curr.y;
+    const len2 = Math.hypot(dx2, dy2);
+
+    const cr = Math.min(radius, len1 * 0.45, len2 * 0.45);
+    if (cr < 1) {
+      parts.push(`L ${r1(curr.x)} ${r1(curr.y)}`);
+      continue;
+    }
+
+    const beforeX = curr.x - (dx1 / len1) * cr;
+    const beforeY = curr.y - (dy1 / len1) * cr;
+    const afterX = curr.x + (dx2 / len2) * cr;
+    const afterY = curr.y + (dy2 / len2) * cr;
+
+    parts.push(`L ${r1(beforeX)} ${r1(beforeY)}`);
+    parts.push(`Q ${r1(curr.x)} ${r1(curr.y)} ${r1(afterX)} ${r1(afterY)}`);
+  }
+
+  const last = simplified[simplified.length - 1];
+  parts.push(`L ${r1(last.x)} ${r1(last.y)}`);
+  return parts.join(' ');
+}
+
+function r1(n) {
+  return Math.round(n * 10) / 10;
+}
+
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * Greedy interval track packer: assigns non-overlapping track indices to
+ * horizontal/vertical bus segments spanning [start, end].
+ */
+function assignTracks(segments) {
+  const ordered = [...segments].sort((a, b) => (a.min - b.min) || (a.max - b.max) || a.id.localeCompare(b.id));
+  const tracks = [];
+  const result = new Map();
+  const margin = 12;
+
+  for (const seg of ordered) {
+    let assigned = -1;
+    for (let t = 0; t < tracks.length; t++) {
+      if (tracks[t] + margin <= seg.min) {
+        assigned = t;
+        tracks[t] = seg.max;
+        break;
+      }
+    }
+    if (assigned === -1) {
+      assigned = tracks.length;
+      tracks.push(seg.max);
+    }
+    result.set(seg.id, assigned);
+  }
+
+  return { trackMap: result, trackCount: Math.max(1, tracks.length) };
+}
+
+/**
+ * Splits a graph into weakly connected components (ignoring edge direction)
+ * so isolated routes / disconnected islands never stretch the main diagram horizontally.
+ */
+function splitWeaklyConnectedComponents(nodes, edges) {
+  const adj = new Map();
+  const nodeById = new Map();
+  const groupMembers = new Map();
+  for (const n of nodes) {
+    adj.set(n.id, new Set());
+    nodeById.set(n.id, n);
+    if (n.groupId) {
+      if (!groupMembers.has(n.groupId)) groupMembers.set(n.groupId, []);
+      groupMembers.get(n.groupId).push(n.id);
+    }
+  }
+  for (const e of edges) {
+    if (!adj.has(e.from) || !adj.has(e.to)) continue;
+    adj.get(e.from).add(e.to);
+    adj.get(e.to).add(e.from);
+  }
+  // Keep members of the same compound group together in one component
+  for (const members of groupMembers.values()) {
+    for (let i = 1; i < members.length; i++) {
+      adj.get(members[0]).add(members[i]);
+      adj.get(members[i]).add(members[0]);
+    }
+  }
+
+  const visited = new Set();
+  const components = [];
+
+  for (const n of nodes) {
+    if (visited.has(n.id)) continue;
+    const compNodeIds = new Set();
+    const queue = [n.id];
+    visited.add(n.id);
+    while (queue.length > 0) {
+      const curr = queue.shift();
+      compNodeIds.add(curr);
+      for (const next of adj.get(curr) || []) {
+        if (!visited.has(next)) {
+          visited.add(next);
+          queue.push(next);
+        }
+      }
+    }
+    const compNodes = [...compNodeIds].map((id) => nodeById.get(id)).sort((a, b) => a.id.localeCompare(b.id));
+    const compEdges = edges.filter((e) => compNodeIds.has(e.from) && compNodeIds.has(e.to));
+    components.push({ nodes: compNodes, edges: compEdges });
+  }
+
+  return components;
+}
+
+/**
+ * Translates an entire laid-out block by (dx, dy).
+ */
+function translateBlock(block, dx, dy, cornerRadius) {
+  if (dx === 0 && dy === 0) return block;
+  return {
+    ...block,
+    nodes: block.nodes.map((n) => ({ ...n, x: r1(n.x + dx), y: r1(n.y + dy) })),
+    groups: (block.groups || []).map((g) => ({ ...g, x: r1(g.x + dx), y: r1(g.y + dy) })),
+    edges: block.edges.map((e) => {
+      const pts = (e.points || []).map((pt) => ({ x: r1(pt.x + dx), y: r1(pt.y + dy) }));
+      return {
+        ...e,
+        points: pts,
+        svgPath: pointsToRoundedSvgPath(pts, cornerRadius),
+        labelPos: e.labelPos ? { x: r1(e.labelPos.x + dx), y: r1(e.labelPos.y + dy) } : e.labelPos
+      };
+    })
+  };
+}
+
+/**
+ * Arranges isolated singleton nodes (degree 0) into a tidy compact 2D grid block.
+ */
+function layoutSingletonGrid(singletonNodes, opts) {
+  const sized = singletonNodes
+    .map((raw) => {
+      const sz = estimateNodeSize(raw);
+      return { ...raw, width: sz.width, height: sz.height };
+    })
+    .sort((a, b) => a.id.localeCompare(b.id));
+
+  const cols = Math.min(6, Math.max(1, Math.ceil(Math.sqrt(sized.length * 1.5))));
+  const rows = Math.ceil(sized.length / cols);
+  const colWidths = new Array(cols).fill(0);
+  const rowHeights = new Array(rows).fill(0);
+
+  sized.forEach((n, i) => {
+    const c = i % cols;
+    const r = Math.floor(i / cols);
+    colWidths[c] = Math.max(colWidths[c], n.width);
+    rowHeights[r] = Math.max(rowHeights[r], n.height);
+  });
+
+  const colX = [];
+  let cx = 0;
+  for (let c = 0; c < cols; c++) {
+    colX.push(cx);
+    cx += colWidths[c] + opts.nodeGap;
+  }
+  const rowY = [];
+  let ry = 0;
+  for (let r = 0; r < rows; r++) {
+    rowY.push(ry);
+    ry += rowHeights[r] + opts.nodeGap;
+  }
+
+  const placed = sized.map((n, i) => {
+    const c = i % cols;
+    const r = Math.floor(i / cols);
+    return {
+      ...n,
+      rank: 0,
+      order: i,
+      x: r1(colX[c] + (colWidths[c] - n.width) / 2),
+      y: r1(rowY[r] + (rowHeights[r] - n.height) / 2)
+    };
+  });
+
+  return {
+    width: r1(Math.max(0, cx - opts.nodeGap)),
+    height: r1(Math.max(0, ry - opts.nodeGap)),
+    nodes: placed,
+    edges: [],
+    groups: [],
+    rankCount: 1
+  };
+}
+
+/**
+ * Resolves the maximum nodes per band before folding a wide Sugiyama layer into
+ * aligned sub-rows. Keeps diagrams at a clean, legible aspect ratio (~1.2:1–2.0:1).
+ */
+function resolveMaxNodesPerLayer(realNodeCount, opts) {
+  if (opts.maxNodesPerLayer === 0 || opts.maxNodesPerLayer === Infinity || opts.maxNodesPerLayer === false) {
+    return Infinity;
+  }
+  if (typeof opts.maxNodesPerLayer === 'number' && opts.maxNodesPerLayer > 0) {
+    return opts.maxNodesPerLayer;
+  }
+  // Auto: small views stay unfolded; medium/large graphs cap per-row width cleanly.
+  if (realNodeCount <= 8) return 8;
+  const factor = opts.direction === 'LR' ? 1.05 : 1.15;
+  return Math.max(4, Math.min(6, Math.ceil(Math.sqrt(realNodeCount * factor))));
+}
+
+/**
+ * Computes layered orthogonal layout for a single connected component.
+ * Returns tightly-bounded coordinates starting at (0, 0) (outer padding added by caller).
+ */
+function computeSingleComponentLayout(inputNodes, inputEdges, opts) {
+  const isLR = opts.direction === 'LR';
+  const kindPriority = {
+    route: 0, shell: 1, emitter: 1, component: 2, event: 2,
+    visual: 3, listener: 3, both: 3, service: 4, dynamic: 5
+  };
+
+  const nodeMap = new Map();
+  for (const raw of inputNodes) {
+    const size = estimateNodeSize(raw);
+    nodeMap.set(raw.id, {
+      ...raw,
+      width: size.width,
+      height: size.height,
+      isDummy: false,
+      rank: 0,
+      order: 0,
+      x: 0,
+      y: 0
+    });
+  }
+
+  // Deduplicate edges and drop dangling references
+  const validEdges = [];
+  const selfLoops = [];
+  const seenEdgeKey = new Set();
+  for (let i = 0; i < inputEdges.length; i++) {
+    const e = inputEdges[i];
+    if (!nodeMap.has(e.from) || !nodeMap.has(e.to)) continue;
+    const edgeId = e.id || `${e.from}->${e.to}:${e.kind || 'build'}:${e.label || ''}`;
+    if (seenEdgeKey.has(edgeId)) continue;
+    seenEdgeKey.add(edgeId);
+
+    if (e.from === e.to) {
+      selfLoops.push({ ...e, id: edgeId, isSelfLoop: true, isCycle: true });
+    } else {
+      validEdges.push({ ...e, id: edgeId, isSelfLoop: false, isBackEdge: false });
+    }
+  }
+
+  // Build adjacency for Phase 1 DFS cycle detection
+  const rawOut = new Map();
+  const rawInCount = new Map();
+  for (const id of nodeMap.keys()) {
+    rawOut.set(id, []);
+    rawInCount.set(id, 0);
+  }
+  for (const e of validEdges) {
+    rawOut.get(e.from).push(e);
+    rawInCount.set(e.to, (rawInCount.get(e.to) || 0) + 1);
+  }
+  for (const list of rawOut.values()) {
+    list.sort((a, b) => a.to.localeCompare(b.to) || a.id.localeCompare(b.id));
+  }
+
+  const sortedNodeIds = [...nodeMap.keys()].sort((a, b) => {
+    const na = nodeMap.get(a);
+    const nb = nodeMap.get(b);
+    const inDiff = (rawInCount.get(a) === 0 ? 0 : 1) - (rawInCount.get(b) === 0 ? 0 : 1);
+    if (inDiff !== 0) return inDiff;
+    const kindDiff = (kindPriority[na.kind] ?? 9) - (kindPriority[nb.kind] ?? 9);
+    if (kindDiff !== 0) return kindDiff;
+    return a.localeCompare(b);
+  });
+
+  // Phase 1: Cycle breaking via 3-color DFS
+  const color = new Map();
+  for (const id of sortedNodeIds) color.set(id, 0);
+
+  const dfs = (u) => {
+    color.set(u, 1);
+    for (const edge of rawOut.get(u)) {
+      const state = color.get(edge.to);
+      if (state === 1) {
+        edge.isBackEdge = true;
+        edge.isCycle = true;
+      } else if (state === 0) {
+        dfs(edge.to);
+      }
+    }
+    color.set(u, 2);
+  };
+  for (const id of sortedNodeIds) {
+    if (color.get(id) === 0) dfs(id);
+  }
+
+  const dagEdges = validEdges.filter((e) => !e.isBackEdge);
+  const backEdges = validEdges.filter((e) => e.isBackEdge);
+
+  const dagOut = new Map();
+  const dagIn = new Map();
+  for (const id of sortedNodeIds) {
+    dagOut.set(id, []);
+    dagIn.set(id, []);
+  }
+  for (const e of dagEdges) {
+    dagOut.get(e.from).push(e.to);
+    dagIn.get(e.to).push(e.from);
+  }
+
+  // Phase 2: Longest-path layering (Kahn topological sort)
+  const inDeg = new Map();
+  const queue = [];
+  for (const id of sortedNodeIds) {
+    const deg = dagIn.get(id).length;
+    inDeg.set(id, deg);
+    if (deg === 0) queue.push(id);
+  }
+
+  const topo = [];
+  while (queue.length > 0) {
+    const u = queue.shift();
+    topo.push(u);
+    for (const v of dagOut.get(u)) {
+      const nextDeg = inDeg.get(v) - 1;
+      inDeg.set(v, nextDeg);
+      if (nextDeg === 0) queue.push(v);
+    }
+  }
+  for (const id of sortedNodeIds) {
+    if (!topo.includes(id)) topo.push(id);
+  }
+
+  for (const u of topo) {
+    const node = nodeMap.get(u);
+    const parents = dagIn.get(u);
+    if (parents.length === 0) {
+      node.rank = 0;
+    } else {
+      let maxParent = 0;
+      for (const p of parents) {
+        maxParent = Math.max(maxParent, nodeMap.get(p).rank);
+      }
+      node.rank = maxParent + 1;
+    }
+  }
+
+  // Tighten non-route root nodes closer to their children to minimize long edges
+  for (let i = topo.length - 1; i >= 0; i--) {
+    const u = topo[i];
+    const node = nodeMap.get(u);
+    if (node.kind === 'route') continue;
+    const parents = dagIn.get(u);
+    const children = dagOut.get(u);
+    if (parents.length === 0 && children.length > 0) {
+      let minChildRank = Infinity;
+      for (const c of children) {
+        minChildRank = Math.min(minChildRank, nodeMap.get(c).rank);
+      }
+      if (Number.isFinite(minChildRank) && minChildRank > 1) {
+        node.rank = minChildRank - 1;
+      }
+    }
+  }
+
+  let minRank = Infinity;
+  let maxRank = 0;
+  for (const node of nodeMap.values()) {
+    if (node.rank < minRank) minRank = node.rank;
+    if (node.rank > maxRank) maxRank = node.rank;
+  }
+  if (minRank > 0 && Number.isFinite(minRank)) {
+    for (const node of nodeMap.values()) node.rank -= minRank;
+    maxRank -= minRank;
+  }
+
+  // Phase 3: Insert dummy waypoints for long edges (span > 1)
+  const layoutNodes = new Map(nodeMap);
+  const segEdges = [];
+  const edgeChains = new Map();
+
+  for (const e of dagEdges) {
+    const u = nodeMap.get(e.from);
+    const v = nodeMap.get(e.to);
+    const span = v.rank - u.rank;
+    if (span <= 1) {
+      segEdges.push({ from: e.from, to: e.to, origEdge: e });
+      edgeChains.set(e.id, [e.from, e.to]);
+    } else {
+      const chain = [e.from];
+      let prevId = e.from;
+      for (let r = u.rank + 1; r < v.rank; r++) {
+        const dummyId = `__dummy__${e.id}__r${r}`;
+        layoutNodes.set(dummyId, {
+          id: dummyId,
+          isDummy: true,
+          kind: 'dummy',
+          width: 4,
+          height: 4,
+          rank: r,
+          order: 0,
+          x: 0,
+          y: 0,
+          origEdgeId: e.id
+        });
+        segEdges.push({ from: prevId, to: dummyId, origEdge: e });
+        chain.push(dummyId);
+        prevId = dummyId;
+      }
+      segEdges.push({ from: prevId, to: e.to, origEdge: e });
+      chain.push(e.to);
+      edgeChains.set(e.id, chain);
+    }
+  }
+
+  const layers = Array.from({ length: maxRank + 1 }, () => []);
+  for (const node of layoutNodes.values()) {
+    layers[node.rank].push(node);
+  }
+  for (const layer of layers) {
+    layer.sort((a, b) => {
+      if (a.isDummy !== b.isDummy) return a.isDummy ? 1 : -1;
+      if (a.groupKind === 'category' || b.groupKind === 'category') {
+        const gd = String(a.groupId || '').localeCompare(String(b.groupId || ''));
+        if (gd !== 0) return gd;
+      }
+      const kd = (kindPriority[a.kind] ?? 9) - (kindPriority[b.kind] ?? 9);
+      if (kd !== 0) return kd;
+      return a.id.localeCompare(b.id);
+    });
+    layer.forEach((n, idx) => { n.order = idx; });
+  }
+
+  const segOut = new Map();
+  const segIn = new Map();
+  for (const id of layoutNodes.keys()) {
+    segOut.set(id, []);
+    segIn.set(id, []);
+  }
+  for (const s of segEdges) {
+    segOut.get(s.from).push(s.to);
+    segIn.get(s.to).push(s.from);
+  }
+
+  // Phase 4: Crossing minimization (6 alternating barycenter sweeps + adjacent swap)
+  const countCrossingsBetween = (upperLayer, lowerLayer) => {
+    const edgesBetween = [];
+    for (const u of upperLayer) {
+      for (const vId of segOut.get(u.id)) {
+        const v = layoutNodes.get(vId);
+        if (v && v.rank === u.rank + 1) {
+          edgesBetween.push([u.order, v.order]);
+        }
+      }
+    }
+    let crossings = 0;
+    for (let i = 0; i < edgesBetween.length; i++) {
+      const [u1, v1] = edgesBetween[i];
+      for (let j = i + 1; j < edgesBetween.length; j++) {
+        const [u2, v2] = edgesBetween[j];
+        if ((u1 < u2 && v1 > v2) || (u1 > u2 && v1 < v2)) crossings++;
+      }
+    }
+    return crossings;
+  };
+
+  const reorderLayerByNeighbors = (layerIdx, neighborMap) => {
+    const layer = layers[layerIdx];
+    if (layer.length <= 1) return;
+    const weights = new Map();
+    for (const node of layer) {
+      const neighbors = neighborMap.get(node.id) || [];
+      if (neighbors.length === 0) {
+        weights.set(node.id, node.order);
+      } else {
+        const avg = neighbors.reduce((sum, nid) => sum + (layoutNodes.get(nid)?.order ?? 0), 0) / neighbors.length;
+        weights.set(node.id, avg);
+      }
+    }
+    const hasCatGroups = layer.some((n) => !n.isDummy && n.groupKind === 'category');
+    if (hasCatGroups) {
+      // Keep members of the same category group contiguous while ordering groups by mean barycenter
+      const groupAvg = new Map();
+      const groupCounts = new Map();
+      for (const node of layer) {
+        const gKey = node.isDummy ? '__dummy__' : (node.groupId || '__none__');
+        groupAvg.set(gKey, (groupAvg.get(gKey) || 0) + weights.get(node.id));
+        groupCounts.set(gKey, (groupCounts.get(gKey) || 0) + 1);
+      }
+      for (const [k, sum] of groupAvg) groupAvg.set(k, sum / groupCounts.get(k));
+      layer.sort((a, b) => {
+        if (a.isDummy !== b.isDummy) return a.isDummy ? 1 : -1;
+        const ga = a.isDummy ? '__dummy__' : (a.groupId || '__none__');
+        const gb = b.isDummy ? '__dummy__' : (b.groupId || '__none__');
+        if (ga !== gb) {
+          const gDiff = (groupAvg.get(ga) ?? 0) - (groupAvg.get(gb) ?? 0);
+          if (Math.abs(gDiff) > 1e-6) return gDiff;
+          return ga.localeCompare(gb);
+        }
+        const diff = weights.get(a.id) - weights.get(b.id);
+        if (Math.abs(diff) > 1e-6) return diff;
+        return a.order - b.order;
+      });
+    } else {
+      layer.sort((a, b) => {
+        const diff = weights.get(a.id) - weights.get(b.id);
+        if (Math.abs(diff) > 1e-6) return diff;
+        return a.order - b.order;
+      });
+    }
+    layer.forEach((n, idx) => { n.order = idx; });
+  };
+
+  const refineAdjacentSwaps = (layerIdx) => {
+    const layer = layers[layerIdx];
+    if (layer.length <= 1 || layer.length > 40) return;
+    let improved = true;
+    let guard = 0;
+    while (improved && guard < 4) {
+      improved = false;
+      guard++;
+      for (let i = 0; i < layer.length - 1; i++) {
+        const before =
+          (layerIdx > 0 ? countCrossingsBetween(layers[layerIdx - 1], layer) : 0) +
+          (layerIdx < layers.length - 1 ? countCrossingsBetween(layer, layers[layerIdx + 1]) : 0);
+
+        const tmp = layer[i];
+        layer[i] = layer[i + 1];
+        layer[i + 1] = tmp;
+        layer[i].order = i;
+        layer[i + 1].order = i + 1;
+
+        const after =
+          (layerIdx > 0 ? countCrossingsBetween(layers[layerIdx - 1], layer) : 0) +
+          (layerIdx < layers.length - 1 ? countCrossingsBetween(layer, layers[layerIdx + 1]) : 0);
+
+        if (after < before) {
+          improved = true;
+        } else {
+          layer[i + 1] = layer[i];
+          layer[i] = tmp;
+          layer[i].order = i;
+          layer[i + 1].order = i + 1;
+        }
+      }
+    }
+  };
+
+  for (let sweep = 0; sweep < 6; sweep++) {
+    if (sweep % 2 === 0) {
+      for (let r = 1; r < layers.length; r++) {
+        reorderLayerByNeighbors(r, segIn);
+        refineAdjacentSwaps(r);
+      }
+    } else {
+      for (let r = layers.length - 2; r >= 0; r--) {
+        reorderLayerByNeighbors(r, segOut);
+        refineAdjacentSwaps(r);
+      }
+    }
+  }
+
+  // Phase 5: Coordinate assignment with dense-layer aligned-column sub-row folding
+  // In TD: primary = Y, secondary = X. In LR: primary = X, secondary = Y.
+  const primarySize = (n) => (isLR ? n.width : n.height);
+  const secondarySize = (n) => (isLR ? n.height : n.width);
+  const maxPerLayer = resolveMaxNodesPerLayer(nodeMap.size, opts);
+
+  const layerFoldInfo = layers.map((layer) => {
+    const reals = layer.filter((n) => !n.isDummy);
+    const dummies = layer.filter((n) => n.isDummy);
+    if (reals.length <= maxPerLayer) {
+      return { folded: false, reals, dummies, bandCount: 1, bandOffsets: [0], bandSizes: [layer.reduce((m, n) => Math.max(m, primarySize(n)), 12)] };
+    }
+    const bandCount = Math.ceil(reals.length / maxPerLayer);
+    const perBand = Math.ceil(reals.length / bandCount);
+    const colWidths = new Array(perBand).fill(0);
+    const bandSizes = new Array(bandCount).fill(0);
+
+    reals.forEach((n, idx) => {
+      const col = idx % perBand;
+      const band = Math.floor(idx / perBand);
+      n._foldCol = col;
+      n._foldBand = band;
+      n._foldBandCount = bandCount;
+      colWidths[col] = Math.max(colWidths[col], secondarySize(n));
+      bandSizes[band] = Math.max(bandSizes[band], primarySize(n));
+    });
+
+    const colGap = opts.foldedColGap;
+    const colStarts = [];
+    const colCenters = [];
+    let cCursor = 0;
+    for (let c = 0; c < perBand; c++) {
+      colStarts.push(cCursor);
+      colCenters.push(cCursor + colWidths[c] / 2);
+      cCursor += colWidths[c] + colGap;
+    }
+    const gridSpan = Math.max(0, cCursor - colGap);
+
+    // Inter-column vertical alleys (TD) / horizontal alleys (LR):
+    // alley[0] = left outer margin, alley[c] = gap between col c-1 and col c, alley[perBand] = right outer margin
+    const alleys = [];
+    alleys.push(-colGap * 0.5);
+    for (let c = 1; c < perBand; c++) {
+      alleys.push(colStarts[c] - colGap / 2);
+    }
+    alleys.push(gridSpan + colGap * 0.5);
+
+    const bandOffsets = [];
+    let pOff = 0;
+    for (let b = 0; b < bandCount; b++) {
+      bandOffsets.push(pOff);
+      pOff += bandSizes[b] + (b < bandCount - 1 ? opts.subRowGap : 0);
+    }
+
+    return {
+      folded: true,
+      reals,
+      dummies,
+      bandCount,
+      perBand,
+      colWidths,
+      colStarts,
+      colCenters,
+      alleys,
+      gridSpan,
+      bandSizes,
+      bandOffsets,
+      totalPrimary: pOff
+    };
+  });
+
+  // Initial secondary coordinates per layer
+  for (let r = 0; r < layers.length; r++) {
+    const info = layerFoldInfo[r];
+    if (!info.folded) {
+      let cursor = 0;
+      const layer = layers[r];
+      for (let i = 0; i < layer.length; i++) {
+        const node = layer[i];
+        const sz = secondarySize(node);
+        node._sec = cursor + sz / 2;
+        const nextGap = (node.isDummy || layer[i + 1]?.isDummy) ? opts.dummyGap : opts.nodeGap;
+        cursor += sz + nextGap;
+      }
+    } else {
+      for (const n of info.reals) {
+        n._sec = info.colCenters[n._foldCol];
+      }
+      // Place long-edge bypass dummies cleanly in a compact right bus corridor
+      let dCursor = info.gridSpan + opts.foldedColGap + 8;
+      for (const d of info.dummies) {
+        d._sec = dCursor + secondarySize(d) / 2;
+        dCursor += secondarySize(d) + 8;
+      }
+    }
+  }
+
+  // Median-aligned relaxation for unfolded layers + center-alignment for folded layers
+  const compactLayer = (layer, desiredMap) => {
+    for (let i = 0; i < layer.length; i++) {
+      const node = layer[i];
+      let target = desiredMap.has(node.id) ? desiredMap.get(node.id) : node._sec;
+      if (i > 0) {
+        const prev = layer[i - 1];
+        const gap = (prev.isDummy || node.isDummy) ? opts.dummyGap : opts.nodeGap;
+        const minCenter = prev._sec + secondarySize(prev) / 2 + gap + secondarySize(node) / 2;
+        if (target < minCenter) target = minCenter;
+      }
+      node._sec = target;
+    }
+    for (let i = layer.length - 2; i >= 0; i--) {
+      const node = layer[i];
+      const next = layer[i + 1];
+      const gap = (node.isDummy || next.isDummy) ? opts.dummyGap : opts.nodeGap;
+      const maxCenter = next._sec - secondarySize(next) / 2 - gap - secondarySize(node) / 2;
+      if (desiredMap.has(node.id)) {
+        const desired = desiredMap.get(node.id);
+        if (desired > node._sec && desired <= maxCenter) {
+          node._sec = desired;
+        }
+      }
+      if (node._sec > maxCenter) node._sec = maxCenter;
+    }
+  };
+
+  const shiftFoldedLayer = (info, delta) => {
+    if (!delta || Math.abs(delta) < 0.5) return;
+    for (const n of info.reals) n._sec += delta;
+    for (const d of info.dummies) d._sec += delta;
+    for (let i = 0; i < info.alleys.length; i++) info.alleys[i] += delta;
+    for (let i = 0; i < info.colStarts.length; i++) info.colStarts[i] += delta;
+    for (let i = 0; i < info.colCenters.length; i++) info.colCenters[i] += delta;
+  };
+
+  for (let pass = 0; pass < 4; pass++) {
+    for (let r = 1; r < layers.length; r++) {
+      const info = layerFoldInfo[r];
+      if (!info.folded) {
+        const desired = new Map();
+        for (const node of layers[r]) {
+          const parents = segIn.get(node.id) || [];
+          const vals = parents
+            .map((pid) => layoutNodes.get(pid))
+            .filter((p) => p && (!p.isDummy || node.isDummy) && typeof p._sec === 'number')
+            .map((p) => p._sec);
+          const fallbackVals = vals.length ? vals : parents.map((pid) => layoutNodes.get(pid)?._sec).filter((v) => typeof v === 'number');
+          const med = median(fallbackVals);
+          if (med !== null) desired.set(node.id, med);
+        }
+        compactLayer(layers[r], desired);
+      } else {
+        const parentVals = [];
+        for (const node of info.reals) {
+          for (const pid of segIn.get(node.id) || []) {
+            const p = layoutNodes.get(pid);
+            if (p && typeof p._sec === 'number') parentVals.push(p._sec);
+          }
+        }
+        const med = median(parentVals);
+        if (med !== null && info.colStarts.length > 0) {
+          const curCenter = info.colStarts[0] + info.gridSpan / 2;
+          shiftFoldedLayer(info, med - curCenter);
+        }
+      }
+    }
+    for (let r = layers.length - 2; r >= 0; r--) {
+      const info = layerFoldInfo[r];
+      if (!info.folded) {
+        const desired = new Map();
+        for (const node of layers[r]) {
+          const children = segOut.get(node.id) || [];
+          const vals = children.map((cid) => layoutNodes.get(cid)?._sec).filter((v) => typeof v === 'number');
+          const med = median(vals);
+          if (med !== null) desired.set(node.id, med);
+        }
+        compactLayer(layers[r], desired);
+      }
+    }
+  }
+
+  // Normalize secondary coordinates to start near 0 (leaving room for left alley if folded)
+  let minSecAll = Infinity;
+  for (const node of layoutNodes.values()) {
+    minSecAll = Math.min(minSecAll, node._sec - secondarySize(node) / 2);
+  }
+  for (const info of layerFoldInfo) {
+    if (info.folded && info.alleys.length > 0) {
+      minSecAll = Math.min(minSecAll, info.alleys[0]);
+    }
+  }
+  const secShift = -minSecAll;
+  if (secShift !== 0 && Number.isFinite(secShift)) {
+    for (const node of layoutNodes.values()) node._sec += secShift;
+    for (const info of layerFoldInfo) {
+      if (info.folded) {
+        for (let i = 0; i < info.alleys.length; i++) info.alleys[i] += secShift;
+        for (let i = 0; i < info.colStarts.length; i++) info.colStarts[i] += secShift;
+        for (let i = 0; i < info.colCenters.length; i++) info.colCenters[i] += secShift;
+      }
+    }
+  }
+
+  // Pre-compute track counts per inter-layer gap
+  const gapTrackCounts = new Array(Math.max(0, layers.length - 1)).fill(1);
+  const gapTrackAssignments = new Array(Math.max(0, layers.length - 1)).fill(null);
+  for (let r = 0; r < layers.length - 1; r++) {
+    const segs = [];
+    for (let i = 0; i < segEdges.length; i++) {
+      const s = segEdges[i];
+      const u = layoutNodes.get(s.from);
+      const v = layoutNodes.get(s.to);
+      if (u.rank === r && v.rank === r + 1) {
+        const min = Math.min(u._sec, v._sec);
+        const max = Math.max(u._sec, v._sec);
+        segs.push({ id: `${r}:${i}`, min, max, segIndex: i });
+      }
+    }
+    const { trackMap, trackCount } = assignTracks(segs);
+    gapTrackCounts[r] = trackCount;
+    gapTrackAssignments[r] = trackMap;
+  }
+
+  // Compute primary coordinate for each rank (accounting for folded layer totalPrimary)
+  const rankThickness = layerFoldInfo.map((info) =>
+    info.folded ? info.totalPrimary : info.bandSizes[0]
+  );
+  const rankPrimaryStart = [];
+  let pCursor = 0;
+  for (let r = 0; r < layers.length; r++) {
+    rankPrimaryStart.push(pCursor);
+    const tracks = gapTrackCounts[r] || 1;
+    const dynamicGap = Math.max(opts.layerGap, 34 + Math.min(tracks, 12) * opts.channelTrackGap);
+    pCursor += rankThickness[r] + (r < layers.length - 1 ? dynamicGap : 0);
+  }
+
+  // Project canonical coordinates to (x, y)
+  for (const node of layoutNodes.values()) {
+    const info = layerFoldInfo[node.rank];
+    let pPos;
+    if (info.folded && !node.isDummy) {
+      const band = node._foldBand || 0;
+      const bandStart = rankPrimaryStart[node.rank] + info.bandOffsets[band];
+      const bandCenter = bandStart + info.bandSizes[band] / 2;
+      pPos = bandCenter - primarySize(node) / 2;
+    } else {
+      const pStart = rankPrimaryStart[node.rank];
+      const pCenter = pStart + rankThickness[node.rank] / 2;
+      pPos = pCenter - primarySize(node) / 2;
+    }
+    const sPos = node._sec - secondarySize(node) / 2;
+    if (isLR) {
+      node.x = r1(pPos);
+      node.y = r1(sPos);
+    } else {
+      node.x = r1(sPos);
+      node.y = r1(pPos);
+    }
+  }
+
+  // Phase 6: Port distribution on node borders + collision-free orthogonal routing
+  const outPortIndex = new Map();
+  const inPortIndex = new Map();
+  const outByNode = new Map();
+  const inByNode = new Map();
+
+  for (const s of segEdges) {
+    if (!outByNode.has(s.from)) outByNode.set(s.from, []);
+    outByNode.get(s.from).push(s);
+    if (!inByNode.has(s.to)) inByNode.set(s.to, []);
+    inByNode.get(s.to).push(s);
+  }
+
+  for (const list of outByNode.values()) {
+    list.sort((a, b) => (layoutNodes.get(a.to)._sec - layoutNodes.get(b.to)._sec) || a.origEdge.id.localeCompare(b.origEdge.id));
+    list.forEach((s, idx) => outPortIndex.set(`${s.from}->${s.to}:${s.origEdge.id}`, { index: idx, total: list.length }));
+  }
+  for (const list of inByNode.values()) {
+    list.sort((a, b) => (layoutNodes.get(a.from)._sec - layoutNodes.get(b.from)._sec) || a.origEdge.id.localeCompare(b.origEdge.id));
+    list.forEach((s, idx) => inPortIndex.set(`${s.from}->${s.to}:${s.origEdge.id}`, { index: idx, total: list.length }));
+  }
+
+  const getPortCoord = (node, side, portInfo) => {
+    if (node.isDummy) {
+      return { x: node.x + node.width / 2, y: node.y + node.height / 2 };
+    }
+    const { index = 0, total = 1 } = portInfo || {};
+    const frac = total <= 1 ? 0.5 : 0.18 + (0.64 * index) / (total - 1);
+    if (isLR) {
+      const y = node.y + node.height * frac;
+      const x = side === 'out' ? node.x + node.width : node.x;
+      return { x: r1(x), y: r1(y) };
+    }
+    const x = node.x + node.width * frac;
+    const y = side === 'out' ? node.y + node.height : node.y;
+    return { x: r1(x), y: r1(y) };
+  };
+
+  // Helper to convert canonical (primary, secondary) to (x, y)
+  const toXY = (p, s) => (isLR ? { x: r1(p), y: r1(s) } : { x: r1(s), y: r1(p) });
+
+  // Choose the empty alley adjacent to `node`'s column closest to `peerSec`
+  const pickAlley = (info, col, peerSec, slotIndex = 0) => {
+    const leftAlley = info.alleys[col];
+    const rightAlley = info.alleys[col + 1];
+    const base = Math.abs(peerSec - leftAlley) <= Math.abs(peerSec - rightAlley) ? leftAlley : rightAlley;
+    // Slight deterministic micro-offset so multiple edges using the same alley stay distinguishable
+    const jitter = ((slotIndex % 5) - 2) * 3;
+    return r1(base + jitter);
+  };
+
+  const segIndexMap = new Map();
+  segEdges.forEach((s, i) => segIndexMap.set(`${s.from}->${s.to}:${s.origEdge.id}`, i));
+
+  // Track slot usage inside alleys & sub-row gutters to minimize collinear overlap
+  const alleyUseCount = new Map();
+  const nextAlleySlot = (key) => {
+    const c = alleyUseCount.get(key) || 0;
+    alleyUseCount.set(key, c + 1);
+    return c;
+  };
+
+  const routedEdges = [];
+  for (const e of dagEdges) {
+    const chain = edgeChains.get(e.id) || [e.from, e.to];
+    const points = [];
+
+    for (let c = 0; c < chain.length - 1; c++) {
+      const u = layoutNodes.get(chain[c]);
+      const v = layoutNodes.get(chain[c + 1]);
+      const segKey = `${u.id}->${v.id}:${e.id}`;
+      const startPt = getPortCoord(u, 'out', outPortIndex.get(segKey));
+      const endPt = getPortCoord(v, 'in', inPortIndex.get(segKey));
+
+      if (c === 0) points.push(startPt);
+
+      const r = u.rank;
+      const segIdx = segIndexMap.get(segKey);
+      const trackMap = gapTrackAssignments[r];
+      const track = trackMap?.get(`${r}:${segIdx}`) ?? 0;
+      const trackCount = gapTrackCounts[r] || 1;
+
+      const gapStart = rankPrimaryStart[r] + rankThickness[r];
+      const gapEnd = rankPrimaryStart[r + 1];
+      const gapSpan = Math.max(24, gapEnd - gapStart);
+      const usableSpan = Math.max(10, gapSpan - 24);
+      const trackOffset = trackCount <= 1
+        ? gapSpan / 2
+        : 12 + (usableSpan * track) / (trackCount - 1);
+      const channelCoord = r1(gapStart + trackOffset);
+
+      const uInfo = layerFoldInfo[u.rank];
+      const vInfo = layerFoldInfo[v.rank];
+      const uNeedsAlleyOut = uInfo.folded && !u.isDummy && (u._foldBand || 0) < uInfo.bandCount - 1;
+      const vNeedsAlleyIn = vInfo.folded && !v.isDummy && (v._foldBand || 0) > 0;
+
+      const startSec = isLR ? startPt.y : startPt.x;
+      const endSec = isLR ? endPt.y : endPt.x;
+
+      let leaveSec = startSec;
+      if (uNeedsAlleyOut) {
+        const b = u._foldBand;
+        const slot = nextAlleySlot(`out:${u.rank}:${b}:${u._foldCol}`);
+        const gutterP = r1(rankPrimaryStart[u.rank] + infoBandEnd(uInfo, b) + 12 + ((slot % 3) * 5));
+        const alleyS = pickAlley(uInfo, u._foldCol, endSec, slot);
+        points.push(toXY(gutterP, startSec));
+        points.push(toXY(gutterP, alleyS));
+        leaveSec = alleyS;
+      }
+
+      if (vNeedsAlleyIn) {
+        const b = v._foldBand;
+        const slot = nextAlleySlot(`in:${v.rank}:${b}:${v._foldCol}`);
+        const alleyS = pickAlley(vInfo, v._foldCol, leaveSec, slot);
+        const gutterP = r1(rankPrimaryStart[v.rank] + vInfo.bandOffsets[b] - opts.subRowGap + 12 + ((slot % 3) * 5));
+        points.push(toXY(channelCoord, leaveSec));
+        points.push(toXY(channelCoord, alleyS));
+        points.push(toXY(gutterP, alleyS));
+        points.push(toXY(gutterP, endSec));
+      } else {
+        if (Math.abs(leaveSec - endSec) > 1.5 || uNeedsAlleyOut) {
+          points.push(toXY(channelCoord, leaveSec));
+          points.push(toXY(channelCoord, endSec));
+        }
+      }
+
+      points.push(endPt);
+    }
+
+    const midIdx = Math.floor(points.length / 2);
+    const labelPt = points.length >= 2
+      ? {
+          x: r1((points[Math.max(0, midIdx - 1)].x + points[midIdx].x) / 2),
+          y: r1((points[Math.max(0, midIdx - 1)].y + points[midIdx].y) / 2)
+        }
+      : points[0] || { x: 0, y: 0 };
+
+    routedEdges.push({
+      ...e,
+      points,
+      svgPath: pointsToRoundedSvgPath(points, opts.cornerRadius),
+      labelPos: labelPt
+    });
+  }
+
+  // Real-node list computed before edge label placement so labels avoid colliding with cards
+  const realNodes = [];
+  let maxX = 0;
+  let maxY = 0;
+  for (const node of layoutNodes.values()) {
+    if (node.isDummy) continue;
+    realNodes.push(node);
+    maxX = Math.max(maxX, node.x + node.width);
+    maxY = Math.max(maxY, node.y + node.height);
+  }
+
+  const placedLabelRects = [];
+  const rectsOverlap = (a, b) => (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y);
+  const pickFreeLabelPos = (points, labelText) => {
+    if (!points || points.length < 2) return points?.[0] || { x: 0, y: 0 };
+    const estW = Math.max(44, Math.min(156, String(labelText || '').length * 6.4 + 18));
+    const estH = 22;
+
+    // Collect candidate points: prefer horizontal channel segments, then longer vertical segments
+    const candidates = [];
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i];
+      const b = points[i + 1];
+      const dx = Math.abs(b.x - a.x);
+      const dy = Math.abs(b.y - a.y);
+      const len = Math.hypot(dx, dy);
+      if (len < 16) continue;
+      const isHoriz = dy < 1.5;
+      const basePriority = isHoriz ? 0 : 1;
+      for (const t of [0.5, 0.32, 0.68]) {
+        const px = r1(a.x + (b.x - a.x) * t);
+        const py = r1(a.y + (b.y - a.y) * t);
+        const rect = { x: px - estW / 2 - 4, y: py - estH / 2 - 4, w: estW + 8, h: estH + 8 };
+        let nodeHits = 0;
+        for (const n of realNodes) {
+          if (rectsOverlap(rect, { x: n.x - 4, y: n.y - 4, w: n.width + 8, h: n.height + 8 })) {
+            nodeHits++;
+          }
+        }
+        let labelHits = 0;
+        for (const prev of placedLabelRects) {
+          if (rectsOverlap(rect, prev)) labelHits++;
+        }
+        const score = nodeHits * 1000 + labelHits * 200 + basePriority * 20 - Math.min(len, 180) * 0.05;
+        candidates.push({ x: px, y: py, rect, score });
+      }
+    }
+
+    if (!candidates.length) {
+      const midIdx = Math.floor(points.length / 2);
+      return {
+        x: r1((points[Math.max(0, midIdx - 1)].x + points[midIdx].x) / 2),
+        y: r1((points[Math.max(0, midIdx - 1)].y + points[midIdx].y) / 2)
+      };
+    }
+
+    candidates.sort((a, b) => a.score - b.score);
+    const best = candidates[0];
+    if (labelText) placedLabelRects.push(best.rect);
+    return { x: best.x, y: best.y };
+  };
+
+  for (const e of routedEdges) {
+    if (e.label || e.isCycle) {
+      e.labelPos = pickFreeLabelPos(e.points, e.isCycle ? 'cycle' : e.label);
+    }
+  }
+
+  // Route cycle back-edges via clean outer return rails
+  backEdges.forEach((e, idx) => {
+    const u = nodeMap.get(e.from);
+    const v = nodeMap.get(e.to);
+    const railOffset = 28 + idx * 18;
+    let points;
+    if (isLR) {
+      const start = { x: r1(u.x + u.width / 2), y: r1(u.y) };
+      const end = { x: r1(v.x + v.width / 2), y: r1(v.y) };
+      const topRail = r1(Math.min(u.y, v.y) - railOffset);
+      points = [start, { x: start.x, y: topRail }, { x: end.x, y: topRail }, end];
+    } else {
+      const start = { x: r1(u.x + u.width), y: r1(u.y + u.height / 2) };
+      const end = { x: r1(v.x + v.width), y: r1(v.y + v.height / 2) };
+      const rightRail = r1(Math.max(u.x + u.width, v.x + v.width) + railOffset);
+      points = [start, { x: rightRail, y: start.y }, { x: rightRail, y: end.y }, end];
+      maxX = Math.max(maxX, rightRail);
+    }
+    routedEdges.push({
+      ...e,
+      isCycle: true,
+      points,
+      svgPath: pointsToRoundedSvgPath(points, opts.cornerRadius),
+      labelPos: {
+        x: r1((points[1].x + points[2].x) / 2),
+        y: r1((points[1].y + points[2].y) / 2)
+      }
+    });
+  });
+
+  // Route self-loops cleanly on the right edge of the node
+  for (const e of selfLoops) {
+    const u = nodeMap.get(e.from);
+    const loopW = 28;
+    const points = [
+      { x: r1(u.x + u.width), y: r1(u.y + u.height * 0.3) },
+      { x: r1(u.x + u.width + loopW), y: r1(u.y + u.height * 0.3) },
+      { x: r1(u.x + u.width + loopW), y: r1(u.y + u.height * 0.72) },
+      { x: r1(u.x + u.width), y: r1(u.y + u.height * 0.72) }
+    ];
+    maxX = Math.max(maxX, u.x + u.width + loopW);
+    routedEdges.push({
+      ...e,
+      isCycle: true,
+      points,
+      svgPath: pointsToRoundedSvgPath(points, opts.cornerRadius),
+      labelPos: { x: r1(u.x + u.width + loopW + 6), y: r1(u.y + u.height * 0.5) }
+    });
+  }
+
+  // Phase 7: Optional compound group hulls (shell lazy groups or C4 category hulls)
+  // For category groups, bucket by (groupId, rank) so a hull never swallows unrelated nodes across distant layers.
+  const groupBuckets = new Map();
+  for (const node of realNodes) {
+    if (!node.groupId) continue;
+    const bucketKey = node.groupKind === 'category'
+      ? `${node.groupId}::r${node.rank}`
+      : node.groupId;
+    if (!groupBuckets.has(bucketKey)) {
+      groupBuckets.set(bucketKey, {
+        id: bucketKey,
+        label: node.groupLabel || node.groupId,
+        kind: node.groupKind || 'group',
+        nodes: []
+      });
+    }
+    groupBuckets.get(bucketKey).nodes.push(node);
+  }
+
+  const groups = [];
+  for (const bucket of groupBuckets.values()) {
+    if (bucket.nodes.length < 2) continue;
+    let gx1 = Infinity, gy1 = Infinity, gx2 = -Infinity, gy2 = -Infinity;
+    for (const n of bucket.nodes) {
+      gx1 = Math.min(gx1, n.x);
+      gy1 = Math.min(gy1, n.y);
+      gx2 = Math.max(gx2, n.x + n.width);
+      gy2 = Math.max(gy2, n.y + n.height);
+    }
+    // Safety check: for category hulls, skip if an unrelated node sits inside the rectangle
+    if (bucket.kind === 'category') {
+      const memberSet = new Set(bucket.nodes.map((n) => n.id));
+      const intruded = realNodes.some((other) => (
+        !memberSet.has(other.id)
+        && other.x < gx2 && other.x + other.width > gx1
+        && other.y < gy2 && other.y + other.height > gy1
+      ));
+      if (intruded) continue;
+    }
+    const padX = 16;
+    const padTop = 30;
+    const padBottom = 14;
+    groups.push({
+      id: bucket.id,
+      label: bucket.label,
+      kind: bucket.kind,
+      x: r1(gx1 - padX),
+      y: r1(gy1 - padTop),
+      width: r1((gx2 - gx1) + padX * 2),
+      height: r1((gy2 - gy1) + padTop + padBottom)
+    });
+    maxX = Math.max(maxX, gx2 + padX);
+    maxY = Math.max(maxY, gy2 + padBottom);
+  }
+
+  // Normalize component block so its minX = 0 and minY = 0
+  let minCanvasX = Infinity;
+  let minCanvasY = Infinity;
+  for (const n of realNodes) {
+    minCanvasX = Math.min(minCanvasX, n.x);
+    minCanvasY = Math.min(minCanvasY, n.y);
+    maxX = Math.max(maxX, n.x + n.width);
+    maxY = Math.max(maxY, n.y + n.height);
+  }
+  for (const g of groups) {
+    minCanvasX = Math.min(minCanvasX, g.x);
+    minCanvasY = Math.min(minCanvasY, g.y);
+    maxX = Math.max(maxX, g.x + g.width);
+    maxY = Math.max(maxY, g.y + g.height);
+  }
+  for (const e of routedEdges) {
+    for (const pt of e.points) {
+      minCanvasX = Math.min(minCanvasX, pt.x);
+      minCanvasY = Math.min(minCanvasY, pt.y);
+      maxX = Math.max(maxX, pt.x);
+      maxY = Math.max(maxY, pt.y);
+    }
+  }
+
+  const shiftX = Number.isFinite(minCanvasX) ? r1(-minCanvasX) : 0;
+  const shiftY = Number.isFinite(minCanvasY) ? r1(-minCanvasY) : 0;
+  const cleanNodes = realNodes.map((n) => {
+    const { _sec, _foldCol, _foldBand, _foldBandCount, isDummy, ...rest } = n;
+    return { ...rest, x: r1(rest.x + shiftX), y: r1(rest.y + shiftY) };
+  });
+  const cleanGroups = groups.map((g) => ({ ...g, x: r1(g.x + shiftX), y: r1(g.y + shiftY) }));
+  const cleanEdges = routedEdges.map((e) => {
+    const pts = e.points.map((pt) => ({ x: r1(pt.x + shiftX), y: r1(pt.y + shiftY) }));
+    return {
+      ...e,
+      points: pts,
+      svgPath: pointsToRoundedSvgPath(pts, opts.cornerRadius),
+      labelPos: { x: r1(e.labelPos.x + shiftX), y: r1(e.labelPos.y + shiftY) }
+    };
+  });
+
+  return {
+    width: r1(maxX + shiftX),
+    height: r1(maxY + shiftY),
+    nodes: cleanNodes,
+    edges: cleanEdges,
+    groups: cleanGroups,
+    rankCount: layers.length
+  };
+}
+
+function infoBandEnd(info, bandIdx) {
+  return info.bandOffsets[bandIdx] + info.bandSizes[bandIdx];
+}
+
+/**
+ * Computes layered orthogonal layout for a directed component or event graph.
+ * Automatically decomposes disconnected components into a readable 2D shelf
+ * and folds overly wide layers into aligned sub-rows with collision-free alleys.
+ *
+ * @param {{ nodes: Array<object>, edges: Array<object> }} graph
+ * @param {object} [userOptions]
+ */
+function computeLayout(graph, userOptions = {}) {
+  const opts = { ...DEFAULT_OPTIONS, ...userOptions };
+  const inputNodes = Array.isArray(graph?.nodes) ? graph.nodes : [];
+  const inputEdges = Array.isArray(graph?.edges) ? graph.edges : [];
+
+  if (inputNodes.length === 0) {
+    return {
+      width: opts.padding * 2,
+      height: opts.padding * 2,
+      direction: opts.direction,
+      nodes: [],
+      edges: [],
+      groups: [],
+      rankCount: 0
+    };
+  }
+
+  const wccs = splitWeaklyConnectedComponents(inputNodes, inputEdges);
+
+  // Fast path: single connected component
+  if (wccs.length === 1) {
+    const single = computeSingleComponentLayout(wccs[0].nodes, wccs[0].edges, opts);
+    const shifted = translateBlock(single, opts.padding, opts.padding, opts.cornerRadius);
+    return {
+      width: r1(single.width + opts.padding * 2),
+      height: r1(single.height + opts.padding * 2),
+      direction: opts.direction,
+      nodes: shifted.nodes,
+      edges: shifted.edges,
+      groups: shifted.groups,
+      rankCount: single.rankCount
+    };
+  }
+
+  // Separate multi-node components from isolated singletons
+  const multiComps = [];
+  const singletons = [];
+  for (const comp of wccs) {
+    if (comp.nodes.length === 1 && comp.edges.length === 0) {
+      singletons.push(comp.nodes[0]);
+    } else {
+      multiComps.push(comp);
+    }
+  }
+
+  // Lay out multi-node components largest-first
+  multiComps.sort((a, b) => (b.nodes.length - a.nodes.length) || a.nodes[0].id.localeCompare(b.nodes[0].id));
+  const blocks = multiComps.map((comp) => computeSingleComponentLayout(comp.nodes, comp.edges, opts));
+
+  if (singletons.length > 0) {
+    blocks.push(layoutSingletonGrid(singletons, opts));
+  }
+
+  // 2D shelf packing targeting a comfortable aspect ratio (never ultra-wide)
+  const mainWidth = blocks[0]?.width || 800;
+  const maxShelfWidth = Math.max(mainWidth, 1480);
+  const gap = opts.componentGap;
+
+  let cursorX = opts.padding;
+  let cursorY = opts.padding;
+  let shelfHeight = 0;
+  let totalMaxX = opts.padding;
+  let totalMaxY = opts.padding;
+  let maxRankCount = 0;
+
+  const allNodes = [];
+  const allEdges = [];
+  const allGroups = [];
+
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    // Wrap to a new shelf below if placing beside would exceed target width
+    if (cursorX > opts.padding && (cursorX + b.width - opts.padding) > maxShelfWidth) {
+      cursorX = opts.padding;
+      cursorY += shelfHeight + gap;
+      shelfHeight = 0;
+    }
+
+    const placed = translateBlock(b, cursorX, cursorY, opts.cornerRadius);
+    allNodes.push(...placed.nodes);
+    allEdges.push(...placed.edges);
+    allGroups.push(...placed.groups);
+
+    totalMaxX = Math.max(totalMaxX, cursorX + b.width);
+    totalMaxY = Math.max(totalMaxY, cursorY + b.height);
+    shelfHeight = Math.max(shelfHeight, b.height);
+    maxRankCount = Math.max(maxRankCount, b.rankCount || 1);
+
+    cursorX += b.width + gap;
+  }
+
+  return {
+    width: r1(totalMaxX + opts.padding),
+    height: r1(totalMaxY + opts.padding),
+    direction: opts.direction,
+    nodes: allNodes,
+    edges: allEdges,
+    groups: allGroups,
+    rankCount: maxRankCount
+  };
+}
+
+
+  /**
+ * Zero-dependency diagram exporters (Draw.io XML, Excalidraw v2 JSON,
+ * Standalone Publication SVG, and D2 declarative syntax).
+ *
+ * Pure ESM with no Node.js built-in imports so the exact same exporters run
+ * in Node CLI (`slice diagram --format drawio|excalidraw|svg|d2 --preset ...`)
+ * AND inline inside the standalone offline HTML viewers.
+ */
+
+function escapeXml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function hashInt(str) {
+  let h = 2166136261;
+  const s = String(str ?? '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h >>> 0) || 1;
+}
+
+function nodeColorsFor(preset, kind) {
+  const c = preset.colors;
+  return c[kind] || c.component || { fill: c.surface, stroke: c.border, text: c.text };
+}
+
+function edgeColorFor(preset, edge) {
+  const c = preset.colors;
+  if (edge.isCycle) return c.cycle;
+  if (edge.kind === 'route') return c.route.stroke;
+  if (edge.kind === 'lazy-route' || edge.kind === 'emit') return c.shell.stroke;
+  if (edge.kind === 'service' || edge.kind === 'listen') return c.service.stroke;
+  if (edge.kind === 'dynamic') return c.dynamic.stroke;
+  return c.edge;
+}
+
+function isDashedEdge(edge) {
+  return Boolean(
+    edge.isCycle ||
+    edge.kind === 'lazy-route' ||
+    edge.kind === 'service' ||
+    edge.kind === 'listen' ||
+    edge.kind === 'dynamic'
+  );
+}
+
+function formatKbShort(bytes) {
+  if (!bytes || bytes <= 0) return '';
+  if (bytes < 1024) return `${bytes} B`;
+  return `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+/**
+ * Computes bundle-weight heatmap tier & colors from a component's codeSize (bytes).
+ * Tiers: <5 KB (cool), 5-15 KB (moderate), 15-40 KB (warm), >=40 KB (heavy).
+ */
+function heatmapColorsFor(codeSize, isDark = true) {
+  const bytes = Number(codeSize) || 0;
+  if (bytes <= 0) return null;
+  if (bytes >= 40 * 1024) {
+    return isDark
+      ? { tier: 'heavy', label: '>=40 KB', fill: '#3b1518', stroke: '#f87171', text: '#fecaca', badgeBg: '#991b1b', badgeText: '#fef2f2' }
+      : { tier: 'heavy', label: '>=40 KB', fill: '#fee2e2', stroke: '#dc2626', text: '#7f1d1d', badgeBg: '#dc2626', badgeText: '#ffffff' };
+  }
+  if (bytes >= 15 * 1024) {
+    return isDark
+      ? { tier: 'warm', label: '15–40 KB', fill: '#33220d', stroke: '#fbbf24', text: '#fde68a', badgeBg: '#92400e', badgeText: '#fef3c7' }
+      : { tier: 'warm', label: '15–40 KB', fill: '#fef3c7', stroke: '#d97706', text: '#78350f', badgeBg: '#d97706', badgeText: '#ffffff' };
+  }
+  if (bytes >= 5 * 1024) {
+    return isDark
+      ? { tier: 'medium', label: '5–15 KB', fill: '#0e2938', stroke: '#38bdf8', text: '#e0f2fe', badgeBg: '#0369a1', badgeText: '#f0f9ff' }
+      : { tier: 'medium', label: '5–15 KB', fill: '#e0f2fe', stroke: '#0284c7', text: '#0c4a6e', badgeBg: '#0284c7', badgeText: '#ffffff' };
+  }
+  return isDark
+    ? { tier: 'light', label: '<5 KB', fill: '#0c2620', stroke: '#34d399', text: '#d1fae5', badgeBg: '#065f46', badgeText: '#ecfdf5' }
+    : { tier: 'light', label: '<5 KB', fill: '#dcfce7', stroke: '#16a34a', text: '#14532d', badgeBg: '#16a34a', badgeText: '#ffffff' };
+}
+
+function truncateLabel(text, maxChars) {
+  const s = String(text ?? '');
+  return s.length > maxChars ? `${s.slice(0, Math.max(1, maxChars - 1))}…` : s;
+}
+
+/**
+ * Theme-aware preset resolver (zero imports so it works identically in Node CLI
+ * and when inlined into the standalone browser viewers).
+ */
+function resolvePresetForExport(preset, theme, allPresets = null) {
+  if (!preset) return preset;
+  const targetTheme = theme === 'light' ? 'light' : (theme === 'dark' ? 'dark' : preset.theme);
+  if (preset.theme === targetTheme) return preset;
+
+  const lightPalette = allPresets?.['slice-minimal']?.colors || {
+    bg: '#f6fafc',
+    gridMinor: 'rgba(14, 116, 144, 0.065)',
+    gridMajor: 'rgba(14, 116, 144, 0.13)',
+    surface: '#ffffff',
+    surfaceRaised: '#ebf3f7',
+    border: '#c8dce6',
+    text: '#0f212d',
+    textMuted: '#4a6577',
+    edge: '#8da9ba',
+    route: { fill: '#e3f4f9', stroke: '#0e7490', text: '#0e7490' },
+    shell: { fill: '#edf7fc', stroke: '#0284c7', text: '#0f212d', dashed: true },
+    component: { fill: '#ffffff', stroke: '#0e7490', text: '#0f212d' },
+    visual: { fill: '#f3f7fa', stroke: '#9ab4c4', text: '#2c4454' },
+    service: { fill: '#e8f7f4', stroke: '#0f766e', text: '#0f212d', double: true },
+    dynamic: { fill: '#fef7e6', stroke: '#d97706', text: '#92400e', dashed: true },
+    event: { fill: '#e3f4f9', stroke: '#0e7490', text: '#0e7490' },
+    emitter: { fill: '#edf7fc', stroke: '#0284c7', text: '#0f212d' },
+    listener: { fill: '#e8f7f4', stroke: '#0f766e', text: '#0f212d' },
+    both: { fill: '#f3f7fa', stroke: '#5c7a8c', text: '#0f212d' },
+    cycle: '#dc2626'
+  };
+
+  const darkPalette = allPresets?.['slice-engineering']?.colors || {
+    bg: '#09141b',
+    gridMinor: 'rgba(56, 198, 244, 0.06)',
+    gridMajor: 'rgba(56, 198, 244, 0.12)',
+    surface: '#10202b',
+    surfaceRaised: '#182d3c',
+    border: '#244054',
+    text: '#ecf5f9',
+    textMuted: '#8ba8ba',
+    edge: '#4b6c82',
+    route: { fill: '#0d2736', stroke: '#38c6f4', text: '#38c6f4' },
+    shell: { fill: '#112a3a', stroke: '#22a6d4', text: '#ecf5f9', dashed: false },
+    component: { fill: '#10202b', stroke: '#22a6d4', text: '#ecf5f9' },
+    visual: { fill: '#0d1b24', stroke: '#6e94aa', text: '#cfe2ed' },
+    service: { fill: '#0c2627', stroke: '#14b8a6', text: '#ecf5f9', double: false },
+    dynamic: { fill: '#261e0f', stroke: '#f59e0b', text: '#fcd34d', dashed: true },
+    event: { fill: '#0d2736', stroke: '#38c6f4', text: '#38c6f4' },
+    emitter: { fill: '#112a3a', stroke: '#22a6d4', text: '#ecf5f9' },
+    listener: { fill: '#0c2627', stroke: '#14b8a6', text: '#ecf5f9' },
+    both: { fill: '#0d1b24', stroke: '#6e94aa', text: '#ecf5f9' },
+    cycle: '#ef4444'
+  };
+
+  if (preset.id === 'slice-engineering' && targetTheme === 'light') {
+    return {
+      ...preset,
+      theme: 'light',
+      colors: {
+        ...lightPalette,
+        gridMinor: 'rgba(14, 116, 144, 0.065)',
+        gridMajor: 'rgba(14, 116, 144, 0.13)',
+        shell: { ...lightPalette.shell, dashed: true },
+        service: { ...lightPalette.service, double: true }
+      }
+    };
+  }
+  if (preset.id === 'slice-minimal' && targetTheme === 'dark') {
+    return {
+      ...preset,
+      theme: 'dark',
+      colors: {
+        ...darkPalette,
+        gridMinor: 'transparent',
+        gridMajor: 'transparent',
+        shell: { ...darkPalette.shell, dashed: false },
+        service: { ...darkPalette.service, double: false }
+      }
+    };
+  }
+  return preset;
+}
+
+/**
+ * Deterministic PRNG + organic hand-drawn SVG path generators for the
+ * Excalidraw-inspired `sketch-board` preset (zero dependencies).
+ */
+function createSeededRng(seedStr) {
+  let s = hashInt(seedStr);
+  return () => {
+    s = (s + 0x6D2B79F5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function r1Svg(n) {
+  return Math.round(n * 10) / 10;
+}
+
+function sketchLineSegment(x1, y1, x2, y2, rng, rough = 1.35) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 6) return `M ${r1Svg(x1)} ${r1Svg(y1)} L ${r1Svg(x2)} ${r1Svg(y2)}`;
+  const nx = -dy / len;
+  const ny = dx / len;
+  const amp = Math.min(2.4, Math.max(0.6, len * 0.012)) * rough;
+  const j = () => (rng() - 0.5) * 1.4 * rough;
+  const mx = (x1 + x2) / 2 + nx * (rng() - 0.5) * 2 * amp;
+  const my = (y1 + y2) / 2 + ny * (rng() - 0.5) * 2 * amp;
+  return `M ${r1Svg(x1 + j())} ${r1Svg(y1 + j())} Q ${r1Svg(mx)} ${r1Svg(my)} ${r1Svg(x2 + j())} ${r1Svg(y2 + j())}`;
+}
+
+function sketchRectStrokePath(x, y, w, h, seed, passes = 2) {
+  const rng = createSeededRng(`rect:${seed}`);
+  const parts = [];
+  for (let p = 0; p < passes; p++) {
+    const rough = p === 0 ? 1.15 : 0.75;
+    parts.push(
+      sketchLineSegment(x, y, x + w, y, rng, rough),
+      sketchLineSegment(x + w, y, x + w, y + h, rng, rough),
+      sketchLineSegment(x + w, y + h, x, y + h, rng, rough),
+      sketchLineSegment(x, y + h, x, y, rng, rough)
+    );
+  }
+  return parts.join(' ');
+}
+
+function sketchPolylinePath(points, seed) {
+  if (!Array.isArray(points) || points.length < 2) return '';
+  const rng = createSeededRng(`edge:${seed}`);
+  const parts = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i];
+    const b = points[i + 1];
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) continue;
+    const nx = -dy / len;
+    const ny = dx / len;
+    const bow = Math.min(2.0, Math.max(0.5, len * 0.01)) * (rng() - 0.5) * 2;
+    const mx = (a.x + b.x) / 2 + nx * bow;
+    const my = (a.y + b.y) / 2 + ny * bow;
+    if (i === 0) parts.push(`M ${r1Svg(a.x)} ${r1Svg(a.y)}`);
+    parts.push(`Q ${r1Svg(mx)} ${r1Svg(my)} ${r1Svg(b.x)} ${r1Svg(b.y)}`);
+  }
+  return parts.join(' ');
+}
+
+// ============================================================================
+// 1. Draw.io / diagrams.net Native XML (.drawio)
+// ============================================================================
+
+function exportDrawioXml(layout, preset, meta = {}) {
+  const c = preset.colors;
+  const diagramName = meta.title || meta.projectName || 'Slice Architecture';
+  const pageWidth = Math.max(850, Math.ceil(layout.width + 40));
+  const pageHeight = Math.max(600, Math.ceil(layout.height + 40));
+  const sketchFrag = preset.sketch ? 'sketch=1;curveFitting=1;jiggle=2;' : '';
+  const roundedFlag = preset.cornerRadius > 2 ? 'rounded=1;' : 'rounded=0;';
+  const fontName = preset.id === 'blueprint-cad' ? 'Courier New' : (preset.sketch ? 'Comic Sans MS' : 'Helvetica');
+
+  const cells = [
+    '        <mxCell id="0" />',
+    '        <mxCell id="1" parent="0" />'
+  ];
+
+  // Compound group frames first so nodes sit above them
+  (layout.groups || []).forEach((g, idx) => {
+    const gid = `grp-${idx + 1}`;
+    const style = [
+      'rounded=1;whiteSpace=wrap;html=1;container=0;dashed=1;dashPattern=6 4;',
+      `fillColor=${c.shell.fill};fillOpacity=30;strokeColor=${c.shell.stroke};strokeOpacity=55;`,
+      `fontColor=${c.shell.stroke};fontFamily=${fontName};fontSize=11;fontStyle=1;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;`,
+      sketchFrag
+    ].join('');
+    cells.push(
+      `        <mxCell id="${gid}" value="${escapeXml(g.label)}" style="${style}" vertex="1" parent="1">` +
+      `<mxGeometry x="${g.x}" y="${g.y}" width="${g.width}" height="${g.height}" as="geometry" />` +
+      `</mxCell>`
+    );
+  });
+
+  // Node vertices
+  const cellIdByNode = new Map();
+  layout.nodes.forEach((n, idx) => {
+    const cid = `node-${idx + 1}`;
+    cellIdByNode.set(n.id, cid);
+    const nc = nodeColorsFor(preset, n.kind);
+    const isPill = n.kind === 'route' || n.kind === 'event';
+    const isDynamic = n.kind === 'dynamic';
+    const isService = n.kind === 'service';
+
+    let shapeStyle = `${roundedFlag}arcSize=${isPill ? 50 : 14};`;
+    if (isDynamic) shapeStyle = 'shape=hexagon;perimeter=hexagonPerimeter2;size=0.12;';
+    else if (isService && nc.double) shapeStyle = `${roundedFlag}arcSize=12;strokeWidth=2;`;
+
+    const dashedStyle = nc.dashed ? 'dashed=1;dashPattern=6 3;' : '';
+    const strokeW = isPill ? 2 : (preset.style === 'minimal' ? 1 : 1.5);
+    const style = [
+      shapeStyle,
+      'whiteSpace=wrap;html=1;',
+      `fillColor=${nc.fill};strokeColor=${nc.stroke};strokeWidth=${strokeW};fontColor=${nc.text};`,
+      `fontFamily=${fontName};fontSize=12;`,
+      dashedStyle,
+      sketchFrag
+    ].join('');
+
+    const showMeta = preset.style === 'engineering' && !isPill;
+    const sizeTxt = showMeta && n.codeSize > 0 ? ` · ${formatKbShort(n.codeSize)}` : '';
+    const subLine = !isPill && n.sublabel
+      ? `<br><font style="font-size:10px" color="${c.textMuted}">${escapeXml(n.sublabel + sizeTxt)}</font>`
+      : '';
+    const htmlVal = `<b>${escapeXml(n.label)}</b>${subLine}`;
+
+    cells.push(
+      `        <mxCell id="${cid}" value="${escapeXml(htmlVal)}" style="${style}" vertex="1" parent="1">` +
+      `<mxGeometry x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" as="geometry" />` +
+      `</mxCell>`
+    );
+  });
+
+  // Orthogonal edges with Sugiyama intermediate waypoints
+  layout.edges.forEach((e, idx) => {
+    const src = cellIdByNode.get(e.from);
+    const tgt = cellIdByNode.get(e.to);
+    if (!src || !tgt) return;
+
+    const eid = `edge-${idx + 1}`;
+    const color = edgeColorFor(preset, e);
+    const dashed = isDashedEdge(e) ? 'dashed=1;dashPattern=5 4;' : '';
+    const strokeW = e.isCycle ? 2.2 : (e.kind === 'route' ? 2 : 1.4);
+    const edgeRounded = preset.cornerRadius > 2 ? 'rounded=1;' : 'rounded=0;';
+    const style = [
+      `edgeStyle=orthogonalEdgeStyle;${edgeRounded}orthogonalLoop=1;jettySize=auto;html=1;`,
+      `strokeColor=${color};strokeWidth=${strokeW};endArrow=block;endFill=1;`,
+      `fontColor=${c.textMuted};fontFamily=${fontName};fontSize=10;labelBackgroundColor=${c.surface};`,
+      dashed,
+      sketchFrag
+    ].join('');
+
+    const label = e.isCycle ? 'cycle' : (preset.style === 'engineering' ? (e.label || '') : '');
+    const innerPts = Array.isArray(e.points) && e.points.length > 2 ? e.points.slice(1, -1) : [];
+    const pointsXml = innerPts.length > 0
+      ? `<Array as="points">${innerPts.map((pt) => `<mxPoint x="${pt.x}" y="${pt.y}" />`).join('')}</Array>`
+      : '';
+
+    cells.push(
+      `        <mxCell id="${eid}" value="${escapeXml(label)}" style="${style}" edge="1" parent="1" source="${src}" target="${tgt}">` +
+      `<mxGeometry relative="1" as="geometry">${pointsXml}</mxGeometry>` +
+      `</mxCell>`
+    );
+  });
+
+  return [
+    `<mxfile host="app.diagrams.net" agent="slicejs-cli" version="24.0.0">`,
+    `  <diagram id="slice-diagram" name="${escapeXml(diagramName)}">`,
+    `    <mxGraphModel dx="1200" dy="800" grid="${preset.grid ? '1' : '0'}" gridSize="12" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="${pageWidth}" pageHeight="${pageHeight}" background="${c.bg}" math="0" shadow="0">`,
+    `      <root>`,
+    ...cells,
+    `      </root>`,
+    `    </mxGraphModel>`,
+    `  </diagram>`,
+    `</mxfile>`,
+    ''
+  ].join('\n');
+}
+
+// ============================================================================
+// 2. Excalidraw v2 Native JSON (.excalidraw)
+// ============================================================================
+
+function exportExcalidrawJson(layout, preset, meta = {}) {
+  const c = preset.colors;
+  const elements = [];
+  const shapeByNodeId = new Map();
+  const boundMap = new Map(); // shapeId -> Array<{ id, type }>
+
+  const baseFields = (id, strokeColor, backgroundColor, strokeWidth, strokeStyle) => ({
+    id,
+    angle: 0,
+    strokeColor,
+    backgroundColor,
+    fillStyle: preset.sketch ? 'hachure' : 'solid',
+    strokeWidth,
+    strokeStyle,
+    roughness: preset.roughness,
+    opacity: 100,
+    groupIds: [],
+    frameId: null,
+    seed: hashInt(id),
+    version: 1,
+    versionNonce: hashInt(id + ':nonce'),
+    isDeleted: false,
+    boundElements: [],
+    updated: 1,
+    link: null,
+    locked: false
+  });
+
+  // Compound groups first
+  (layout.groups || []).forEach((g, idx) => {
+    const gid = `grp_${idx + 1}`;
+    elements.push({
+      ...baseFields(gid, c.shell.stroke, 'transparent', 1, 'dashed'),
+      type: 'rectangle',
+      x: g.x,
+      y: g.y,
+      width: g.width,
+      height: g.height,
+      roundness: { type: 3 },
+      boundElements: null
+    });
+    const lblId = `grplbl_${idx + 1}`;
+    elements.push({
+      ...baseFields(lblId, c.shell.stroke, 'transparent', 1, 'solid'),
+      type: 'text',
+      x: g.x + 10,
+      y: g.y + 6,
+      width: Math.max(80, g.label.length * 7),
+      height: 18,
+      text: g.label,
+      originalText: g.label,
+      fontSize: 12,
+      fontFamily: preset.excalidrawFont,
+      textAlign: 'left',
+      verticalAlign: 'top',
+      containerId: null,
+      lineHeight: 1.25,
+      boundElements: null
+    });
+  });
+
+  // Pre-build shapes + bound text labels
+  layout.nodes.forEach((n, idx) => {
+    const shapeId = `node_${idx + 1}`;
+    const textId = `txt_${idx + 1}`;
+    const nc = nodeColorsFor(preset, n.kind);
+    const isPill = n.kind === 'route' || n.kind === 'event';
+    const isDynamic = n.kind === 'dynamic';
+
+    const shape = {
+      ...baseFields(
+        shapeId,
+        nc.stroke,
+        nc.fill,
+        isPill ? 2 : 1.5,
+        nc.dashed ? 'dashed' : 'solid'
+      ),
+      type: isDynamic ? 'diamond' : 'rectangle',
+      x: n.x,
+      y: n.y,
+      width: n.width,
+      height: n.height,
+      roundness: isDynamic ? null : (preset.cornerRadius > 2 ? { type: 3 } : null),
+      boundElements: [{ id: textId, type: 'text' }]
+    };
+
+    const showMeta = preset.style === 'engineering' && !isPill;
+    const sizeTxt = showMeta && n.codeSize > 0 ? ` · ${formatKbShort(n.codeSize)}` : '';
+    const displayText = !isPill && n.sublabel ? `${n.label}\n${n.sublabel}${sizeTxt}` : n.label;
+    const lineCount = displayText.split('\n').length;
+    const textH = lineCount * 18;
+    const textW = Math.max(40, n.width - 16);
+
+    const textEl = {
+      ...baseFields(textId, nc.text, 'transparent', 1, 'solid'),
+      type: 'text',
+      x: n.x + 8,
+      y: n.y + Math.max(4, (n.height - textH) / 2),
+      width: textW,
+      height: textH,
+      text: displayText,
+      originalText: displayText,
+      fontSize: 14,
+      fontFamily: preset.excalidrawFont,
+      textAlign: 'center',
+      verticalAlign: 'middle',
+      containerId: shapeId,
+      lineHeight: 1.25,
+      boundElements: null
+    };
+
+    shapeByNodeId.set(n.id, shape);
+    boundMap.set(shapeId, shape.boundElements);
+    elements.push(shape, textEl);
+  });
+
+  // Arrows with exact Sugiyama relative points & two-way bindings
+  layout.edges.forEach((e, idx) => {
+    const srcShape = shapeByNodeId.get(e.from);
+    const tgtShape = shapeByNodeId.get(e.to);
+    if (!srcShape || !tgtShape) return;
+
+    const pts = Array.isArray(e.points) && e.points.length >= 2
+      ? e.points
+      : [
+          { x: srcShape.x + srcShape.width / 2, y: srcShape.y + srcShape.height },
+          { x: tgtShape.x + tgtShape.width / 2, y: tgtShape.y }
+        ];
+
+    const origin = pts[0];
+    const relPoints = pts.map((pt) => [
+      Math.round((pt.x - origin.x) * 10) / 10,
+      Math.round((pt.y - origin.y) * 10) / 10
+    ]);
+    const xs = relPoints.map((p) => p[0]);
+    const ys = relPoints.map((p) => p[1]);
+    const arrowW = Math.max(1, Math.max(...xs) - Math.min(...xs));
+    const arrowH = Math.max(1, Math.max(...ys) - Math.min(...ys));
+
+    const arrowId = `edge_${idx + 1}`;
+    const color = edgeColorFor(preset, e);
+    const arrowEl = {
+      ...baseFields(arrowId, color, 'transparent', e.isCycle ? 2 : 1.5, isDashedEdge(e) ? 'dashed' : 'solid'),
+      type: 'arrow',
+      x: origin.x,
+      y: origin.y,
+      width: arrowW,
+      height: arrowH,
+      roundness: preset.cornerRadius > 2 ? { type: 2 } : null,
+      points: relPoints,
+      lastCommittedPoint: null,
+      startBinding: { elementId: srcShape.id, focus: 0, gap: 4 },
+      endBinding: { elementId: tgtShape.id, focus: 0, gap: 4 },
+      startArrowhead: null,
+      endArrowhead: 'arrow',
+      boundElements: null
+    };
+
+    boundMap.get(srcShape.id)?.push({ id: arrowId, type: 'arrow' });
+    boundMap.get(tgtShape.id)?.push({ id: arrowId, type: 'arrow' });
+
+    const label = e.isCycle ? 'cycle' : (preset.style === 'engineering' ? (e.label || '') : '');
+    if (label && e.labelPos) {
+      const lblId = `elbl_${idx + 1}`;
+      arrowEl.boundElements = [{ id: lblId, type: 'text' }];
+      elements.push(arrowEl, {
+        ...baseFields(lblId, c.textMuted, c.surface, 1, 'solid'),
+        type: 'text',
+        x: e.labelPos.x - 36,
+        y: e.labelPos.y - 8,
+        width: 72,
+        height: 16,
+        text: label,
+        originalText: label,
+        fontSize: 11,
+        fontFamily: 3,
+        textAlign: 'center',
+        verticalAlign: 'middle',
+        containerId: arrowId,
+        lineHeight: 1.2,
+        boundElements: null
+      });
+    } else {
+      elements.push(arrowEl);
+    }
+  });
+
+  return `${JSON.stringify({
+    type: 'excalidraw',
+    version: 2,
+    source: 'slicejs-cli',
+    elements,
+    appState: {
+      gridSize: preset.grid ? 20 : null,
+      viewBackgroundColor: c.bg,
+      name: meta.title || meta.projectName || 'Slice Architecture'
+    },
+    files: {}
+  }, null, 2)}\n`;
+}
+
+// ============================================================================
+// 3. Standalone Publication SVG (.svg) — works directly in Node CLI & Browser
+// ============================================================================
+
+function exportStandaloneSvg(layout, preset, meta = {}) {
+  const activePreset = resolvePresetForExport(preset, meta.theme, meta.allPresets);
+  const c = activePreset.colors;
+  const hasSubtitle = Boolean(meta.filterSummary);
+  const headerH = meta.title ? (hasSubtitle ? 58 : 44) : 0;
+
+  // Build legend items only for kinds actually present in the exported layout
+  const presentKinds = new Set((layout.nodes || []).map((n) => n.kind));
+  const legendDefs = [
+    { kind: 'route', label: 'Route', pill: true },
+    { kind: 'shell', label: 'MultiRoute Shell', dashed: true },
+    { kind: 'component', label: 'Component' },
+    { kind: 'visual', label: 'Visual UI' },
+    { kind: 'service', label: 'Service', double: true },
+    { kind: 'dynamic', label: 'Dynamic', dashed: true },
+    { kind: 'event', label: 'Event', pill: true },
+    { kind: 'emitter', label: 'Emitter' },
+    { kind: 'listener', label: 'Listener' },
+    { kind: 'both', label: 'Emitter + Listener' }
+  ].filter((item) => presentKinds.has(item.kind));
+  const showLegend = legendDefs.length > 0 && meta.legend !== false;
+  const footerH = showLegend ? 42 : 0;
+
+  const w = Math.max(460, Math.ceil(layout.width));
+  const h = Math.max(200, Math.ceil(layout.height + headerH + footerH));
+  const isMinimal = activePreset.style === 'minimal';
+  const isSketch = Boolean(activePreset.sketch);
+  const isBlueprint = activePreset.id === 'blueprint-cad';
+  const hasShadow = Boolean(activePreset.shadow);
+  const heatmapOn = Boolean(meta.heatmap);
+  const isDarkTheme = activePreset.theme === 'dark';
+
+  // Unique arrow marker per color used in edges
+  const usedColors = new Map();
+  const markerIdFor = (color) => {
+    if (!usedColors.has(color)) usedColors.set(color, `arr-${usedColors.size}`);
+    return `url(#${usedColors.get(color)})`;
+  };
+  for (const e of layout.edges) markerIdFor(edgeColorFor(activePreset, e));
+
+  const markersSvg = [...usedColors.entries()].map(([color, id]) => (
+    `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">` +
+    (isSketch
+      ? `<path d="M 1.5 1.8 L 8.8 5 L 1.5 8.2" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />`
+      : `<path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="${color}" />`) +
+    `</marker>`
+  )).join('\n    ');
+
+  const shadowDef = hasShadow
+    ? `<filter id="card-shadow" x="-8%" y="-12%" width="118%" height="132%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.12" /></filter>`
+    : '';
+
+  const gridStep = activePreset.id === 'drawio-classic' ? 16 : 24;
+  const gridMajorStep = gridStep * 5;
+  const gridDefs = activePreset.grid
+    ? `<pattern id="grid-minor" width="${gridStep}" height="${gridStep}" patternUnits="userSpaceOnUse"><path d="M ${gridStep} 0 L 0 0 0 ${gridStep}" fill="none" stroke="${c.gridMinor}" stroke-width="1" /></pattern>
+    <pattern id="grid-major" width="${gridMajorStep}" height="${gridMajorStep}" patternUnits="userSpaceOnUse"><rect width="${gridMajorStep}" height="${gridMajorStep}" fill="url(#grid-minor)" /><path d="M ${gridMajorStep} 0 L 0 0 0 ${gridMajorStep}" fill="none" stroke="${c.gridMajor}" stroke-width="1" /></pattern>`
+    : '';
+
+  const gridRect = activePreset.grid ? `<rect width="${w}" height="${h}" fill="url(#grid-major)" />` : '';
+
+  const blueprintFrame = isBlueprint
+    ? `<rect x="10" y="10" width="${w - 20}" height="${h - 20}" fill="none" stroke="${c.border}" stroke-width="1" stroke-opacity="0.7" />` +
+      `<path d="M 10 24 L 10 10 L 24 10 M ${w - 24} 10 L ${w - 10} 10 L ${w - 10} 24 M 10 ${h - 24} L 10 ${h - 10} L 24 ${h - 10} M ${w - 24} ${h - 10} L ${w - 10} ${h - 10} L ${w - 10} ${h - 24}" fill="none" stroke="${c.route.stroke}" stroke-width="1.8" />`
+    : '';
+
+  const headerSvg = meta.title
+    ? `<g transform="translate(22, 16)">
+      <text x="0" y="14" font-family='${activePreset.fontFamily}' font-size="14" font-weight="700" fill="${c.text}">${escapeXml(meta.title)}</text>
+      ${hasSubtitle ? `<text x="0" y="31" font-family='${activePreset.monoFont}' font-size="10.5" fill="${c.textMuted}">${escapeXml(meta.filterSummary)}</text>` : ''}
+      <text x="${w - 44}" y="14" text-anchor="end" font-family='${activePreset.monoFont}' font-size="10.5" fill="${c.textMuted}">Slice.js · ${escapeXml(activePreset.label)}</text>
+      <line x1="0" y1="${headerH - 18}" x2="${w - 44}" y2="${headerH - 18}" stroke="${c.border}" stroke-opacity="0.55" stroke-width="1" />
+    </g>`
+    : '';
+
+  const groupsSvg = (layout.groups || []).map((g) => (
+    `<rect x="${g.x}" y="${g.y}" width="${g.width}" height="${g.height}" rx="${Math.max(4, activePreset.cornerRadius)}" fill="${c.shell.fill}" fill-opacity="0.22" stroke="${c.shell.stroke}" stroke-opacity="0.45" ${isMinimal ? '' : 'stroke-dasharray="5 4"'} stroke-width="1.1" />` +
+    `<text x="${g.x + 10}" y="${g.y + 17}" font-family='${activePreset.monoFont}' font-size="10.5" font-weight="600" fill="${c.shell.stroke}">${escapeXml(g.label)}</text>`
+  )).join('\n    ');
+
+  const edgeLabelsSvg = [];
+  const edgesSvg = layout.edges.map((e) => {
+    const color = edgeColorFor(activePreset, e);
+    const dash = isDashedEdge(e) ? ' stroke-dasharray="5 4"' : '';
+    const sw = e.isCycle ? 2.2 : (e.kind === 'route' ? 1.9 : (isSketch ? 1.65 : (isMinimal ? 1.25 : 1.5)));
+    const pathD = isSketch && Array.isArray(e.points) && e.points.length >= 2
+      ? sketchPolylinePath(e.points, e.id)
+      : e.svgPath;
+    const text = e.isCycle ? 'cycle' : (!isMinimal ? (e.label || '') : '');
+    if (text && e.labelPos) {
+      const short = truncateLabel(text, 24);
+      const lw = Math.max(36, short.length * 6.2 + 12);
+      edgeLabelsSvg.push(
+        `<rect x="${e.labelPos.x - lw / 2}" y="${e.labelPos.y - 9}" width="${lw}" height="18" rx="4" fill="${c.surface}" stroke="${c.border}" stroke-width="1" />` +
+        `<text x="${e.labelPos.x}" y="${e.labelPos.y + 3.5}" text-anchor="middle" font-family='${activePreset.monoFont}' font-size="10" fill="${c.textMuted}">${escapeXml(short)}</text>`
+      );
+    }
+    return `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash} marker-end="${markerIdFor(color)}" />`;
+  }).join('\n    ');
+
+  const nodesSvg = layout.nodes.map((n) => {
+    const isPill = n.kind === 'route' || n.kind === 'event';
+    const heat = heatmapOn && !isPill && n.kind !== 'dynamic' ? heatmapColorsFor(n.codeSize, isDarkTheme) : null;
+    const nc = heat || nodeColorsFor(activePreset, n.kind);
+    const rx = isPill ? n.height / 2 : activePreset.cornerRadius;
+    const sw = isPill ? 1.8 : (heat ? 1.8 : (isSketch ? 1.5 : (isMinimal ? 1.1 : 1.4)));
+    const dash = nc.dashed && !isMinimal ? ' stroke-dasharray="6 3"' : (n.kind === 'dynamic' ? ' stroke-dasharray="4 3"' : '');
+    const accent = !isPill && !isMinimal && !isSketch
+      ? `<rect x="${n.x + 6}" y="${n.y + 8}" width="4" height="${n.height - 16}" rx="2" fill="${nc.stroke}" />`
+      : '';
+    const innerFrame = !isMinimal && !isSketch && nc.double
+      ? `<rect x="${n.x + 3.5}" y="${n.y + 3.5}" width="${n.width - 7}" height="${n.height - 7}" rx="${Math.max(2, rx - 2)}" fill="none" stroke="${nc.stroke}" stroke-opacity="0.4" stroke-width="1" />`
+      : '';
+    const heatBadge = heat && n.codeSize > 0
+      ? (() => {
+          const kbTxt = formatKbShort(n.codeSize);
+          const bw = Math.max(40, kbTxt.length * 6.2 + 10);
+          const bx = n.x + n.width - bw - 6;
+          const by = n.y + 6;
+          return `<rect x="${bx}" y="${by}" width="${bw}" height="15" rx="7.5" fill="${heat.badgeBg}" />` +
+            `<text x="${bx + bw / 2}" y="${by + 10.5}" text-anchor="middle" font-family='${activePreset.monoFont}' font-size="9" font-weight="700" fill="${heat.badgeText}">${escapeXml(kbTxt)}</text>`;
+        })()
+      : '';
+    const textX = isPill ? n.x + n.width / 2 : (isMinimal || isSketch ? n.x + 14 : n.x + 18);
+    const anchor = isPill ? 'middle' : 'start';
+    const titleY = isPill ? n.y + n.height / 2 + 4.5 : n.y + 24;
+    const titleFont = isPill ? activePreset.monoFont : activePreset.fontFamily;
+    const maxTitleChars = Math.max(10, Math.floor((n.width - (heatBadge ? 72 : 28)) / 7.4));
+    const maxSubChars = Math.max(16, Math.floor((n.width - 26) / 6.0));
+    const titleStr = truncateLabel(n.label, maxTitleChars);
+    const sizeTxt = !isMinimal && !isSketch && !heat && n.codeSize > 0 ? ` · ${formatKbShort(n.codeSize)}` : '';
+    const subStr = n.sublabel ? truncateLabel(`${n.sublabel}${sizeTxt}`, maxSubChars) : '';
+    const sub = !isPill && subStr
+      ? `<text x="${textX}" y="${n.y + 42}" font-family='${isMinimal || isSketch ? activePreset.fontFamily : activePreset.monoFont}' font-size="10" fill="${c.textMuted}">${escapeXml(subStr)}</text>`
+      : '';
+
+    const filterAttr = hasShadow ? ' filter="url(#card-shadow)"' : '';
+    const boxMarkup = isSketch && !isPill
+      ? `<rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="${rx}" fill="${nc.fill}" stroke="none" />` +
+        `<path d="${sketchRectStrokePath(n.x, n.y, n.width, n.height, n.id, 2)}" fill="none" stroke="${nc.stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${dash} />`
+      : `<rect x="${n.x}" y="${n.y}" width="${n.width}" height="${n.height}" rx="${rx}" fill="${nc.fill}" stroke="${nc.stroke}" stroke-width="${sw}"${dash}${filterAttr} />`;
+
+    return `<g>` +
+      `${boxMarkup}${accent}${innerFrame}${heatBadge}` +
+      `<text x="${textX}" y="${titleY}" text-anchor="${anchor}" font-family='${titleFont}' font-size="12.5" font-weight="600" fill="${nc.text}">${escapeXml(titleStr)}</text>` +
+      `${sub}</g>`;
+  }).join('\n    ');
+
+  let footerSvg = '';
+  if (showLegend) {
+    const fy = h - footerH + 14;
+    let lx = 22;
+    const items = heatmapOn
+      ? [
+          { label: '< 5 KB', nc: heatmapColorsFor(1024, isDarkTheme) },
+          { label: '5–15 KB', nc: heatmapColorsFor(8 * 1024, isDarkTheme) },
+          { label: '15–40 KB', nc: heatmapColorsFor(20 * 1024, isDarkTheme) },
+          { label: '>= 40 KB', nc: heatmapColorsFor(50 * 1024, isDarkTheme) }
+        ].map((item) => {
+          const out = `<g transform="translate(${lx}, ${fy})">` +
+            `<rect x="0" y="0" width="12" height="12" rx="3" fill="${item.nc.fill}" stroke="${item.nc.stroke}" stroke-width="1.6" />` +
+            `<text x="18" y="9.5" font-family='${activePreset.monoFont}' font-size="10.5" fill="${c.textMuted}">${escapeXml(item.label)}</text>` +
+            `</g>`;
+          lx += 36 + item.label.length * 6.5;
+          return out;
+        })
+      : legendDefs.map((item) => {
+          const nc = nodeColorsFor(activePreset, item.kind);
+          const swRx = item.pill ? 6 : Math.min(3, activePreset.cornerRadius);
+          const dash = item.dashed ? ' stroke-dasharray="3 2"' : '';
+          const out = `<g transform="translate(${lx}, ${fy})">` +
+            `<rect x="0" y="0" width="12" height="12" rx="${swRx}" fill="${nc.fill}" stroke="${nc.stroke}" stroke-width="1.5"${dash} />` +
+            `<text x="18" y="9.5" font-family='${activePreset.fontFamily}' font-size="11" fill="${c.textMuted}">${escapeXml(item.label)}</text>` +
+            `</g>`;
+          lx += 34 + item.label.length * 6.5;
+          return out;
+        });
+    footerSvg = `<g>` +
+      `<line x1="22" y1="${h - footerH + 2}" x2="${w - 22}" y2="${h - footerH + 2}" stroke="${c.border}" stroke-opacity="0.45" stroke-width="1" />` +
+      items.join('') +
+      `</g>`;
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${escapeXml(meta.title || 'Slice.js Architecture Diagram')}">
+  <defs>
+    ${shadowDef}
+    ${gridDefs}
+    ${markersSvg}
+  </defs>
+  <rect width="${w}" height="${h}" fill="${c.bg}" />
+  ${gridRect}
+  ${blueprintFrame}
+  ${headerSvg}
+  <g transform="translate(0, ${headerH})">
+    ${groupsSvg}
+    ${edgesSvg}
+    ${nodesSvg}
+    ${edgeLabelsSvg.join('\n    ')}
+  </g>
+  ${footerSvg}
 </svg>
-</section>
+`;
+}
+
+// ============================================================================
+// 4. D2 Declarative Architecture Language (.d2)
+// ============================================================================
+
+function d2Id(id) {
+  return String(id || 'node').replace(/[^a-zA-Z0-9_]/g, '_');
+}
+
+function d2String(value) {
+  return JSON.stringify(String(value ?? ''));
+}
+
+function exportD2(graph, preset, options = {}) {
+  const dir = options.direction === 'LR' ? 'right' : 'down';
+  const lines = [
+    `# Generated by slicejs-cli (preset: ${preset.id})`,
+    `direction: ${dir}`,
+    ''
+  ];
+
+  const idMap = new Map();
+  const usedIds = new Set();
+  for (const n of graph.nodes || []) {
+    let base = d2Id(n.id);
+    if (/^[0-9]/.test(base)) base = `n_${base}`;
+    let candidate = base;
+    let i = 2;
+    while (usedIds.has(candidate)) candidate = `${base}_${i++}`;
+    usedIds.add(candidate);
+    idMap.set(n.id, candidate);
+
+    const nc = nodeColorsFor(preset, n.kind);
+    const shape = n.kind === 'route' || n.kind === 'event'
+      ? 'oval'
+      : n.kind === 'service'
+        ? 'cylinder'
+        : n.kind === 'dynamic'
+          ? 'hexagon'
+          : 'rectangle';
+
+    lines.push(`${candidate}: ${d2String(n.label)} {`);
+    lines.push(`  shape: ${shape}`);
+    lines.push(`  style.fill: ${d2String(nc.fill)}`);
+    lines.push(`  style.stroke: ${d2String(nc.stroke)}`);
+    lines.push(`  style.font-color: ${d2String(nc.text)}`);
+    if (nc.dashed) lines.push('  style.stroke-dash: 4');
+    lines.push('}');
+  }
+
+  lines.push('');
+  for (const e of graph.edges || []) {
+    const a = idMap.get(e.from);
+    const b = idMap.get(e.to);
+    if (!a || !b) continue;
+    const color = edgeColorFor(preset, e);
+    const label = e.isCycle ? 'cycle' : (e.label || '');
+    const suffix = label ? `: ${d2String(label)}` : '';
+    const styleProps = [`style.stroke: ${d2String(color)}`];
+    if (isDashedEdge(e)) styleProps.push('style.stroke-dash: 4');
+    lines.push(`${a} -> ${b}${suffix} { ${styleProps.join('; ')} }`);
+  }
+
+  return `${lines.join('\n')}\n`;
+}
+
+
+  const PAYLOAD = {"graph":{"meta":{"declaredCount":0,"eventCount":1,"namespaceCount":1},"namespaces":[{"name":"router","eventCount":1}],"drift":{"declaredNotEmitted":[],"usedNotDeclared":[],"invalidNames":[],"dynamicCount":0},"nodes":[{"id":"c:Layout","name":"Layout","label":"Layout","sublabel":"listener","kind":"listener","file":"src/Components/Visual/Layout/Layout.js","emits":[],"listens":["router:change"]},{"id":"c:Navbar","name":"Navbar","label":"Navbar","sublabel":"listener","kind":"listener","file":"src/Components/Visual/Navbar/Navbar.js","emits":[],"listens":["router:change"]},{"id":"c:TreeView","name":"TreeView","label":"TreeView","sublabel":"listener","kind":"listener","file":"src/Components/Visual/TreeView/TreeView.js","emits":[],"listens":["router:change"]},{"id":"e:router:change","name":"router:change","label":"router:change","sublabel":"router","kind":"event","namespace":"router","declared":false,"payload":[],"emitters":[],"listeners":[{"component":"Layout","file":"src/Components/Visual/Layout/Layout.js","line":123},{"component":"Navbar","file":"src/Components/Visual/Navbar/Navbar.js","line":244},{"component":"TreeView","file":"src/Components/Visual/TreeView/TreeView.js","line":339}]}],"edges":[{"id":"e:router:change-\u003ec:Layout:listen","from":"e:router:change","to":"c:Layout","kind":"listen","namespace":"router"},{"id":"e:router:change-\u003ec:Navbar:listen","from":"e:router:change","to":"c:Navbar","kind":"listen","namespace":"router"},{"id":"e:router:change-\u003ec:TreeView:listen","from":"e:router:change","to":"c:TreeView","kind":"listen","namespace":"router"}]},"presets":{"slice-engineering":{"id":"slice-engineering","label":"Slice Engineering","description":"Deep Ocean \u0026 Petrol blueprint grid with full technical metrics","theme":"dark","style":"engineering","grid":true,"sketch":false,"roughness":0,"cornerRadius":7,"fontFamily":"\"IBM Plex Sans\", system-ui, sans-serif","monoFont":"\"IBM Plex Mono\", ui-monospace, Consolas, monospace","excalidrawFont":2,"colors":{"bg":"#09141b","gridMinor":"rgba(56, 198, 244, 0.06)","gridMajor":"rgba(56, 198, 244, 0.12)","surface":"#10202b","surfaceRaised":"#182d3c","border":"#244054","text":"#ecf5f9","textMuted":"#8ba8ba","edge":"#4b6c82","route":{"fill":"#0d2736","stroke":"#38c6f4","text":"#38c6f4"},"shell":{"fill":"#112a3a","stroke":"#22a6d4","text":"#ecf5f9","dashed":true},"component":{"fill":"#10202b","stroke":"#22a6d4","text":"#ecf5f9"},"visual":{"fill":"#0d1b24","stroke":"#6e94aa","text":"#cfe2ed"},"service":{"fill":"#0c2627","stroke":"#14b8a6","text":"#ecf5f9","double":true},"dynamic":{"fill":"#261e0f","stroke":"#f59e0b","text":"#fcd34d","dashed":true},"event":{"fill":"#0d2736","stroke":"#38c6f4","text":"#38c6f4"},"emitter":{"fill":"#112a3a","stroke":"#22a6d4","text":"#ecf5f9"},"listener":{"fill":"#0c2627","stroke":"#14b8a6","text":"#ecf5f9"},"both":{"fill":"#0d1b24","stroke":"#6e94aa","text":"#ecf5f9"},"cycle":"#ef4444"}},"slice-minimal":{"id":"slice-minimal","label":"Slice Minimal","description":"Clean Porcelain Mist canvas for READMEs, docs, and slides","theme":"light","style":"minimal","grid":false,"sketch":false,"roughness":0,"cornerRadius":10,"fontFamily":"\"IBM Plex Sans\", system-ui, sans-serif","monoFont":"\"IBM Plex Mono\", ui-monospace, Consolas, monospace","excalidrawFont":2,"colors":{"bg":"#f6fafc","gridMinor":"transparent","gridMajor":"transparent","surface":"#ffffff","surfaceRaised":"#ebf3f7","border":"#c8dce6","text":"#0f212d","textMuted":"#4a6577","edge":"#8da9ba","route":{"fill":"#e3f4f9","stroke":"#0e7490","text":"#0e7490"},"shell":{"fill":"#edf7fc","stroke":"#0284c7","text":"#0f212d","dashed":false},"component":{"fill":"#ffffff","stroke":"#0e7490","text":"#0f212d"},"visual":{"fill":"#f3f7fa","stroke":"#9ab4c4","text":"#2c4454"},"service":{"fill":"#e8f7f4","stroke":"#0f766e","text":"#0f212d","double":false},"dynamic":{"fill":"#fef7e6","stroke":"#d97706","text":"#92400e","dashed":true},"event":{"fill":"#e3f4f9","stroke":"#0e7490","text":"#0e7490"},"emitter":{"fill":"#edf7fc","stroke":"#0284c7","text":"#0f212d"},"listener":{"fill":"#e8f7f4","stroke":"#0f766e","text":"#0f212d"},"both":{"fill":"#f3f7fa","stroke":"#5c7a8c","text":"#0f212d"},"cycle":"#dc2626"}},"drawio-classic":{"id":"drawio-classic","label":"Draw.io Classic","description":"Clean diagrams.net paper grid with soft-shadow architectural blocks","theme":"light","style":"engineering","grid":true,"shadow":true,"sketch":false,"roughness":0,"cornerRadius":6,"fontFamily":"\"IBM Plex Sans\", \"Helvetica Neue\", Arial, sans-serif","monoFont":"\"IBM Plex Mono\", ui-monospace, Consolas, monospace","excalidrawFont":2,"colors":{"bg":"#ffffff","gridMinor":"rgba(148, 163, 184, 0.14)","gridMajor":"rgba(148, 163, 184, 0.28)","surface":"#ffffff","surfaceRaised":"#f8fafc","border":"#cbd5e1","text":"#1f2937","textMuted":"#64748b","edge":"#475569","route":{"fill":"#dae8fc","stroke":"#6c8ebf","text":"#1e3a5f"},"shell":{"fill":"#fff2cc","stroke":"#d6b656","text":"#5c4813","dashed":true},"component":{"fill":"#ffffff","stroke":"#6c8ebf","text":"#1f2937"},"visual":{"fill":"#f5f5f5","stroke":"#8c8c8c","text":"#333333"},"service":{"fill":"#d5e8d4","stroke":"#82b366","text":"#1f4d2b","double":true},"dynamic":{"fill":"#ffe6cc","stroke":"#d79b00","text":"#6b4700","dashed":true},"event":{"fill":"#dae8fc","stroke":"#6c8ebf","text":"#1e3a5f"},"emitter":{"fill":"#fff2cc","stroke":"#d6b656","text":"#5c4813"},"listener":{"fill":"#d5e8d4","stroke":"#82b366","text":"#1f4d2b"},"both":{"fill":"#e1d5e7","stroke":"#9673a6","text":"#3e274b"},"cycle":"#b85450"}},"blueprint-cad":{"id":"blueprint-cad","label":"Blueprint CAD","description":"High-contrast technical navy schematic with sharp right-angle geometry","theme":"dark","style":"engineering","grid":true,"sketch":false,"roughness":0,"cornerRadius":2,"fontFamily":"\"IBM Plex Mono\", ui-monospace, Consolas, monospace","monoFont":"\"IBM Plex Mono\", ui-monospace, Consolas, monospace","excalidrawFont":3,"colors":{"bg":"#0a192f","gridMinor":"rgba(100, 255, 218, 0.055)","gridMajor":"rgba(100, 255, 218, 0.13)","surface":"#112240","surfaceRaised":"#1b3155","border":"#2d4b73","text":"#e6f1ff","textMuted":"#8892b0","edge":"#5678a0","route":{"fill":"#112240","stroke":"#64ffda","text":"#64ffda"},"shell":{"fill":"#13284a","stroke":"#57cbff","text":"#e6f1ff","dashed":true},"component":{"fill":"#112240","stroke":"#57cbff","text":"#e6f1ff"},"visual":{"fill":"#0e1e38","stroke":"#5c7a99","text":"#ccd6f6"},"service":{"fill":"#0d2938","stroke":"#64ffda","text":"#e6f1ff","double":true},"dynamic":{"fill":"#2a2212","stroke":"#ffd166","text":"#ffd166","dashed":true},"event":{"fill":"#112240","stroke":"#64ffda","text":"#64ffda"},"emitter":{"fill":"#13284a","stroke":"#57cbff","text":"#e6f1ff"},"listener":{"fill":"#0d2938","stroke":"#64ffda","text":"#e6f1ff"},"both":{"fill":"#0e1e38","stroke":"#8892b0","text":"#e6f1ff"},"cycle":"#ff6b6b"}},"sketch-board":{"id":"sketch-board","label":"Sketch Board","description":"Warm whiteboard aesthetic (enables hand-drawn style in Draw.io \u0026 Excalidraw)","theme":"light","style":"minimal","grid":false,"sketch":true,"roughness":1,"cornerRadius":12,"fontFamily":"\"Segoe Print\", \"Comic Sans MS\", \"Bradley Hand\", system-ui, sans-serif","monoFont":"\"IBM Plex Mono\", ui-monospace, Consolas, monospace","excalidrawFont":1,"colors":{"bg":"#faf8f5","gridMinor":"transparent","gridMajor":"transparent","surface":"#ffffff","surfaceRaised":"#f3efe8","border":"#d6cfc2","text":"#1e293b","textMuted":"#64748b","edge":"#475569","route":{"fill":"#dbeafe","stroke":"#1d4ed8","text":"#1e3a8a"},"shell":{"fill":"#e0f2fe","stroke":"#0369a1","text":"#0c4a6e","dashed":true},"component":{"fill":"#ffffff","stroke":"#334155","text":"#0f172a"},"visual":{"fill":"#f1f5f9","stroke":"#64748b","text":"#334155"},"service":{"fill":"#dcfce7","stroke":"#15803d","text":"#14532d","double":false},"dynamic":{"fill":"#fef3c7","stroke":"#b45309","text":"#78350f","dashed":true},"event":{"fill":"#dbeafe","stroke":"#1d4ed8","text":"#1e3a8a"},"emitter":{"fill":"#e0f2fe","stroke":"#0369a1","text":"#0c4a6e"},"listener":{"fill":"#dcfce7","stroke":"#15803d","text":"#14532d"},"both":{"fill":"#f1f5f9","stroke":"#475569","text":"#1e293b"},"cycle":"#b91c1c"}},"monochrome-print":{"id":"monochrome-print","label":"Monochrome Print","description":"High-contrast B\u0026W editorial style for RFCs, PDFs, and papers","theme":"light","style":"minimal","grid":false,"sketch":false,"roughness":0,"cornerRadius":4,"fontFamily":"\"IBM Plex Sans\", system-ui, sans-serif","monoFont":"\"IBM Plex Mono\", ui-monospace, Consolas, monospace","excalidrawFont":2,"colors":{"bg":"#ffffff","gridMinor":"transparent","gridMajor":"transparent","surface":"#ffffff","surfaceRaised":"#f3f4f6","border":"#d1d5db","text":"#111827","textMuted":"#4b5563","edge":"#374151","route":{"fill":"#111827","stroke":"#111827","text":"#ffffff"},"shell":{"fill":"#f9fafb","stroke":"#111827","text":"#111827","dashed":true},"component":{"fill":"#ffffff","stroke":"#111827","text":"#111827"},"visual":{"fill":"#f3f4f6","stroke":"#6b7280","text":"#1f2937"},"service":{"fill":"#ffffff","stroke":"#111827","text":"#111827","double":true},"dynamic":{"fill":"#f9fafb","stroke":"#374151","text":"#111827","dashed":true},"event":{"fill":"#111827","stroke":"#111827","text":"#ffffff"},"emitter":{"fill":"#ffffff","stroke":"#111827","text":"#111827"},"listener":{"fill":"#f3f4f6","stroke":"#111827","text":"#111827"},"both":{"fill":"#e5e7eb","stroke":"#374151","text":"#111827"},"cycle":"#000000"}}},"initial":{"namespace":"","direction":"LR","preset":"slice-engineering","style":"engineering","theme":"dark","explicitPreset":false}};
+  const FULL_GRAPH = PAYLOAD.graph;
+  const PRESETS = PAYLOAD.presets || {};
+  const NODE_BY_ID = new Map(FULL_GRAPH.nodes.map((n) => [n.id, n]));
+
+  const state = {
+    namespace: PAYLOAD.initial.namespace || '',
+    direction: PAYLOAD.initial.direction === 'TD' ? 'TD' : 'LR',
+    preset: PAYLOAD.initial.preset || 'slice-engineering',
+    style: PAYLOAD.initial.style === 'minimal' ? 'minimal' : 'engineering',
+    showDynamic: true,
+    selectedId: null,
+    hoveredId: null,
+    showDriftDrawer: false,
+    theme: PAYLOAD.initial.theme || 'dark'
+  };
+
+  let currentViewGraph = { nodes: [], edges: [] };
+  let currentLayout = { width: 800, height: 480, nodes: [], edges: [], groups: [] };
+  const transform = { x: 24, y: 24, scale: 1 };
+
+  const el = {
+    nsSelect: document.getElementById('ns-select'),
+    searchInput: document.getElementById('search-input'),
+    searchDropdown: document.getElementById('search-dropdown'),
+    dirLr: document.getElementById('dir-lr'),
+    dirTd: document.getElementById('dir-td'),
+    presetSelect: document.getElementById('preset-select'),
+    btnDynamic: document.getElementById('btn-dynamic'),
+    btnDrift: document.getElementById('btn-drift'),
+    btnTheme: document.getElementById('btn-theme'),
+    themeLabel: document.getElementById('theme-label'),
+    btnExport: document.getElementById('btn-export'),
+    exportMenu: document.getElementById('export-menu'),
+    liveCounts: document.getElementById('live-counts'),
+    canvasWrap: document.getElementById('canvas-wrap'),
+    svg: document.getElementById('diagram-svg'),
+    viewport: document.getElementById('viewport'),
+    layerGroups: document.getElementById('layer-groups'),
+    layerEdges: document.getElementById('layer-edges'),
+    layerNodes: document.getElementById('layer-nodes'),
+    emptyState: document.getElementById('empty-state'),
+    zoomPct: document.getElementById('zoom-pct'),
+    minimap: document.getElementById('minimap'),
+    minimapSvg: document.getElementById('minimap-svg'),
+    inspector: document.getElementById('inspector'),
+    inspKind: document.getElementById('insp-kind'),
+    inspTitle: document.getElementById('insp-title'),
+    inspFile: document.getElementById('insp-file'),
+    inspBody: document.getElementById('insp-body'),
+    inspClose: document.getElementById('insp-close'),
+    toast: document.getElementById('toast')
+  };
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function truncate(str, max) {
+    const s = String(str ?? '');
+    return s.length > max ? s.slice(0, max - 1) + '…' : s;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+  }
+
+  function readHashState() {
+    const raw = window.location.hash.replace(/^#/, '');
+    if (!raw) return;
+    const params = new URLSearchParams(raw);
+    if (params.has('ns')) state.namespace = params.get('ns') || '';
+    if (params.get('dir') === 'TD' || params.get('dir') === 'LR') state.direction = params.get('dir');
+    if (params.get('preset') && PRESETS[params.get('preset')]) {
+      const p = PRESETS[params.get('preset')];
+      state.preset = p.id; state.style = p.style; state.theme = p.theme;
+    } else if (params.get('style') === 'minimal' || params.get('style') === 'engineering') {
+      state.style = params.get('style');
+      state.preset = state.style === 'minimal' ? 'slice-minimal' : 'slice-engineering';
+    }
+    if (params.has('focus') && NODE_BY_ID.has(params.get('focus'))) state.selectedId = params.get('focus');
+  }
+
+  function writeHashState() {
+    const params = new URLSearchParams();
+    if (state.namespace) params.set('ns', state.namespace);
+    if (state.direction !== 'LR') params.set('dir', state.direction);
+    if (state.preset !== 'slice-engineering') params.set('preset', state.preset);
+    if (state.selectedId) params.set('focus', state.selectedId);
+    const nextHash = params.toString() ? '#' + params.toString() : '';
+    if (window.location.hash !== nextHash) {
+      try { history.replaceState(null, '', nextHash || window.location.pathname); } catch { /* file:// fallback */ }
+    }
+  }
+
+  function populateNamespaceSelect() {
+    const opts = ['<option value="">All namespaces (' + FULL_GRAPH.namespaces.length + ')</option>'];
+    for (const ns of FULL_GRAPH.namespaces) {
+      opts.push('<option value="' + esc(ns.name) + '">' + esc(ns.name) + ' (' + ns.eventCount + ')</option>');
+    }
+    el.nsSelect.innerHTML = opts.join('');
+  }
+
+  function syncToolbarUi() {
+    el.nsSelect.value = state.namespace;
+    el.dirLr.classList.toggle('active', state.direction === 'LR');
+    el.dirTd.classList.toggle('active', state.direction === 'TD');
+    if (el.presetSelect) el.presetSelect.value = state.preset;
+    document.documentElement.dataset.style = state.style;
+    document.documentElement.dataset.preset = state.preset;
+    document.documentElement.dataset.theme = state.theme;
+    if (el.themeLabel) el.themeLabel.textContent = state.theme === 'dark' ? 'Light' : 'Dark';
+    if (el.btnDynamic) el.btnDynamic.classList.toggle('active', state.showDynamic);
+
+    const d = FULL_GRAPH.drift || {};
+    const driftCount =
+      (d.declaredNotEmitted?.length || 0) +
+      (d.usedNotDeclared?.length || 0) +
+      (d.invalidNames?.length || 0) +
+      (d.dynamicCount || 0);
+    if (driftCount > 0 && el.btnDrift) {
+      el.btnDrift.style.display = '';
+      el.btnDrift.textContent = 'Drift (' + driftCount + ')';
+      el.btnDrift.classList.toggle('warn', true);
+    }
+  }
+
+  function sliceActiveGraph() {
+    const ns = state.namespace;
+    const edges = FULL_GRAPH.edges.filter((e) => {
+      if (!state.showDynamic && e.kind === 'dynamic') return false;
+      if (ns && e.namespace !== ns) return false;
+      return true;
+    });
+
+    const usedNodeIds = new Set();
+    for (const e of edges) {
+      usedNodeIds.add(e.from);
+      usedNodeIds.add(e.to);
+    }
+    // Also include isolated events (declared with 0 emitters & 0 listeners) matching namespace
+    for (const n of FULL_GRAPH.nodes) {
+      if (n.kind === 'event' && (!ns || n.namespace === ns)) {
+        usedNodeIds.add(n.id);
+      }
+    }
+
+    const nodes = FULL_GRAPH.nodes
+      .filter((n) => {
+        if (!state.showDynamic && n.kind === 'dynamic') return false;
+        return usedNodeIds.has(n.id);
+      })
+      .map((n) => ({
+        ...n,
+        groupId: !ns && n.kind === 'event' && n.namespace ? 'ns:' + n.namespace : undefined,
+        groupLabel: !ns && n.kind === 'event' && n.namespace ? n.namespace : undefined
+      }));
+
+    return { nodes, edges };
+  }
+
+  function accentColorForKind(kind) {
+    switch (kind) {
+      case 'event': return 'var(--c-route)';
+      case 'emitter': return 'var(--c-shell)';
+      case 'listener': return 'var(--c-service)';
+      case 'both': return 'var(--c-visual)';
+      case 'dynamic': return 'var(--c-dynamic)';
+      default: return 'var(--c-comp)';
+    }
+  }
+
+  function markerForEdge(edge, highlightRole) {
+    if (highlightRole === 'upstream') return 'url(#arrow-up)';
+    if (highlightRole === 'downstream') return 'url(#arrow-down)';
+    if (edge.isCycle) return 'url(#arrow-cycle)';
+    if (edge.kind === 'emit') return 'url(#arrow-shell)';
+    if (edge.kind === 'listen') return 'url(#arrow-service)';
+    if (edge.kind === 'dynamic') return 'url(#arrow-dynamic)';
+    return 'url(#arrow-default)';
+  }
+
+  function renderSvg() {
+    el.layerGroups.innerHTML = '';
+    el.layerEdges.innerHTML = '';
+    el.layerNodes.innerHTML = '';
+
+    const eventCount = currentLayout.nodes.filter((n) => n.kind === 'event').length;
+    el.liveCounts.textContent = eventCount + ' events · ' + currentLayout.edges.length + ' links';
+    el.emptyState.style.display = currentLayout.nodes.length === 0 ? '' : 'none';
+
+    el.layerGroups.innerHTML = currentLayout.groups.map((g) => (
+      '<g class="group-box">' +
+        '<rect class="group-rect" x="' + g.x + '" y="' + g.y + '" width="' + g.width + '" height="' + g.height + '" rx="10" />' +
+        '<text class="group-label" x="' + (g.x + 10) + '" y="' + (g.y + 17) + '">' + esc(g.label) + '</text>' +
+      '</g>'
+    )).join('');
+
+    const activePresetObj = getActivePresetObj();
+    const isSketch = Boolean(activePresetObj?.sketch);
+
+    el.layerEdges.innerHTML = currentLayout.edges.map((e) => {
+      const cls = 'edge-path kind-' + e.kind + (e.isCycle ? ' is-cycle' : '');
+      const pathD = isSketch && Array.isArray(e.points) && e.points.length >= 2
+        ? sketchPolylinePath(e.points, e.id)
+        : e.svgPath;
+      return (
+        '<g class="edge-group" data-edge-id="' + esc(e.id) + '" data-from="' + esc(e.from) + '" data-to="' + esc(e.to) + '">' +
+          '<path class="' + cls + '" d="' + pathD + '" marker-end="' + markerForEdge(e, null) + '" />' +
+        '</g>'
+      );
+    }).join('');
+
+    const isMinimal = state.style === 'minimal';
+    el.layerNodes.innerHTML = currentLayout.nodes.map((n) => {
+      const rx = n.kind === 'event' ? n.height / 2 : (activePresetObj?.cornerRadius ?? (isMinimal ? 9 : 6));
+      const accent = accentColorForKind(n.kind);
+      const maxTitleChars = Math.max(12, Math.floor((n.width - 28) / 7.2));
+      const maxSubChars = Math.max(16, Math.floor((n.width - 26) / 5.8));
+      const titleText = truncate(n.label, maxTitleChars);
+      const subText = truncate(n.sublabel || '', maxSubChars);
+
+      let extraSvg = '';
+      if (n.kind !== 'event' && !isSketch) {
+        extraSvg += '<rect class="node-accent" x="' + (n.x + 6) + '" y="' + (n.y + 8) + '" width="4" height="' + (n.height - 16) + '" fill="' + accent + '" />';
+      }
+      if (!isMinimal && n.kind === 'event' && n.declared === false) {
+        const bx = n.x + n.width - 24;
+        const by = n.y + 6;
+        extraSvg +=
+          '<rect class="node-badge-pill warn-pill" x="' + bx + '" y="' + by + '" width="16" height="16" rx="8" />' +
+          '<text class="node-badge-text" x="' + (bx + 8) + '" y="' + (by + 11) + '" text-anchor="middle">!</text>';
+      }
+
+      const textX = n.kind === 'event' ? n.x + n.width / 2 : (isMinimal || isSketch ? n.x + 14 : n.x + 18);
+      const anchor = n.kind === 'event' ? 'middle' : 'start';
+      const titleY = n.kind === 'event' ? n.y + n.height / 2 + 4 : n.y + 23;
+      const boxSvg = isSketch && n.kind !== 'event'
+        ? '<rect class="node-box" x="' + n.x + '" y="' + n.y + '" width="' + n.width + '" height="' + n.height + '" rx="' + rx + '" style="stroke:none" />' +
+          '<path class="node-sketch-stroke" d="' + sketchRectStrokePath(n.x, n.y, n.width, n.height, n.id, 2) + '" stroke="' + accent + '" stroke-width="1.5" />'
+        : '<rect class="node-box" x="' + n.x + '" y="' + n.y + '" width="' + n.width + '" height="' + n.height + '" rx="' + rx + '" />';
+
+      return (
+        '<g class="node-group kind-' + n.kind + ' ' + n.kind + '" data-node-id="' + esc(n.id) + '">' +
+          '<title>' + esc(n.label + (n.sublabel ? ' — ' + n.sublabel : '')) + '</title>' +
+          boxSvg +
+          extraSvg +
+          '<text class="node-title" x="' + textX + '" y="' + titleY + '" text-anchor="' + anchor + '">' + esc(titleText) + '</text>' +
+          (n.kind === 'event' ? '' : '<text class="node-sub" x="' + textX + '" y="' + (n.y + 40) + '">' + esc(subText) + '</text>') +
+        '</g>'
+      );
+    }).join('');
+
+    applyLineageHighlight();
+    renderMinimap();
+  }
+
+  function computeLineage(focusId) {
+    const upNodes = new Set();
+    const downNodes = new Set();
+    const upEdges = new Set();
+    const downEdges = new Set();
+
+    const outAdj = new Map();
+    const inAdj = new Map();
+    for (const e of currentLayout.edges) {
+      if (!outAdj.has(e.from)) outAdj.set(e.from, []);
+      outAdj.get(e.from).push(e);
+      if (!inAdj.has(e.to)) inAdj.set(e.to, []);
+      inAdj.get(e.to).push(e);
+    }
+
+    const qDown = [focusId];
+    const seenDown = new Set([focusId]);
+    while (qDown.length) {
+      const curr = qDown.shift();
+      for (const e of outAdj.get(curr) || []) {
+        downEdges.add(e.id);
+        downNodes.add(e.to);
+        if (!seenDown.has(e.to)) { seenDown.add(e.to); qDown.push(e.to); }
+      }
+    }
+
+    const qUp = [focusId];
+    const seenUp = new Set([focusId]);
+    while (qUp.length) {
+      const curr = qUp.shift();
+      for (const e of inAdj.get(curr) || []) {
+        upEdges.add(e.id);
+        upNodes.add(e.from);
+        if (!seenUp.has(e.from)) { seenUp.add(e.from); qUp.push(e.from); }
+      }
+    }
+    return { upNodes, downNodes, upEdges, downEdges };
+  }
+
+  function applyLineageHighlight() {
+    const focusId = state.hoveredId || state.selectedId;
+    const nodeEls = el.layerNodes.querySelectorAll('.node-group');
+    const edgeEls = el.layerEdges.querySelectorAll('.edge-group');
+    const edgeById = new Map(currentLayout.edges.map((e) => [e.id, e]));
+
+    if (!focusId || !currentLayout.nodes.some((n) => n.id === focusId)) {
+      nodeEls.forEach((g) => g.classList.remove('is-selected', 'is-upstream', 'is-downstream', 'is-dimmed'));
+      edgeEls.forEach((g) => {
+        g.classList.remove('is-upstream', 'is-downstream', 'is-dimmed');
+        const e = edgeById.get(g.dataset.edgeId);
+        if (e) g.querySelector('path')?.setAttribute('marker-end', markerForEdge(e, null));
+      });
+      return;
+    }
+
+    const { upNodes, downNodes, upEdges, downEdges } = computeLineage(focusId);
+    nodeEls.forEach((g) => {
+      const id = g.dataset.nodeId;
+      g.classList.toggle('is-selected', id === state.selectedId || id === focusId);
+      g.classList.toggle('is-upstream', id !== focusId && upNodes.has(id));
+      g.classList.toggle('is-downstream', id !== focusId && downNodes.has(id));
+      g.classList.toggle('is-dimmed', id !== focusId && !upNodes.has(id) && !downNodes.has(id));
+    });
+    edgeEls.forEach((g) => {
+      const eid = g.dataset.edgeId;
+      const isUp = upEdges.has(eid);
+      const isDown = downEdges.has(eid);
+      g.classList.toggle('is-upstream', isUp && !isDown);
+      g.classList.toggle('is-downstream', isDown);
+      g.classList.toggle('is-dimmed', !isUp && !isDown);
+      const e = edgeById.get(eid);
+      if (e) {
+        const role = isDown ? 'downstream' : (isUp ? 'upstream' : null);
+        g.querySelector('path')?.setAttribute('marker-end', markerForEdge(e, role));
+      }
+    });
+  }
+
+  function applyTransform() {
+    el.viewport.setAttribute(
+      'transform',
+      'translate(' + transform.x + ',' + transform.y + ') scale(' + transform.scale + ')'
+    );
+    el.zoomPct.textContent = Math.round(transform.scale * 100) + '%';
+    updateMinimapViewport();
+  }
+
+  function fitToScreen() {
+    const rect = el.canvasWrap.getBoundingClientRect();
+    const w = Math.max(1, currentLayout.width);
+    const h = Math.max(1, currentLayout.height);
+    const pad = 28;
+    const scale = Math.min(1.25, Math.max(0.18, Math.min((rect.width - pad * 2) / w, (rect.height - pad * 2) / h)));
+    transform.scale = scale;
+    transform.x = (rect.width - w * scale) / 2;
+    transform.y = Math.max(16, (rect.height - h * scale) / 2);
+    applyTransform();
+  }
+
+  function centerOnNode(nodeId) {
+    const node = currentLayout.nodes.find((n) => n.id === nodeId);
+    if (!node) return;
+    const rect = el.canvasWrap.getBoundingClientRect();
+    transform.scale = Math.max(transform.scale, 0.9);
+    transform.x = rect.width / 2 - (node.x + node.width / 2) * transform.scale;
+    transform.y = rect.height / 2 - (node.y + node.height / 2) * transform.scale;
+    applyTransform();
+  }
+
+  function renderMinimap() {
+    const w = Math.max(100, currentLayout.width);
+    const h = Math.max(100, currentLayout.height);
+    el.minimapSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    const rects = currentLayout.nodes.map((n) => (
+      '<rect x="' + n.x + '" y="' + n.y + '" width="' + n.width + '" height="' + n.height + '" rx="4" fill="' + accentColorForKind(n.kind) + '" fill-opacity="0.7" />'
+    )).join('');
+    el.minimapSvg.innerHTML = rects + '<rect id="minimap-vp" class="minimap-viewport" x="0" y="0" width="10" height="10" />';
+    updateMinimapViewport();
+  }
+
+  function updateMinimapViewport() {
+    const vp = document.getElementById('minimap-vp');
+    if (!vp) return;
+    const rect = el.canvasWrap.getBoundingClientRect();
+    const vx = -transform.x / transform.scale;
+    const vy = -transform.y / transform.scale;
+    const vw = rect.width / transform.scale;
+    const vh = rect.height / transform.scale;
+    vp.setAttribute('x', String(vx));
+    vp.setAttribute('y', String(vy));
+    vp.setAttribute('width', String(Math.max(20, vw)));
+    vp.setAttribute('height', String(Math.max(20, vh)));
+  }
+
+  function renderInspector() {
+    if (state.showDriftDrawer) {
+      renderDriftInspector();
+      return;
+    }
+    const node = state.selectedId ? NODE_BY_ID.get(state.selectedId) : null;
+    if (!node) {
+      el.inspector.classList.add('hidden');
+      return;
+    }
+    el.inspector.classList.remove('hidden');
+    el.inspKind.textContent = node.kind === 'event'
+      ? ('Event · ' + (node.namespace || 'global'))
+      : ('Component · ' + node.kind);
+    el.inspTitle.textContent = node.label;
+    el.inspFile.textContent = node.declared === false ? 'Not declared in register()' : (node.file || '');
+
+    const sections = [];
+    if (node.kind === 'event') {
+      sections.push(
+        '<div class="stats-row">' +
+          '<div class="stat-box"><div class="stat-val">' + (node.emitters?.length || 0) + '</div><div class="stat-lbl">Emitters</div></div>' +
+          '<div class="stat-box"><div class="stat-val">' + (node.listeners?.length || 0) + '</div><div class="stat-lbl">Listeners</div></div>' +
+          '<div class="stat-box"><div class="stat-val">' + (node.declared ? 'Yes' : 'No') + '</div><div class="stat-lbl">Declared</div></div>' +
+        '</div>'
+      );
+      if (node.payload && node.payload.length > 0) {
+        sections.push(
+          '<div class="insp-section"><h4>Payload Schema</h4>' +
+          '<table class="props-table"><thead><tr><th>Field</th><th>Type</th></tr></thead><tbody>' +
+          node.payload.map((f) => '<tr><td><code>' + esc(f.name) + '</code></td><td><code>' + esc(f.type) + '</code></td></tr>').join('') +
+          '</tbody></table></div>'
+        );
+      }
+      if (node.emitters?.length) {
+        sections.push(
+          '<div class="insp-section"><h4>Emit Sites (' + node.emitters.length + ')</h4>' +
+          '<div class="chip-list">' +
+          node.emitters.map((s) => '<button class="chip emit" data-select="' + esc('c:' + s.component) + '">↑ ' + esc(s.component + ':' + (s.line || '?')) + '</button>').join('') +
+          '</div></div>'
+        );
+      }
+      if (node.listeners?.length) {
+        sections.push(
+          '<div class="insp-section"><h4>Subscribe Sites (' + node.listeners.length + ')</h4>' +
+          '<div class="chip-list">' +
+          node.listeners.map((s) => '<button class="chip listen" data-select="' + esc('c:' + s.component) + '">↓ ' + esc(s.component + ':' + (s.line || '?')) + '</button>').join('') +
+          '</div></div>'
+        );
+      }
+    } else {
+      if (node.emits?.length) {
+        sections.push(
+          '<div class="insp-section"><h4>Emits (' + node.emits.length + ')</h4>' +
+          '<div class="chip-list">' +
+          node.emits.map((ev) => '<button class="chip emit" data-select="' + esc('e:' + ev) + '">↑ ' + esc(ev) + '</button>').join('') +
+          '</div></div>'
+        );
+      }
+      if (node.listens?.length) {
+        sections.push(
+          '<div class="insp-section"><h4>Listens (' + node.listens.length + ')</h4>' +
+          '<div class="chip-list">' +
+          node.listens.map((ev) => '<button class="chip listen" data-select="' + esc('e:' + ev) + '">↓ ' + esc(ev) + '</button>').join('') +
+          '</div></div>'
+        );
+      }
+    }
+
+    el.inspBody.innerHTML = sections.join('');
+  }
+
+  function renderDriftInspector() {
+    el.inspector.classList.remove('hidden');
+    el.inspKind.textContent = 'Event Drift & Health';
+    el.inspTitle.textContent = 'Static Audit';
+    el.inspFile.textContent = FULL_GRAPH.meta.declaredCount + ' declared · ' + FULL_GRAPH.meta.eventCount + ' total';
+
+    const d = FULL_GRAPH.drift || {};
+    const sections = [];
+    if (d.declaredNotEmitted?.length) {
+      sections.push(
+        '<div class="insp-section"><h4>Declared, Never Emitted (' + d.declaredNotEmitted.length + ')</h4>' +
+        '<div class="chip-list">' +
+        d.declaredNotEmitted.map((n) => '<button class="chip warn" data-select="' + esc('e:' + n) + '">' + esc(n) + '</button>').join('') +
+        '</div></div>'
+      );
+    }
+    if (d.usedNotDeclared?.length) {
+      sections.push(
+        '<div class="insp-section"><h4>Used, Not Declared (' + d.usedNotDeclared.length + ')</h4>' +
+        '<div class="chip-list">' +
+        d.usedNotDeclared.map((n) => '<button class="chip warn" data-select="' + esc('e:' + n) + '">' + esc(n) + '</button>').join('') +
+        '</div></div>'
+      );
+    }
+    if (d.invalidNames?.length) {
+      sections.push(
+        '<div class="insp-section"><h4>Invalid Event Names (' + d.invalidNames.length + ')</h4>' +
+        '<div class="chip-list">' +
+        d.invalidNames.map((n) => '<span class="chip static warn">' + esc(n) + '</span>').join('') +
+        '</div></div>'
+      );
+    }
+    el.inspBody.innerHTML = sections.join('') || '<p>No event drift detected.</p>';
+  }
+
+  function buildStandaloneSvgString() {
+    const cs = getComputedStyle(document.documentElement);
+    const vars = [
+      '--bg', '--surface', '--surface-raised', '--border', '--border-subtle', '--border-strong',
+      '--text', '--text-secondary', '--text-muted', '--primary', '--primary-bright', '--primary-soft',
+      '--secondary', '--warning', '--danger', '--c-route', '--c-route-bg', '--c-shell', '--c-shell-bg',
+      '--c-comp', '--c-comp-bg', '--c-visual', '--c-visual-bg', '--c-service', '--c-service-bg',
+      '--c-dynamic', '--c-dynamic-bg', '--c-cycle', '--c-edge', '--c-upstream', '--c-downstream'
+    ];
+    const varCss = ':root{' + vars.map((v) => v + ':' + cs.getPropertyValue(v).trim() + ';').join('') + '}';
+    const styleText = document.querySelector('style').textContent;
+    const w = Math.ceil(currentLayout.width);
+    const h = Math.ceil(currentLayout.height);
+    const clone = el.svg.cloneNode(true);
+    clone.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    clone.setAttribute('width', String(w));
+    clone.setAttribute('height', String(h));
+    clone.setAttribute('data-style', state.style);
+    clone.setAttribute('data-theme', document.documentElement.dataset.theme || 'dark');
+    const vp = clone.querySelector('#viewport');
+    vp.removeAttribute('transform');
+    const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    bgRect.setAttribute('width', String(w));
+    bgRect.setAttribute('height', String(h));
+    bgRect.setAttribute('fill', cs.getPropertyValue('--bg').trim() || '#09141b');
+    clone.insertBefore(bgRect, clone.firstChild);
+    const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+    styleEl.textContent = varCss + '\n' + styleText;
+    clone.insertBefore(styleEl, clone.firstChild);
+    return new XMLSerializer().serializeToString(clone);
+  }
+
+  function buildMermaidFromCurrent() {
+    const dir = state.direction === 'TD' ? 'TD' : 'LR';
+    const lines = ['flowchart ' + dir];
+    const ids = new Map();
+    currentViewGraph.nodes.forEach((n, i) => ids.set(n.id, 'n' + i));
+    for (const n of currentViewGraph.nodes) {
+      const id = ids.get(n.id);
+      const lbl = String(n.label).replace(/"/g, '&quot;');
+      if (n.kind === 'event') lines.push('  ' + id + '(["' + lbl + '"])');
+      else if (n.kind === 'dynamic') lines.push('  ' + id + '{{"' + lbl + '"}}');
+      else lines.push('  ' + id + '["' + lbl + '"]');
+    }
+    for (const e of currentViewGraph.edges) {
+      const a = ids.get(e.from);
+      const b = ids.get(e.to);
+      if (!a || !b) continue;
+      if (e.kind === 'emit') lines.push('  ' + a + ' --> ' + b);
+      else lines.push('  ' + a + ' -.-> ' + b);
+    }
+    return lines.join('\n') + '\n';
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function rebuildAndRender(shouldFit = true) {
+    syncToolbarUi();
+    currentViewGraph = sliceActiveGraph();
+    currentLayout = computeLayout(currentViewGraph, { direction: state.direction });
+    renderSvg();
+    renderInspector();
+    writeHashState();
+    if (shouldFit) fitToScreen();
+  }
+
+  function applyTheme(theme) {
+    const resolved = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = resolved;
+    state.theme = resolved;
+    if (el.themeLabel) el.themeLabel.textContent = resolved === 'dark' ? 'Light' : 'Dark';
+    try { localStorage.setItem('slice-diagram-theme', resolved); } catch { /* file:// storage optional */ }
+    renderMinimap();
+  }
+
+  function getActivePresetObj() {
+    return PRESETS[state.preset] || PRESETS['slice-engineering'];
+  }
+
+  function applyPreset(presetId) {
+    const p = PRESETS[presetId] || PRESETS['slice-engineering'];
+    state.preset = p.id;
+    state.style = p.style;
+    state.theme = p.theme;
+    try {
+      localStorage.setItem('slice-diagram-preset', p.id);
+      localStorage.setItem('slice-diagram-theme', p.theme);
+      localStorage.setItem('slice-diagram-style', p.style);
+    } catch { /* file:// storage optional */ }
+    rebuildAndRender(false);
+  }
+
+  el.nsSelect.addEventListener('change', () => { state.namespace = el.nsSelect.value; state.showDriftDrawer = false; rebuildAndRender(true); });
+  el.dirLr.addEventListener('click', () => { state.direction = 'LR'; rebuildAndRender(true); });
+  el.dirTd.addEventListener('click', () => { state.direction = 'TD'; rebuildAndRender(true); });
+  if (el.presetSelect) el.presetSelect.addEventListener('change', () => applyPreset(el.presetSelect.value));
+  if (el.btnDynamic) el.btnDynamic.addEventListener('click', () => { state.showDynamic = !state.showDynamic; rebuildAndRender(true); });
+  if (el.btnDrift) el.btnDrift.addEventListener('click', () => { state.showDriftDrawer = !state.showDriftDrawer; renderInspector(); });
+  el.btnTheme.addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+
+  el.btnExport.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = el.btnExport.getBoundingClientRect();
+    const alignLeft = rect.right < 220;
+    el.exportMenu.style.left = alignLeft ? '0' : 'auto';
+    el.exportMenu.style.right = alignLeft ? 'auto' : '0';
+    el.exportMenu.classList.toggle('open');
+  });
+  document.addEventListener('click', () => el.exportMenu.classList.remove('open'));
+  el.exportMenu.addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-export]');
+    if (!btn) return;
+    const type = btn.dataset.export;
+    const activePreset = resolvePresetForExport(getActivePresetObj(), state.theme, PRESETS);
+    const eventCount = currentLayout.nodes.filter((n) => n.kind === 'event').length;
+    const filterSummary = [
+      state.namespace ? 'Namespace: ' + state.namespace : 'All namespaces',
+      eventCount + ' events',
+      currentLayout.edges.length + ' links',
+      state.direction,
+      !state.showDynamic ? 'Dynamic: off' : ''
+    ].filter(Boolean).join(' · ');
+    const baseName = 'slice-events' + (state.namespace ? '-' + state.namespace : '') + '-' + activePreset.id;
+    const exportMeta = {
+      title: 'Slice.js Events' + (state.namespace ? ' · ' + state.namespace : ''),
+      filterSummary,
+      theme: state.theme,
+      allPresets: PRESETS
+    };
+
+    if (type === 'svg') {
+      downloadBlob(new Blob([exportStandaloneSvg(currentLayout, activePreset, exportMeta)], { type: 'image/svg+xml;charset=utf-8' }), baseName + '.svg');
+      showToast('SVG downloaded (' + activePreset.label + ')');
+    } else if (type === 'png' || type === 'copy-png') {
+      const svgStr = exportStandaloneSvg(currentLayout, activePreset, exportMeta);
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' }));
+      img.onload = () => {
+        const maxDim = Math.max(img.width || 1, img.height || 1);
+        const scale = maxDim > 4096 ? Math.max(1, Math.min(2, 8192 / maxDim)) : 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(img.width * scale);
+        canvas.height = Math.ceil(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = activePreset.colors.bg || '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(async (blob) => {
+          if (!blob) return;
+          if (type === 'copy-png' && navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+            try {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              showToast('PNG copied to clipboard (' + activePreset.label + ')');
+              return;
+            } catch { /* fall back to download */ }
+          }
+          downloadBlob(blob, baseName + '.png');
+          showToast(type === 'copy-png' ? 'Clipboard unavailable — PNG downloaded' : 'PNG downloaded (' + activePreset.label + ')');
+        }, 'image/png');
+      };
+      img.src = url;
+    } else if (type === 'drawio') {
+      downloadBlob(new Blob([exportDrawioXml(currentLayout, activePreset, exportMeta)], { type: 'application/xml;charset=utf-8' }), baseName + '.drawio');
+      showToast('Draw.io diagram downloaded');
+    } else if (type === 'excalidraw') {
+      downloadBlob(new Blob([exportExcalidrawJson(currentLayout, activePreset, exportMeta)], { type: 'application/json;charset=utf-8' }), baseName + '.excalidraw');
+      showToast('Excalidraw diagram downloaded');
+    } else if (type === 'd2') {
+      const d2 = exportD2(currentViewGraph, activePreset, { direction: state.direction });
+      try { await navigator.clipboard.writeText(d2); showToast('D2 copied'); }
+      catch { downloadBlob(new Blob([d2], { type: 'text/plain;charset=utf-8' }), baseName + '.d2'); showToast('D2 downloaded'); }
+    } else if (type === 'mmd') {
+      const mmd = buildMermaidFromCurrent();
+      try { await navigator.clipboard.writeText(mmd); showToast('Mermaid copied'); }
+      catch { downloadBlob(new Blob([mmd], { type: 'text/plain;charset=utf-8' }), baseName + '.mmd'); showToast('Mermaid downloaded'); }
+    } else if (type === 'json') {
+      downloadBlob(new Blob([JSON.stringify(currentViewGraph, null, 2)], { type: 'application/json' }), baseName + '.json');
+      showToast('JSON downloaded');
+    }
+  });
+
+  function renderSearchDropdown(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) { el.searchDropdown.classList.remove('open'); return; }
+    const hits = FULL_GRAPH.nodes.filter((n) => n.label.toLowerCase().includes(q)).slice(0, 12);
+    el.searchDropdown.innerHTML = hits.length
+      ? hits.map((n) => '<button type="button" class="search-item" data-search-id="' + esc(n.id) + '"><span>' + esc(n.label) + '</span><span style="font-size:11px;color:var(--text-muted)">' + esc(n.kind) + '</span></button>').join('')
+      : '<div style="padding:10px;color:var(--text-muted)">No matches</div>';
+    el.searchDropdown.classList.add('open');
+  }
+
+  el.searchInput.addEventListener('input', () => renderSearchDropdown(el.searchInput.value));
+  el.searchInput.addEventListener('focus', () => renderSearchDropdown(el.searchInput.value));
+  el.searchDropdown.addEventListener('click', (e) => {
+    const item = e.target.closest('[data-search-id]');
+    if (!item) return;
+    const id = item.dataset.searchId;
+    el.searchDropdown.classList.remove('open');
+    el.searchInput.value = '';
+    state.showDriftDrawer = false;
+    state.selectedId = id;
+    if (!currentLayout.nodes.some((n) => n.id === id)) {
+      state.namespace = '';
+      rebuildAndRender(true);
+    }
+    applyLineageHighlight();
+    renderInspector();
+    centerOnNode(id);
+    writeHashState();
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.search-wrap')) el.searchDropdown.classList.remove('open'); });
+
+  el.layerNodes.addEventListener('mouseover', (e) => {
+    const g = e.target.closest('.node-group');
+    const id = g ? g.dataset.nodeId : null;
+    if (id !== state.hoveredId) { state.hoveredId = id; applyLineageHighlight(); }
+  });
+  el.layerNodes.addEventListener('mouseout', (e) => {
+    if (!e.relatedTarget || !e.relatedTarget.closest?.('.node-group')) {
+      if (state.hoveredId !== null) { state.hoveredId = null; applyLineageHighlight(); }
+    }
+  });
+  el.layerNodes.addEventListener('click', (e) => {
+    const g = e.target.closest('.node-group');
+    if (g) {
+      e.stopPropagation();
+      state.showDriftDrawer = false;
+      state.selectedId = g.dataset.nodeId;
+      applyLineageHighlight();
+      renderInspector();
+      writeHashState();
+    }
+  });
+
+  el.inspClose.addEventListener('click', () => {
+    state.selectedId = null; state.showDriftDrawer = false;
+    applyLineageHighlight(); renderInspector(); writeHashState();
+  });
+  el.inspBody.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-select]');
+    if (!btn) return;
+    const id = btn.dataset.select;
+    state.showDriftDrawer = false;
+    state.selectedId = id;
+    if (!currentLayout.nodes.some((n) => n.id === id)) { state.namespace = ''; rebuildAndRender(true); }
+    applyLineageHighlight(); renderInspector(); centerOnNode(id); writeHashState();
+  });
+
+  let dragging = false, dragMoved = false, startX = 0, startY = 0, origX = 0, origY = 0;
+  el.canvasWrap.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || e.target.closest('.hud-bottom-left, .minimap')) return;
+    dragging = true; dragMoved = false;
+    startX = e.clientX; startY = e.clientY;
+    origX = transform.x; origY = transform.y;
+    el.canvasWrap.classList.add('dragging');
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - startX; const dy = e.clientY - startY;
+    if (Math.hypot(dx, dy) > 4) dragMoved = true;
+    transform.x = origX + dx; transform.y = origY + dy;
+    applyTransform();
+  });
+  window.addEventListener('mouseup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    el.canvasWrap.classList.remove('dragging');
+    if (!dragMoved && !e.target.closest('.node-group, .hud-bottom-left, .minimap')) {
+      if (state.selectedId) { state.selectedId = null; applyLineageHighlight(); renderInspector(); writeHashState(); }
+    }
+  });
+  el.canvasWrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const rect = el.canvasWrap.getBoundingClientRect();
+    const mx = e.clientX - rect.left; const my = e.clientY - rect.top;
+    const next = Math.min(2.6, Math.max(0.15, transform.scale * (e.deltaY < 0 ? 1.12 : 0.89)));
+    const ratio = next / transform.scale;
+    transform.x = mx - (mx - transform.x) * ratio;
+    transform.y = my - (my - transform.y) * ratio;
+    transform.scale = next;
+    applyTransform();
+  }, { passive: false });
+
+  document.getElementById('zoom-in').addEventListener('click', () => { transform.scale = Math.min(2.6, transform.scale * 1.2); applyTransform(); });
+  document.getElementById('zoom-out').addEventListener('click', () => { transform.scale = Math.max(0.15, transform.scale / 1.2); applyTransform(); });
+  document.getElementById('zoom-fit').addEventListener('click', fitToScreen);
+  document.getElementById('zoom-reset').addEventListener('click', () => { transform.scale = 1; applyTransform(); });
+
+  el.minimap.addEventListener('click', (e) => {
+    const mmRect = el.minimap.getBoundingClientRect();
+    const w = Math.max(100, currentLayout.width); const h = Math.max(100, currentLayout.height);
+    const s = Math.min(mmRect.width / w, mmRect.height / h);
+    const gx = (e.clientX - mmRect.left - (mmRect.width - w * s) / 2) / s;
+    const gy = (e.clientY - mmRect.top - (mmRect.height - h * s) / 2) / s;
+    const cRect = el.canvasWrap.getBoundingClientRect();
+    transform.x = cRect.width / 2 - gx * transform.scale;
+    transform.y = cRect.height / 2 - gy * transform.scale;
+    applyTransform();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') {
+      if (e.key === 'Escape') { e.target.blur(); el.searchDropdown.classList.remove('open'); }
+      return;
+    }
+    if (e.key === '/') { e.preventDefault(); el.searchInput.focus(); }
+    else if (e.key === 'Escape') { state.selectedId = null; state.showDriftDrawer = false; applyLineageHighlight(); renderInspector(); writeHashState(); }
+    else if (e.key === '0') fitToScreen();
+    else if (e.key === '+' || e.key === '=') { transform.scale = Math.min(2.6, transform.scale * 1.2); applyTransform(); }
+    else if (e.key === '-') { transform.scale = Math.max(0.15, transform.scale / 1.2); applyTransform(); }
+  });
+  window.addEventListener('resize', () => updateMinimapViewport());
+
+  try {
+    if (!PAYLOAD.initial.explicitPreset) {
+      const savedPreset = localStorage.getItem('slice-diagram-preset');
+      if (savedPreset && PRESETS[savedPreset]) {
+        state.preset = savedPreset;
+        state.style = PRESETS[savedPreset].style;
+        state.theme = PRESETS[savedPreset].theme;
+      }
+      const savedTheme = localStorage.getItem('slice-diagram-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') state.theme = savedTheme;
+    }
+  } catch { /* file:// storage optional */ }
+
+  populateNamespaceSelect();
+  readHashState();
+  rebuildAndRender(true);
+})();
+
+</script>
 </body>
 </html>

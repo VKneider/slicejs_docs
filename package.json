@@ -46,7 +46,7 @@
   },
   "dependencies": {
     "express": "^4.21.0",
-    "slicejs-cli": "^4.8.0",
-    "slicejs-web-framework": "^4.5.0"
+    "slicejs-cli": "^4.10.0",
+    "slicejs-web-framework": "^4.5.3"
   }
 }
