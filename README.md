@@ -2,6 +2,7 @@
   <img src="https://raw.githubusercontent.com/VKneider/slicejs_docs/master/src/public/images/Slice.js-logo.svg" alt="Slice.js logo" width="150" />
   <h1>Slice.js Documentation</h1>
   <p>Comprehensive documentation site for the Slice.js web framework</p>
+  <p>By <a href="https://vkneider.dev"><strong>Victor Kneider</strong> (vkneider.dev)</a></p>
   <p>
     <a href="https://slicejs.com/"><strong>View Live Documentation »</strong></a>
     <br />
@@ -135,8 +136,8 @@ We welcome contributions to the Slice.js documentation. Whether fixing typos, ad
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
-## Contact
+## Author
 
-Slice.js - [@VKneider](https://github.com/VKneider)
+Created and maintained by [Victor Kneider](https://vkneider.dev) (`vkneider.dev`) · [@VKneider](https://github.com/VKneider)
 
 Project Link: [https://github.com/VKneider/slicejs_docs](https://github.com/VKneider/slicejs_docs)

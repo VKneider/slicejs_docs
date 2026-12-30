@@ -435,6 +435,26 @@ slice-landing-menu .footer-tagline {
   color: var(--font-secondary-color);
 }
 
+slice-landing-menu .footer-author {
+  color: var(--font-primary-color);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--slice-border-color, var(--primary-color-shade));
+  text-underline-offset: 3px;
+  transition: color 140ms ease, text-decoration-color 140ms ease;
+}
+
+slice-landing-menu .footer-author:hover {
+  color: var(--primary-color);
+  text-decoration-color: currentColor;
+}
+
+slice-landing-menu .footer-author:focus-visible {
+  outline: var(--slice-focus-ring-width, 2px) solid var(--primary-color);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 slice-landing-menu .footer-links {
   display: flex;
   flex-wrap: wrap;
@@ -525,6 +545,7 @@ slice-landing-menu .footer-link:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   slice-landing-menu .hero-github-link,
+  slice-landing-menu .footer-author,
   slice-landing-menu .footer-link {
     transition: none;
   }

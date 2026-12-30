@@ -39,6 +39,7 @@ const themeSelector = await slice.build('ThemeSelector');
          image: "https://avatars.githubusercontent.com/u/103617388?v=4",
          description: "Computer Engineer and the principal creator of Slice.js. Victor architected the core framework, developed the structural components, implemented the router system, and designed the component lifecycle. He also created the documentation and maintains the repository, laying the groundwork for the entire framework ecosystem.",
          links: [
+            { label: "vkneider.dev", href: "https://vkneider.dev" },
             { label: "Github", href: "https://github.com/VKneider" },
             { label: "Linkedin", href: "https://www.linkedin.com/in/vkneider/" }
          ]
